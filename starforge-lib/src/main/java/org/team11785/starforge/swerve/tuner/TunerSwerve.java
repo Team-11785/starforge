@@ -16,6 +16,7 @@ import org.team11785.starforge.swerve.io.ModuleIO;
 import org.team11785.starforge.swerve.io.phoenix.GyroIOPigeon2;
 import org.team11785.starforge.swerve.io.phoenix.GyroMountPose;
 import org.team11785.starforge.swerve.io.phoenix.ModuleIOTalonFX;
+import org.team11785.starforge.swerve.sim.DriveMotorModel;
 import org.team11785.starforge.swerve.sim.SwerveModuleSimSpec;
 import org.team11785.starforge.swerve.steer.SteerControlSpec;
 import org.team11785.starforge.swerve.steer.SteerExpoConstants;
@@ -136,6 +137,35 @@ public class TunerSwerve {
         first.WheelRadius,
         first.SlipCurrent,
         first.SteerMotorInitialConfigs.CurrentLimits.StatorCurrentLimit);
+  }
+
+  /**
+   * The drive motor model with the robot's mass shared over the modules. Tuner X does not say which
+   * motor is fitted or what the robot weighs, so the robot passes them.
+   *
+   * @param wheelInertiaKgMetersSquared the wheel, gears and rotor seen at the wheel
+   */
+  public DriveMotorModel driveMotorModel(
+      DCMotor driveMotor, double robotMassKilograms, double wheelInertiaKgMetersSquared) {
+    SwerveModuleConstants<?, ?, ?> first = firstModule();
+    return DriveMotorModel.forRobot(
+        driveMotor,
+        first.DriveMotorGearRatio,
+        first.WheelRadius,
+        robotMassKilograms,
+        modules.size(),
+        wheelInertiaKgMetersSquared);
+  }
+
+  /**
+   * The drive Slot0 gains and the sim drive friction next to the motor model. Call {@link
+   * DriveFeedforwardCheck#report()} once at startup.
+   */
+  public DriveFeedforwardCheck driveFeedforwardCheck(DriveMotorModel model) {
+    SwerveModuleConstants<?, ?, ?> first = firstModule();
+    Slot0Configs gains = first.DriveMotorGains;
+    return new DriveFeedforwardCheck(
+        gains.kS, gains.kV, gains.kA, first.DriveFrictionVoltage, model);
   }
 
   private SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
