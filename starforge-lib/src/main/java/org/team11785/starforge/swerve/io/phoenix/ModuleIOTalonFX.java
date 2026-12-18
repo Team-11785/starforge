@@ -52,6 +52,8 @@ import org.team11785.starforge.swerve.steer.SteerExpoConstants;
  */
 public class ModuleIOTalonFX implements ModuleIO {
   private static final double DISCONNECT_DEBOUNCE_SECONDS = 0.5;
+  private static final String DRIVE_KIND = "Drive Talon FX";
+  private static final String STEER_KIND = "Steer Talon FX";
   private static final String UNSUPPORTED_FEEDBACK =
       "ModuleIOTalonFX supports RemoteCANcoder, FusedCANcoder and SyncCANcoder steer feedback only.";
 
@@ -104,8 +106,8 @@ public class ModuleIOTalonFX implements ModuleIO {
     turnTalon = new TalonFX(constants.SteerMotorId, canBus);
     cancoder = new CANcoder(constants.EncoderId, canBus);
 
-    configureDriveMotor();
-    configureTurnMotor();
+    configureDriveMotor(canBus.getName());
+    configureTurnMotor(canBus.getName());
     configureCancoder();
 
     timestampQueue = phoenix.odometryThread().makeTimestampQueue();
@@ -175,7 +177,7 @@ public class ModuleIOTalonFX implements ModuleIO {
     }
   }
 
-  private void configureDriveMotor() {
+  private void configureDriveMotor(String busName) {
     TalonFXConfiguration driveConfig = constants.DriveMotorInitialConfigs;
     driveConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     driveConfig.Slot0 = constants.DriveMotorGains;
@@ -185,11 +187,12 @@ public class ModuleIOTalonFX implements ModuleIO {
     driveConfig.CurrentLimits.StatorCurrentLimit = constants.SlipCurrent;
     driveConfig.CurrentLimits.StatorCurrentLimitEnable = true;
     driveConfig.MotorOutput.Inverted = inversion(constants.DriveMotorInverted);
-    PhoenixRetry.applyConfiguration(driveTalon, driveConfig);
-    PhoenixRetry.setPosition(driveTalon, 0.0);
+    PhoenixRetry retry = PhoenixRetry.forDevice(DRIVE_KIND, constants.DriveMotorId, busName);
+    retry.applyConfiguration(driveTalon, driveConfig);
+    retry.setPosition(driveTalon, 0.0);
   }
 
-  private void configureTurnMotor() {
+  private void configureTurnMotor(String busName) {
     TalonFXConfiguration turnConfig = new TalonFXConfiguration();
     turnConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     turnConfig.Slot0 = constants.SteerMotorGains;
@@ -205,7 +208,8 @@ public class ModuleIOTalonFX implements ModuleIO {
     turnConfig.MotionMagic.MotionMagicExpo_kA = SteerExpoConstants.KA_VOLTS_PER_ROT_PER_SEC_SQ;
     turnConfig.ClosedLoopGeneral.ContinuousWrap = true;
     turnConfig.MotorOutput.Inverted = inversion(constants.SteerMotorInverted);
-    PhoenixRetry.applyConfiguration(turnTalon, turnConfig);
+    PhoenixRetry.forDevice(STEER_KIND, constants.SteerMotorId, busName)
+        .applyConfiguration(turnTalon, turnConfig);
   }
 
   private FeedbackSensorSourceValue feedbackSource() {
