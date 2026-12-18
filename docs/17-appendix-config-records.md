@@ -273,6 +273,23 @@ replay reads the logged values).
 FPGA seconds, blue-alliance `Pose3d`, 0 to 1, count, m, `PoseObservationType`.
 `MeasurementStdDevs(linearMeters, angularRadians)`; `toMatrix()` gives `[x, y, heading]`.
 
+| Record (`vision/...`) | Fields |
+| --- | --- |
+| `CameraConfig` | `name` (NetworkTables / PhotonVision name, log key), `robotToCamera` (`Transform3d`, m and rad), `stdDevFactor` (×, 1 = normal), `extraLatencySeconds` (s, default 0) |
+| `CameraSetup` | `config`, `io` (`VisionIO`), `pipeline` (`VisionPipeline`) |
+| `TargetObservation` | `tx`, `ty` (`Rotation2d`, camera image angles) |
+| `reject/RejectionLimits` | `maxSingleTagAmbiguity` (0.3), `maxHeightErrorMeters` (0.75), `fieldMarginMeters` (0), `maxAverageTagDistanceMeters` (6), `maxYawRateRadPerSec` (2π), `maxAgeSeconds` (0.5) |
+| `trust/ObservationTrust` | `linearFactor`, `angularFactor` (×; ∞ ignores that part) |
+| `sim/SimCameraSpec` | `horizontalFovRadians`, `verticalFovRadians`, `maxDistanceMeters`, `noiseAtOneMeterMeters`, `headingNoiseAtOneMeterRadians`, `singleTagAmbiguity`, `latencySeconds`; `limelightLike()` |
+
+### Align (`swerve/align/`)
+
+| Record | Fields |
+| --- | --- |
+| `AlignConstraints` | `maxLinearVelocityMetersPerSec`, `maxLinearAccelerationMetersPerSecSq`, `maxAngularVelocityRadPerSec`, `maxAngularAccelerationRadPerSecSq`; `slow()` 1 m/s, 1.5 m/s², π rad/s, 2π rad/s²; `fast()` 3.5, 4, 2π, 4π |
+| `AlignGains` | `translationKp` (m/s per m, 3), `rotationKp` (rad/s per rad, 4), `feedforwardFadeStartMeters` (0.02), `feedforwardFadeEndMeters` (0.1) |
+| `AlignTolerance` | `translationMeters` (0.02), `rotationRadians` (1.5°), `debounceSeconds` (0.1) |
+
 ## Swerve records
 
 Paths are under `swerve/`. `TunerSwerve` fills most of them from a Tuner X `TunerConstants`
@@ -334,6 +351,9 @@ Helpers: `driveBaseRadiusMeters()` (farthest module), `maxAngularSpeedRadPerSec(
 | `kp` | V per rad/s of wheel speed error |
 | `kd` | V·s per rad/s of wheel speed error |
 | `kvVoltSecondsPerRotation` | V per wheel rot/s, as in Tuner X; `kvVoltSecondsPerRadian()` converts |
+
+Build it with `SimDriveGains.fromMotorModel(model, kp, kd)` or `TunerSwerve.simDriveGains(...)` so
+kV matches the gear ratio ([page 25](25-align-and-vision.md#sim-drive-gains)).
 
 ### `MapleDrivetrainSpec` (`swerve/sim/`)
 

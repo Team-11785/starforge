@@ -20,7 +20,8 @@ org.team11785.starforge
 │   ├── LoopStageTimer           times stages with no allocation per loop
 │   ├── MicrosecondClock         strategy: time source
 │   └── FpgaClock                roboRIO FPGA time
-├── field                AllianceFlip: are we red?
+├── field                AllianceFlip, AllianceSource (DriverStationAlliance), FieldSymmetry
+│                        (Rotational / Mirrored)
 ├── hardware.phoenix     Phoenix plumbing shared by every mechanism and the swerve drive
 │   ├── PhoenixSignals, PhoenixSignalGroup   one refreshAll per CAN bus per loop
 │   ├── PhoenixSettings, PhoenixContext      FOC, signal rates and the odometry thread, one context
@@ -100,19 +101,32 @@ org.team11785.starforge
 │   │                            SimOdometryTimestamps, LoopVoltageAverage, AveragingMotorController
 │   ├── tuner                    TunerSwerve: Tuner X TunerConstants -> every config above;
 │   │                            DriveFeedforwardCheck (startup gain sanity check)
-│   ├── command                  JoystickDrive, DriveAtAngle, StopWithX, PointModules, ResetHeading
+│   ├── command                  JoystickDrive, DriveAtAngle, StopWithX, PointModules, ResetHeading,
+│   │                            ResetOdometry
+│   ├── align                    DriveToPoseController (DistanceProfile + HeadingProfile), AlignGoal
+│   │   │                        (Fixed / Nearest / AllianceFlipped), AlignConstraintsSource,
+│   │   │                        AlignAssistController, HeadingTarget, TranslationAssist (LaneSnap)
+│   │   └── command              DriveToPose, AlignAssist, AlignLog
+│   ├── vision                   DriveVisionAdapter: the drive as vision's sink, heading, yaw rate
 │   ├── characterization         DriveSysId, SteerSysId, FeedforwardCharacterization,
 │   │                            WheelRadiusSpinCharacterization and their loggers
 │   ├── tuning                   T1 SteerStepTest, T3 WheelRadiusTapeTest, T4 TenSpinTest
 │   └── pathplanner              PathPlannerSetup + one class per AutoBuilder callback, LocalADStarAK
 └── vision
+    ├── Vision, VisionCamera     subsystem; one camera = IO + CameraProcessor + CameraResultsLog
+    ├── VisionFactory            CameraSetup list -> Vision; standardPipeline()
+    ├── VisionMeasurementSink    the pose estimator (SwerveOdometry implements it)
+    ├── LatencyCompensation, VisionClock (LoggerVisionClock), RobotYawSource, YawRateSource
     ├── RobotPoseSource          where the robot really is (the sim's true pose)
-    ├── PoseObservation, PoseObservationType
-    ├── trust
-    │   ├── VisionTrust          accept/reject + std devs (AdvantageKit template rules)
-    │   └── MeasurementStdDevs
-    └── limelight
-        └── LimelightBotpose     botpose array parsing
+    ├── PoseObservation, PoseObservationType, TargetObservation, CameraConfig
+    ├── io                       VisionIO, VisionIOInputs (@AutoLog), VisionIONone (replay)
+    ├── limelight                VisionIOLimelight (NetworkTables), LimelightBotpose
+    ├── photon                   VisionIOPhotonVision, VisionIOPhotonVisionSim (photonlib)
+    ├── sim                      VisionIOTagSim, TagVisibility, SimCameraSpec (no native code)
+    ├── reject                   RejectionRule strategies, RejectionPipeline, RejectReason
+    ├── trust                    StdDevModel (DistanceSquaredStdDevModel), MeasurementUse,
+    │                            VisionStdDevs, VisionTrust (one-call adapter)
+    └── pipeline                 VisionPipeline (reject, weigh, restrict), CameraProcessor
 ```
 
 ## Mechanisms

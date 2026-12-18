@@ -22,7 +22,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 
 ## Contents
 
-### Part 1: Using Starforge (pages 1-7 and 21)
+### Part 1: Using Starforge (pages 1-7, 21 and 25)
 
 | # | Page | Covers |
 | --- | --- | --- |
@@ -30,6 +30,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | 2 | [Concepts](02-concepts.md) | IO layers, logging and replay, Real/Sim/None IO, units with worked examples, kS/kG/kV/kA/kP/kD, motion profiles, the sim, step tests |
 | 3 | [Add a mechanism](03-add-a-mechanism.md) | Wire an elevator and a wrist on its carriage into a robot, with compiled example code |
 | 21 | [Add a swerve drive](21-add-a-swerve-drive.md) | TunerSwerve wiring, the gyro list, maple-sim, tuning tests T1/T3/T4, SysId, PathPlanner, `StarforgeAutoLogOutputs.allow()` |
+| 25 | [Align and vision](25-align-and-vision.md) | Cameras, vision rejection and std-dev rules with the math, tuning trust, drive-to-pose and align assist wiring, AdvantageScope layout |
 | 4 | [Tune a mechanism](04-tune-a-mechanism.md) | The tuning loop: model gains, step test, SysId, `starforge fit`, `saveback`, `track` |
 | 5 | [Use the tools](05-use-the-tools.md) | Every `starforge` command with a real run and its output; the older log scripts |
 | 6 | [Add an IO implementation](06-add-an-io-implementation.md) | Support another motor controller (SparkMax as the example) |
@@ -43,7 +44,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | 9 | [Code map](09-code-map.md) | Generated: every package with its purpose, files and tests; "start here by topic" |
 | 10 | [Where is X?](10-where-is-x.md) | Task to file, for every package and tool |
 | 11 | [Phoenix and sim internals](11-phoenix-and-sim-internals.md) | Talon FX configuration and signals; the simulated motor controller, limits, plants and profiles |
-| 12 | [Decisions](12-decisions.md) | Decision log: name, scope, Java, Maven, licensing, tools, maple-sim, heading, steer gains, superstructure, swerve in the library, Tuner X adapter, optional vendordeps |
+| 12 | [Decisions](12-decisions.md) | Decision log: name, scope, Java, Maven, licensing, tools, maple-sim, heading, steer gains, superstructure, swerve in the library, Tuner X adapter, optional vendordeps, vision and align in the library |
 | 13 | [Java API](13-java-api.md) | The generated Javadoc reference and how it is built |
 | 14 | [For AI agents](14-for-ai-agents.md) | The `CLAUDE.md` rules: commands, coding rules, traps, how to verify, commit style |
 

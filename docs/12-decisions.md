@@ -123,3 +123,19 @@ replaces them.
 - **Consequences:** classes that name those libraries (`swerve.sim`, `swerve.pathplanner`,
   `swerve.io.navx`, `simulation.gamepiece`) fail with `NoClassDefFoundError` at runtime if the
   robot uses them without the vendordep. Their `package-info.java` says which vendordep they need.
+
+## D14. Vision and auto-align live in the library, as strategies
+
+- **Date:** 2026-12-19
+- **Decision:** the vision subsystem, its camera IOs (Limelight over NetworkTables, PhotonVision,
+  two sims, none) and drive-to-pose / align assist move from the Orion and Manta robots into
+  `vision` and `swerve.align`. Rejection is one class per rule, trust is a `StdDevModel`, and
+  vision feeds the estimator through `VisionMeasurementSink`. PhotonLib is `compileOnly` at
+  v2026.3.4, like the other vendors.
+- **Why:** both robots carried identical copies of thirteen vision files and a PID drive-to-pose.
+  Rules as strategies let a robot add or reorder one without touching the rest, and each logs its
+  own reason. The sink keeps the pose estimator swappable for the better estimator planned later.
+- **Consequences:** robots keep only camera configs, field poses and button bindings
+  ([page 25](25-align-and-vision.md)). `VisionTrust` stays as a one-call adapter. The Limelight IO
+  needs no vendor library; the PhotonVision classes need the photonlib vendordep. The 2027
+  PhotonLib alpha is not taken.
