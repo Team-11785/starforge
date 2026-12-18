@@ -80,10 +80,16 @@ input.
 
 | Script | Arguments | Exit code |
 | --- | --- | --- |
-| `tools/logcheck/check_health.py` | `LOG.wpilog [LOG.wpilog ...]` | 1 when a threshold is broken |
+| `tools/logcheck/check_health.py` | `LOG.wpilog [LOG.wpilog ...] [--travel NAME=MIN:MAX ...] [--switch-margin X]` | 1 when a threshold is broken |
 | `tools/replay/compare_replay.py` | `LOG_sim.wpilog` | 1 when replay differs or is missing |
 
 Thresholds in `check_health.py`: overruns ≤ 2% of loops over 20 ms, total loop p95 ≤ 15 ms, battery ≥
 7 V, CAN utilization ≤ 80%, motor temperature ≤ 80 °C. Temperatures cover every key ending in
 `TempCelsius` or `TemperatureCelsius`. Overruns and loop p95 are judged on enabled time
 (`DriverStation/Enabled`) when the log has it, otherwise on the whole log; both are printed.
+Sensors: a `*/Connected` key false for more than 2% of enabled time (time-weighted) is a breach;
+`ExternalEncoder/Disagreement*` maxima are printed and any `ExternalEncoder/SkipDetected` true is a
+breach; a `<Name>/ForwardLimit` or `ReverseLimit` that never closed while `<Name>/Position*` came
+within `--switch-margin` (default 0.02, mechanism units) of that end is a breach. The ends are the
+logged `<Name>/TravelMinimum`/`TravelMaximum`, else `--travel NAME=MIN:MAX` (repeatable); with
+neither, the switch is listed with a hint.

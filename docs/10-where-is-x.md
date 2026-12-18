@@ -27,6 +27,15 @@ it holds.
 | Use a ready-made command | `mechanism/command/MoveToHeight.java`, `MoveToAngle.java`, `RunRollerUntilPiece.java`, `RunRollerAtVolts.java`, `EjectUntilClear.java`, `SpinUpFlywheel.java` |
 | Hold position when the robot enables | `mechanism/enable/HoldOnEnable.java`, `EnableState.java` |
 | Home against a hard stop | `mechanism/homing/HardStopHoming.java`, `StallDetector.java`, `HomingSettings.java`, `mechanism/command/HomeToHardStop.java` |
+| Add a distance sensor (ultrasonic, CANrange, LaserCAN stub) | `sensor/distance/DistanceSensorIO*.java`, `DistanceSensor.java` ([page 22](22-add-a-sensor.md)) |
+| Add an absolute or quadrature encoder | `sensor/encoder/AbsoluteEncoderIO*.java`, `RelativeEncoderIO*.java`, `AbsoluteAngleConversion.java` |
+| Read every roboRIO sensor once per loop | `sensor/SensorRefreshGroup.java` |
+| Seed a Talon from an external encoder and detect belt skips | `mechanism/seed/ExternalPositionSeed.java`, `ExternalPositionSeeds.java`, `mechanism/pivot/PivotEncoder.java` (`externalAbsolute`) |
+| Run a position loop on the roboRIO | `mechanism/riocontrol/PivotIORioControl.java`, `ElevatorIORioControl.java`, `RioProfiledPositionControl.java` |
+| Detect a piece from a distance | `mechanism/roller/io/DistancePieceSensor.java`, `PieceFromDistance.java` |
+| Feed the roller sim from the game-piece sim | `mechanism/roller/io/PieceSensorIOSim.java`, `RollerIOSim.java`, `sensor/distance/SimDistancePieceSight.java` |
+| Add Talon hardware limit switches with auto-set | `mechanism/config/HardwareLimits.java`, `LimitSwitchSource.java`, `hardware/phoenix/HardwareLimitFill.java`, `TalonFXHardLimitSignals.java`, `mechanism/sim/SimHardLimits.java` |
+| Use a DIO limit switch (guard, homing) | `sensor/limit/LimitSwitchIO*.java`, `mechanism/guard/LimitSwitchGuard.java`, `ElevatorIOSwitchGuard.java`, `mechanism/homing/LimitSwitchHoming.java`, `mechanism/command/RunHoming.java` |
 | Switch motion constraints from a command | `mechanism/command/UseMotionConstraints.java`, `mechanism/config/MotionSwitchable.java` |
 | Tune gains live from the dashboard | `mechanism/tunable/MechanismTuning.java`, `TunableGains.java`, `LoggedTunableNumber.java` |
 

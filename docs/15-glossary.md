@@ -4,27 +4,35 @@ Words used in the code and in this Book, in alphabetical order.
 
 | Term | Meaning |
 | --- | --- |
+| **`.wpilog`** | WPILib's binary log format. AdvantageKit writes it; the Starforge tools read it |
+| **Absolute encoder** | An encoder that knows its angle at power-on (duty-cycle, analog, CANcoder). `AbsoluteEncoderIO` |
 | **AdvantageKit (AKit)** | A logging library by team 6328. Logs every input so a match can be replayed. Starforge builds against 26.0.2 |
 | **AdvantageScope** | The app for viewing `.wpilog` files: graphs, 3D robot, mechanism component poses |
 | **Ambiguity** | For a single AprilTag, how likely the pose solver picked the wrong one of two possible poses (0 to 1). `VisionTrust` rejects > 0.3 |
 | **AprilTag** | The square fiducial markers on the field that cameras use to find the robot's pose |
+| **Auto-set position** | A Talon FX hardware-limit feature: the Talon sets its position to a configured value each time the switch closes (`LimitSwitchSource.withAutoset`) |
 | **`@AutoLog`** | AdvantageKit annotation. It generates `<Name>AutoLogged`, which writes each field of an inputs class to the log |
 | **`@AutoLogOutput`** | AdvantageKit annotation that logs a method's return value each loop. Only read in allowed packages: robots call `StarforgeAutoLogOutputs.allow()` for the library's |
 | **Back-EMF** | The voltage a spinning motor makes, proportional to its speed. kV is mostly back-EMF |
+| **Belt skip** | A belt or chain jumping teeth: the motor turns but the mechanism does not follow, so the rotor encoder drifts. `ExternalPositionSeed` raises an alert |
 | **Bumper side** | Which side of the robot an intake zone sits on (`IntakeZoneSpec.side`: front, back, left, right) |
 | **CAN / CAN FD** | The wiring bus motor controllers and sensors talk on. CAN FD is the faster version a CANivore supports |
 | **CANivore** | CTRE's USB-to-CAN FD adapter: a second, faster CAN bus with its own name (the `busName` in `CanMotorIds`) |
 | **Cascade rigging** | Elevator rigging where all stages move together at fixed fractions (`CascadeStages`) |
 | **Continuous rigging** | Elevator rigging where the carriage climbs first and picks up stages in turn (`ContinuousStages`) |
-| **DriveInput** | What any controller gives the drive commands: forward, left and counter-clockwise in [-1, 1] (`input/DriveInput.java`) |
+| **Debounce** | Ignoring a change until it has held for some loops (`LoopDebouncer`, `DistancePieceSettings.debounceLoops`) |
 | **Deterministic replay** | Running robot code on a log and getting exactly the same outputs. Needs all decisions to use logged inputs only |
+| **DriveInput** | What any controller gives the drive commands: forward, left and counter-clockwise in [-1, 1] (`input/DriveInput.java`) |
+| **Duty-cycle encoder** | An absolute encoder that reports its angle as a PWM pulse width on one DIO (REV Through Bore, MA3, CTRE Mag) |
 | **Expo (Motion Magic Expo)** | A Motion Magic profile shaped by the kV/kA model instead of fixed velocity and acceleration (`ProfileShape.EXPONENTIAL`) |
-| **Feedforward** | Voltage computed from physics (kS, kG, kV, kA) before any error exists |
 | **Feedback** | Voltage computed from the error between setpoint and measurement (kP, kD) |
+| **Feedforward** | Voltage computed from physics (kS, kG, kV, kA) before any error exists |
 | **FOC** | Field-oriented control: a Talon FX mode (Phoenix Pro license) that gives more torque. `PhoenixSettings.useFoc` |
 | **FPGA time** | The roboRIO's microsecond clock. `FpgaClock` |
-| **IO layer** | The interface between a subsystem and its hardware (`ElevatorIO`). Has Real, Sim and None implementations |
+| **Hardware limit** | A limit switch read by the Talon FX itself; it cuts output toward the switch in the Talon's own loop (`HardwareLimits`) |
 | **Held-piece sensor** | A simulated beam break or LaserCAN: says whether the sim holder has a piece (`HeldPieceSensor`) |
+| **Hysteresis** | A gap between the on and off thresholds so a reading near one does not flicker |
+| **IO layer** | The interface between a subsystem and its hardware (`ElevatorIO`). Has Real, Sim and None implementations |
 | **kA** | Volts per unit/s² of acceleration |
 | **kD** | Volts per unit/s of velocity error |
 | **kG** | Volts to hold the mechanism against gravity (at horizontal for an arm) |
@@ -34,36 +42,40 @@ Words used in the code and in this Book, in alphabetical order.
 | **maple-sim** | A community physics simulator for FRC: drivetrain, game pieces, intakes. Pinned to 0.4.0-beta ([page 12](12-decisions.md)) |
 | **Mechanism rotation** | A Talon FX's position unit after `SensorToMechanismRatio`. One meter for Starforge elevators, one output turn for rotary mechanisms |
 | **MegaTag2** | A Limelight pose solve that is given the robot's heading, so it measures only x and y (`PoseObservationType.MEGATAG_2`) |
+| **Module (swerve)** | One wheel with its drive motor, steer motor and absolute encoder (`swerve/Module.java`) |
 | **Motion Magic** | The Talon FX's built-in motion profile for position moves |
 | **Mount** | What a mechanism hangs from, for drawing poses (`MechanismMount`) |
-| **Module (swerve)** | One wheel with its drive motor, steer motor and absolute encoder (`swerve/Module.java`) |
+| **Normally closed (NC)** | A switch whose contact is closed until pressed; a cut wire reads pressed, so it fails safe |
 | **Odometry** | Tracking the robot's position from wheel encoders and the heading |
 | **Overshoot** | How far a mechanism goes past its target |
-| **Physics sub-tick** | One step of maple-sim inside a 20 ms robot loop (about 1 ms). The sim steer loop runs once per sub-tick |
 | **Phoenix 6** | CTRE's library for Talon FX, CANcoder, Pigeon 2 and CANivore. Starforge builds against 26.1.2 |
-| **Projectile** | A launched game piece maple-sim flies through the air (`GamePieceProjectile`, made by a `ProjectileFactory`) |
+| **Physics sub-tick** | One step of maple-sim inside a 20 ms robot loop (about 1 ms). The sim steer loop runs once per sub-tick |
 | **Pigeon 2** | CTRE's IMU (gyro). The planned primary heading source |
 | **Plant** | The physics model being controlled (`SimPlant`) |
 | **Profile** | The smooth path of setpoints a position move follows (trapezoid or Expo) |
+| **Projectile** | A launched game piece maple-sim flies through the air (`GamePieceProjectile`, made by a `ProjectileFactory`) |
+| **Quadrature encoder** | A relative encoder with two phase-shifted signals (A, B) on two DIOs. `RelativeEncoderIOQuadrature` |
 | **Reach time** | Time until a step first comes within tolerance (Starforge step test) |
-| **Replay** | See deterministic replay |
 | **Reflected inertia** | Inertia seen at the wheel: its own plus its share of the robot's mass at the tread, m/N · r² (`DriveMotorModel`) |
+| **Replay** | See deterministic replay |
 | **Rise time** | Time from 10% to 90% of a step (`starforge track`) |
 | **roboRIO** | The NI robot controller used through 2026 |
+| **roboRIO-side control** | A position loop computed on the roboRIO at 50 Hz that drives the Talon in voltage mode (`PivotIORioControl`) |
 | **Runge-Kutta** | A numerical way to step a differential equation. Starforge's flywheel and roller sims use it to avoid native code |
-| **Slip current** | The drive stator current at which the wheels start to slip; Tuner X uses it as the drive current limit |
+| **Seed and check** | The Talon runs on its rotor sensor; an external sensor sets (seeds) its position at boot and when still, and checks it while moving (`ExternalPositionSeed`) |
+| **Sensor refresh group** | The list of roboRIO sensors read once per loop at the top of `robotPeriodic` (`SensorRefreshGroup`) |
 | **Setpoint** | Where the controller wants the mechanism to be right now. The goal is where it ends up |
 | **Settle time** | Time after which the value stays within tolerance |
+| **Slip current** | The drive stator current at which the wheels start to slip; Tuner X uses it as the drive current limit |
 | **Soft limit** | A position the controller will not drive past (`SoftLimits`) |
 | **Stator current** | Current through the motor windings; sets torque. Limited per motor (`CurrentLimits`) |
 | **Supply current** | Current drawn from the battery |
-| **SysId** | WPILib's system identification: run voltage ramps and steps, then fit kS, kV, kA (kG) |
 | **Swerve drive** | A drivetrain whose wheels each steer, so the robot moves in any direction while turning (`swerve/Drive.java`, [page 21](21-add-a-swerve-drive.md)) |
+| **SysId** | WPILib's system identification: run voltage ramps and steps, then fit kS, kV, kA (kG) |
 | **Systemcore** | The new FRC robot controller planned to replace the roboRIO |
-| **Tuner X / TunerConstants** | CTRE's tuning app and the swerve constants file it generates; `TunerSwerve` reads it |
 | **T265** | An Intel RealSense tracking camera that reports its own pose. Orion's backup heading source (`T265Trust`) |
 | **Talon FX** | CTRE's motor controller built into Kraken X60 and Falcon 500 motors |
 | **Trapezoid profile** | Speed up at a fixed acceleration, cruise, slow down |
+| **Tuner X / TunerConstants** | CTRE's tuning app and the swerve constants file it generates; `TunerSwerve` reads it |
 | **Twin check** | `starforge twin`: rolls a sim model forward from logged volts and finds where it misses the log |
 | **Vendordep** | A JSON file in a robot's `vendordeps/` folder telling GradleRIO where to get a library |
-| **`.wpilog`** | WPILib's binary log format. AdvantageKit writes it; the Starforge tools read it |

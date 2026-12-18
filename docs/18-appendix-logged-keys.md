@@ -19,6 +19,12 @@ first letter) and are logged with `Logger.processInputs(<Name>, inputs)`. Output
 | `<Name>/TemperatureCelsius` | °C | not set (0) |
 | `<Name>/FollowerTemperatureCelsius` | °C | not set (0) |
 
+| `<Name>/ForwardLimit` | bool | Talon forward hard limit asserted (`Fault_ForwardHardLimit`); sim: switch closed; false with no `HardwareLimits` |
+| `<Name>/ReverseLimit` | bool | the same for reverse |
+
+Elevators and pivots also log the outputs `<Name>/TravelMinimum` and `<Name>/TravelMaximum` (the
+soft limits), which the health check uses as the ends of travel.
+
 ## Elevator (`ElevatorIOInputs`, `Elevator`)
 
 | Key | Kind | Unit |
@@ -59,6 +65,20 @@ first letter) and are logged with `Logger.processInputs(<Name>, inputs)`. Output
 | `<Name>/VelocityRadiansPerSecond` | input | rad/s |
 | `<Name>/GoalRadiansPerSecond` | output | rad/s; 0 after `stop()`, NaN after `runVoltage` |
 | `<Name>/AtGoal` | output | bool, within `toleranceRadiansPerSecond`; false while the goal is NaN |
+
+## Sensors ([page 22](22-add-a-sensor.md))
+
+`<Key>` is whatever the robot passes to `AdvantageKitInputsLog`; `<Name>/ExternalEncoder` for a seeded encoder.
+
+| Key | Kind | Unit |
+| --- | --- | --- |
+| `<Key>/DistanceMeters`, `/Valid`, `/Connected`, `/SignalStrength` | input (`DistanceSensorIOInputs`) | m, bool, bool, sensor units |
+| `<Key>/AngleRadians`, `/RawRotations`, `/Connected` | input (`AbsoluteEncoderIOInputs`) | rad on the mechanism, sensor rotations, bool |
+| `<Key>/Position`, `/Velocity` | input (`RelativeEncoderIOInputs`) | m or rad, per s |
+| `<Key>/Pressed`, `/DioHigh` | input (`LimitSwitchIOInputs`) | bool (debounced), raw DIO level |
+| `<Name>/ExternalEncoder/DisagreementRadians` (pivot) or `DisagreementMeters` (elevator) | output | external minus motor encoder; 0 while unavailable |
+| `<Name>/ExternalEncoder/Reseeds` | output | count, boot seed not counted |
+| `<Name>/ExternalEncoder/SkipDetected` | output | bool, latched |
 
 ## Live tuning (`LoggedTunableNumbers`)
 

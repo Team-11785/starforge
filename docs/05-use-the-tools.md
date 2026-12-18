@@ -196,7 +196,7 @@ Add `--allow-partial` to write the matched values anyway (the exit code stays 1)
 Python 3 only, no packages:
 
 ```bash
-python3 -I tools/logcheck/check_health.py LOG.wpilog [LOG.wpilog ...]
+python3 -I tools/logcheck/check_health.py LOG.wpilog [LOG.wpilog ...] [--travel NAME=MIN:MAX] [--switch-margin X]
 python3 -I tools/replay/compare_replay.py LOG_sim.wpilog
 ```
 
@@ -207,7 +207,10 @@ motor temperatures, and exits 1 when a threshold is broken. Temperatures are eve
 listed with its maximum, and one over 80 °C is a breach. A key that is always 0 was never set and is
 left out, as is the roboRIO's `SystemStats/CPUTempCelsius`. Loop overruns and stage times are shown
 for the whole log and for enabled time (`DriverStation/Enabled`); only enabled time decides the
-verdict, because a slow loop while disabled matters less. On the synthetic shooter log every section says `no data` and it ends with
+verdict, because a slow loop while disabled matters less. It also lists sensor dropouts (the
+share of enabled time each `*/Connected` key was false, a breach above 2%), the largest
+external-encoder disagreement per mechanism (a breach once `SkipDetected` is set), and limit switches
+that never closed although the mechanism reached that end of travel ([page 22](22-add-a-sensor.md)). On the synthetic shooter log every section says `no data` and it ends with
 `PASS: all within thresholds`.
 
 `compare_replay.py` checks that every `ReplayOutputs/` value equals the `RealOutputs/` value at the
