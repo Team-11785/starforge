@@ -1,0 +1,34 @@
+import argparse
+import sys
+
+from starforge_tools.cli.fit_command import FitCommand
+from starforge_tools.cli.saveback_command import SavebackCommand
+from starforge_tools.cli.track_command import TrackCommand
+
+COMMANDS = (FitCommand(), TrackCommand(), SavebackCommand())
+USAGE_ERROR_EXIT = 2
+
+
+def build_parser(commands=COMMANDS):
+    parser = argparse.ArgumentParser(prog="starforge", description="Starforge robot log tools")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    for command in commands:
+        command.configure(subparsers.add_parser(command.name, help=command.help, description=command.help))
+    return parser
+
+
+def command_named(name, commands=COMMANDS):
+    return next(command for command in commands if command.name == name)
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    try:
+        return command_named(args.command).run(args)
+    except (KeyError, ValueError, OSError) as error:
+        print(f"starforge {args.command}: {error}", file=sys.stderr)
+        return USAGE_ERROR_EXIT
+
+
+if __name__ == "__main__":
+    sys.exit(main())
