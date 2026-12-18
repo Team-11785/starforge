@@ -41,23 +41,34 @@ org.team11785.starforge
 │   ├── PhoenixRetry             config/position calls retried while the bus boots; a
 │   │                            RetryFailureAlarm (AlertRetryFailureAlarm) when they all fail
 │   ├── TalonFXMotorGroup        leader + FollowerMotor (TalonFXFollower / NoFollower)
-│   ├── TalonFXConfigFactory     config records -> TalonFXConfiguration in mechanism rotations
+│   ├── TalonFXConfigFactory     config records -> TalonFXConfiguration in mechanism rotations,
+│   │                            hardware limits through HardwareLimitFill
+│   ├── HardLimitState           strategy: TalonFXHardLimitSignals (fault signals) / NoHardLimitState
 │   ├── TalonFXLiveConfig        non-blocking slot / Motion Magic applies for live tuning
 │   ├── MotionMagicRequest       strategy: trapezoid or Expo, voltage or torque current, per slot
 │   ├── VelocityRequest          strategy: VelocityVoltage or VelocityTorqueCurrentFOC
 │   └── PhoenixAttempt           one retried call: TalonFX / CANcoder / CANrange configuration
 ├── mechanism
 │   ├── config           records: CanMotorIds, Gearbox, CurrentLimits, MotorGroupConfig,
-│   │                    MechanismGains, MotionConstraints, ProfileShape, SoftLimits, MechanismUnits;
+│   │                    MechanismGains, MotionConstraints, ProfileShape, SoftLimits, MechanismUnits,
+│   │                    HardwareLimits + LimitSwitchSource (Talon limit switches, auto-set);
 │   │                    ControlOutput (voltage / torque current), LiveGains, MotionSwitchable
 │   ├── model            FeedforwardFromModel -> ModelFeedforward; GravityLoad strategies;
 │   │                    MechanismFeedforward (Talon-style kS + kG + kV + kA), PositionFeedforward
 │   ├── sim              SimMotorDriver runs a SimControl (Neutral/Coast/Voltage/Velocity/
 │   │                    ProfiledPosition/TorqueCurrent) at 1 kHz over a MotorPlant
 │   │                    (Elevator/Arm/Spinning) with PlantLoad, SimFriction, PlantMismatch,
-│   │                    MountMotion coupling, stator and supply clamps; SimPlantOptions
+│   │                    MountMotion coupling, stator and supply clamps; SimPlantOptions;
+│   │                    SimHardLimits (switches + auto-set from the true position), PlantTruth
 │   ├── enable           HoldOnEnable: hold position / stop when the robot enables
-│   ├── homing           HardStopHoming + StallDetector behind HomingTarget / Homeable
+│   ├── homing           HomingProcedure strategy: HardStopHoming (StallDetector) /
+│   │                    LimitSwitchHoming, behind HomingTarget / Homeable
+│   ├── seed             PositionSeed strategy: ExternalPositionSeed (seed and check, belt-skip
+│   │                    alarm) / NoPositionSeed; ExternalPositionSource (absolute encoder,
+│   │                    linear absolute, limit switch)
+│   ├── riocontrol       PivotIORioControl, ElevatorIORioControl: ProfiledPIDController on the
+│   │                    roboRIO from an ExternalPositionSource, Talon in voltage mode
+│   ├── guard            OutputGuard strategy: LimitSwitchGuard; Elevator/PivotIOSwitchGuard decorators
 │   ├── tunable          TunableNumber strategy (Fixed / LoggedNetworkNumber), TunableGains,
 │   │                    TunableMotion, MechanismTuning
 │   ├── visualization    ComponentPoseLayout + ComponentPoseLogger: Pose3d[] in config.json order
@@ -70,12 +81,23 @@ org.team11785.starforge
 │   │   └── io           PivotIO, PivotIOInputs, TalonFX / Sim / None
 │   ├── roller           Roller, RollerConfig, PieceDetector (current / sensor)
 │   │   └── io           RollerIO, RollerIOInputs, TalonFX / Sim / None;
-│   │                    PieceSensorIO (CANrange / DIO / Sim / None)
+│   │                    PieceSensorIO (CANrange / DIO / Sim / None / DistancePieceSensor),
+│   │                    PieceSensorIOInputs, read once per loop
 │   ├── flywheel         Flywheel, FlywheelConfig
 │   │   └── io           FlywheelIO, FlywheelIOInputs, TalonFX / Sim / None
 │   ├── command          MoveToHeight, MoveToAngle, RunRollerUntilPiece, RunRollerAtVolts,
-│   │                    EjectUntilClear, SpinUpFlywheel, HomeToHardStop, UseMotionConstraints
+│   │                    EjectUntilClear, SpinUpFlywheel, HomeToHardStop, RunHoming,
+│   │                    UseMotionConstraints
 │   └── steptest         MechanismStepTest = HoldStepStart + MeasureStepResponse (PASS/FAIL)
+├── sensor               roboRIO and CAN sensors that are not a motor's encoder
+│   ├── SensorRefreshGroup       every sensor refreshed once at the top of robotPeriodic
+│   ├── InputsLog                strategy: AdvantageKitInputsLog / NoInputsLog (tests)
+│   ├── MechanismTruth           a sim mechanism's true position for sim sensors
+│   ├── distance                 DistanceSensorIO: analog / ping ultrasonic, CANrange, Sim, None;
+│   │                            LaserCAN / PWF TOF / REV 2m stubs; SimDistanceSource strategies
+│   ├── encoder                  AbsoluteEncoderIO (duty cycle, analog, pot, CANcoder, Sim, None),
+│   │                            RelativeEncoderIO (quadrature, Sim, None), AngleWrap strategy
+│   └── limit                    LimitSwitchIO (DIO NO/NC, Sim, None), SimSwitchTrigger
 ├── heading              where the robot heading comes from
 │   ├── HeadingSource            strategy interface
 │   ├── EncoderHeading           wheel-only heading

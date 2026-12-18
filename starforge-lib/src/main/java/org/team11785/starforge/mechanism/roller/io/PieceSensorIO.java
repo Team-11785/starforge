@@ -1,15 +1,45 @@
 package org.team11785.starforge.mechanism.roller.io;
 
 /**
- * A sensor that sees a game piece in a roller: a CANrange, a beam break on a DIO, or a simulated
- * one. The roller IO reads it inside {@code updateInputs}, so its state is logged and replays.
+ * A sensor that sees a game piece in a roller: a CANrange, a beam break on a DIO, any distance
+ * sensor ({@link DistancePieceSensor}) or a simulated one. The roller IO calls {@link
+ * #updateInputs} exactly once per loop inside its own {@code updateInputs}, so the state is logged
+ * and replays, and a device that measures once per loop (LaserCAN) reads it once.
  *
- * <p>A LaserCAN needs GrappleLib, which Starforge does not depend on. To use one, implement this
- * interface in the robot project: build the {@code LaserCan} in the constructor, and in {@link
- * #tripped()} return whether {@code getMeasurement()} is valid and closer than your threshold.
+ * <p>Implement {@link #updateInputs}. The two-call {@link #tripped()}/{@link #connected()} form is
+ * kept only as an adapter for older implementations: an implementation must override one form or
+ * the other, never neither.
+ *
+ * <p>A LaserCAN needs GrappleLib, which Starforge does not depend on. Implement {@code
+ * DistanceSensorIO} in the robot project (see {@code DistanceSensorIOLaserCan}) and wrap it in a
+ * {@link DistancePieceSensor}.
  */
 public interface PieceSensorIO {
-  boolean tripped();
+  /** Reads the sensor once; the default adapts an implementation of the deprecated methods. */
+  default void updateInputs(PieceSensorIOInputs inputs) {
+    inputs.tripped = tripped();
+    inputs.connected = connected();
+  }
 
-  boolean connected();
+  /**
+   * @deprecated read {@link #updateInputs} once per loop instead; this default allocates and reads
+   *     the sensor again
+   */
+  @Deprecated
+  default boolean tripped() {
+    PieceSensorIOInputs inputs = new PieceSensorIOInputs();
+    updateInputs(inputs);
+    return inputs.tripped;
+  }
+
+  /**
+   * @deprecated read {@link #updateInputs} once per loop instead; this default allocates and reads
+   *     the sensor again
+   */
+  @Deprecated
+  default boolean connected() {
+    PieceSensorIOInputs inputs = new PieceSensorIOInputs();
+    updateInputs(inputs);
+    return inputs.connected;
+  }
 }

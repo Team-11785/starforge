@@ -13,16 +13,19 @@ import org.team11785.starforge.mechanism.sim.ArmGravityLoad;
 import org.team11785.starforge.mechanism.sim.ArmPlant;
 import org.team11785.starforge.mechanism.sim.MountMotion;
 import org.team11785.starforge.mechanism.sim.PlantMismatch;
+import org.team11785.starforge.mechanism.sim.PlantTruth;
 import org.team11785.starforge.mechanism.sim.ProfiledPositionControl;
 import org.team11785.starforge.mechanism.sim.SetpointProfile;
 import org.team11785.starforge.mechanism.sim.SetpointProfiles;
 import org.team11785.starforge.mechanism.sim.SimControl;
 import org.team11785.starforge.mechanism.sim.SimEnvironment;
+import org.team11785.starforge.mechanism.sim.SimHardLimits;
 import org.team11785.starforge.mechanism.sim.SimMotorDriver;
 import org.team11785.starforge.mechanism.sim.SimOutputs;
 import org.team11785.starforge.mechanism.sim.SimPlantOptions;
 import org.team11785.starforge.mechanism.sim.StationaryMount;
 import org.team11785.starforge.mechanism.sim.VoltageControl;
+import org.team11785.starforge.sensor.MechanismTruth;
 
 /**
  * Simulated pivot: a DC motor arm plant with gravity against world horizontal, driven by the
@@ -38,6 +41,7 @@ public class PivotIOSim implements PivotIO {
   private final ProfiledPositionControl positionControl;
   private final SimControl closedLoop;
   private final VoltageControl voltageControl = new VoltageControl();
+  private final MechanismTruth truth;
   private final MountMotion armFrame;
 
   public PivotIOSim(PivotConfig config, SimEnvironment environment) {
@@ -56,7 +60,14 @@ public class PivotIOSim implements PivotIO {
     closedLoop =
         SimOutputs.forOutput(
             motors.output(), positionControl, plant, motors.gearbox().motorCount());
-    driver = new SimMotorDriver(plant, environment, motors, config.travel());
+    driver =
+        new SimMotorDriver(
+            plant,
+            environment,
+            motors,
+            config.travel(),
+            new SimHardLimits(config.hardwareLimits(), config.travel(), options.limitSwitches()));
+    truth = new PlantTruth(plant);
     driver.resetPosition(bootReading(config, plant));
     armFrame = new ArmFrameMotion(plant, mount);
   }
@@ -64,6 +75,11 @@ public class PivotIOSim implements PivotIO {
   /** The frame at the end of this arm, for a simulated wrist mounted on it. */
   public MountMotion armFrame() {
     return armFrame;
+  }
+
+  /** Where the mechanism really is, for sim sensors (absolute encoders, switches, distance). */
+  public MechanismTruth truth() {
+    return truth;
   }
 
   @Override
@@ -77,6 +93,8 @@ public class PivotIOSim implements PivotIO {
     inputs.supplyCurrentAmps = driver.supplyCurrentAmpsPerMotor();
     inputs.statorCurrentAmps = driver.statorCurrentAmpsPerMotor();
     inputs.followerStatorCurrentAmps = driver.followerStatorCurrentAmps();
+    inputs.forwardLimit = driver.forwardLimitAsserted();
+    inputs.reverseLimit = driver.reverseLimitAsserted();
   }
 
   @Override

@@ -14,6 +14,7 @@ import org.team11785.starforge.mechanism.sim.SimPlantOptions;
 import org.team11785.starforge.mechanism.sim.SpinningPlant;
 import org.team11785.starforge.mechanism.sim.VelocityControl;
 import org.team11785.starforge.mechanism.sim.VoltageControl;
+import org.team11785.starforge.simulation.gamepiece.HeldPieceSensor;
 
 /**
  * Simulated roller: a DC motor plant. A game-piece simulation (maple-sim, or a test) sets its
@@ -26,6 +27,7 @@ public class RollerIOSim implements RollerIO {
   private final VelocityControl velocityControl;
   private final VoltageControl voltageControl = new VoltageControl();
   private final PieceSensorIOSim pieceSensor;
+  private final PieceSensorIOInputs pieceInputs = new PieceSensorIOInputs();
 
   public RollerIOSim(RollerConfig config, SimEnvironment environment) {
     this(config, environment, SimPlantOptions.IDEAL, new PieceSensorIOSim());
@@ -52,6 +54,20 @@ public class RollerIOSim implements RollerIO {
     this.pieceSensor = pieceSensor;
   }
 
+  /**
+   * A simulated roller whose piece sensor reads the game-piece simulation directly (a {@code
+   * PieceHolder}, or a {@code SimDistancePieceSight} over a simulated distance), so nothing has to
+   * copy the state across each loop.
+   */
+  public RollerIOSim(
+      RollerConfig config,
+      SimEnvironment environment,
+      SimPlantOptions options,
+      HeldPieceSensor pieceSource) {
+    this(config, environment, options, new PieceSensorIOSim(pieceSource));
+  }
+
+  /** Sets the sensor of a roller built without a piece source; ignored when it has one. */
   public void setPieceSensorTripped(boolean tripped) {
     pieceSensor.setTripped(tripped);
   }
@@ -67,8 +83,9 @@ public class RollerIOSim implements RollerIO {
     inputs.supplyCurrentAmps = driver.supplyCurrentAmpsPerMotor();
     inputs.statorCurrentAmps = driver.statorCurrentAmpsPerMotor();
     inputs.followerStatorCurrentAmps = driver.followerStatorCurrentAmps();
-    inputs.pieceSensorTripped = pieceSensor.tripped();
-    inputs.pieceSensorConnected = pieceSensor.connected();
+    pieceSensor.updateInputs(pieceInputs);
+    inputs.pieceSensorTripped = pieceInputs.tripped;
+    inputs.pieceSensorConnected = pieceInputs.connected;
   }
 
   @Override

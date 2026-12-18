@@ -12,6 +12,9 @@ import org.team11785.starforge.mechanism.enable.EnableState;
 import org.team11785.starforge.mechanism.enable.HoldOnEnable;
 import org.team11785.starforge.mechanism.homing.Homeable;
 import org.team11785.starforge.mechanism.mount.MechanismMount;
+import org.team11785.starforge.mechanism.seed.NoPositionSeed;
+import org.team11785.starforge.mechanism.seed.PositionSeed;
+import org.team11785.starforge.mechanism.seed.SeedTarget;
 import org.team11785.starforge.mechanism.steptest.StepTestable;
 import org.team11785.starforge.mechanism.tunable.MechanismTuning;
 
@@ -21,7 +24,7 @@ import org.team11785.starforge.mechanism.tunable.MechanismTuning;
  * it is at until a command gives it a goal. The goal is NaN while it runs open loop or is stopped.
  */
 public class Elevator extends SubsystemBase
-    implements MechanismMount, StepTestable, Homeable, MotionSwitchable {
+    implements MechanismMount, StepTestable, Homeable, MotionSwitchable, SeedTarget {
   private static final double NO_GOAL = Double.NaN;
 
   private final ElevatorConfig config;
@@ -29,8 +32,11 @@ public class Elevator extends SubsystemBase
   private final ElevatorPoses poses;
   private final HoldOnEnable holdOnEnable;
   private final MechanismTuning tuning;
+  private final PositionSeed seed;
   private final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
   private final String goalKey;
+  private final String travelMinimumKey;
+  private final String travelMaximumKey;
   private final String atGoalKey;
   private final String stagePosesKey;
   private final String carriagePoseKey;
@@ -51,13 +57,30 @@ public class Elevator extends SubsystemBase
       ElevatorPoses poses,
       EnableState enableState,
       MechanismTuning tuning) {
+    this(config, io, poses, enableState, tuning, new NoPositionSeed());
+  }
+
+  /**
+   * An elevator whose motor encoder is set and checked by an outside sensor (a linear absolute
+   * encoder or a roboRIO limit switch): pass an {@code ExternalPositionSeed}.
+   */
+  public Elevator(
+      ElevatorConfig config,
+      ElevatorIO io,
+      ElevatorPoses poses,
+      EnableState enableState,
+      MechanismTuning tuning,
+      PositionSeed seed) {
     super(config.name());
     this.config = config;
     this.io = io;
     this.poses = poses;
     this.tuning = tuning;
+    this.seed = seed;
     holdOnEnable = new HoldOnEnable(enableState);
     goalKey = config.name() + "/GoalMeters";
+    travelMinimumKey = config.name() + "/TravelMinimum";
+    travelMaximumKey = config.name() + "/TravelMaximum";
     atGoalKey = config.name() + "/AtGoal";
     stagePosesKey = config.name() + "/StagePoses";
     carriagePoseKey = config.name() + "/CarriagePose";
@@ -67,9 +90,12 @@ public class Elevator extends SubsystemBase
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs(config.name(), inputs);
+    seed.update(this);
     holdHeightOnEnable();
     applyTuning();
     poses.update(inputs.positionMeters);
+    Logger.recordOutput(travelMinimumKey, config.travel().minimum());
+    Logger.recordOutput(travelMaximumKey, config.travel().maximum());
     Logger.recordOutput(goalKey, goalMeters);
     Logger.recordOutput(atGoalKey, atGoal());
     Logger.recordOutput(stagePosesKey, poses.stagePoses());
@@ -174,5 +200,20 @@ public class Elevator extends SubsystemBase
     if (tuning.motion().changed()) {
       io.useMotion(tuning.motion().motion());
     }
+  }
+
+  @Override
+  public double seedPosition() {
+    return inputs.positionMeters;
+  }
+
+  @Override
+  public double seedVelocity() {
+    return inputs.velocityMetersPerSecond;
+  }
+
+  @Override
+  public void reseed(double position) {
+    resetHeight(position);
   }
 }
