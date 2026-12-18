@@ -125,6 +125,8 @@ it holds.
 | Let a sim piece sensor see the held piece | `simulation/gamepiece/PieceHolder.java` (a `HeldPieceSensor`) |
 | Launch a piece from a mechanism pose | `simulation/gamepiece/PieceLauncher.java`, `LaunchKinematics.java` |
 | Add a season's scoring target to a launched piece | `simulation/gamepiece/ProjectileFactory.java` (see `PlainProjectileFactory.java`) |
+| Sim a new game before maple-sim has its arena | [page 21](21-add-a-swerve-drive.md#the-day-1-field), `simulation/arena/PerimeterArenaFactory.java`, `FieldPerimeter.java`, `WallSegment.java` |
+| Pick between the day-1 field and a season arena | `simulation/arena/ArenaFactory.java` |
 
 ## Testing and tuning
 
@@ -141,6 +143,7 @@ it holds.
 
 | I want to... | Go to |
 | --- | --- |
+| Tell real, sim and replay apart | `runtime/RobotMode.java` (`ROBOT_SIM_MODE`) |
 | Time the stages of the robot loop | `diagnostics/LoopStageTimer.java`, `TimedStage.java`, `AdvantageKitStageRecorder.java`, `FpgaClock.java` |
 | Change where the heading comes from | `heading/HeadingSource.java`, `FallbackHeading.java`, `EncoderHeading.java` |
 | Change when a T265 reading is trusted | `heading/T265Trust.java` |
@@ -186,7 +189,12 @@ it holds.
 | Change where saveback values come from | `tools/starforge_tools/io/tuned_values/` |
 | See which superstructure edges a match took and how long | `tools/starforge_tools/cli/graph_command.py`, `analysis/superstructure/edge_timeline.py` |
 | Check log health (overruns, brownouts) | `tools/logcheck/check_health.py` |
-| Check that replay matches | `tools/replay/compare_replay.py` |
+| Check that replay matches | `starforge replay-check` ([page 5](05-use-the-tools.md#sim-and-replay-checks)): `tools/starforge_tools/analysis/replay/replay_comparison.py` |
+| Drive a sim with a scripted Driver Station | `tools/starforge_tools/io/driverstation/` (`scripted_driver_station.py`, `packet_schedule.py`, `nt4_string_publisher.py`) |
+| Run the robot jar headless or in replay | `tools/starforge_tools/io/robotsim/`, `cli/simcheck/sim_session.py` |
+| Add a sim-check criterion kind | `tools/starforge_tools/analysis/simcheck/criterion.py` (see `pose_criterion.py`, `value_criterion.py`), `cli/simcheck/criterion_parsing.py` |
+| Change how the auto run is found | `tools/starforge_tools/analysis/simcheck/auto_window.py` |
+| Change the `starforge-sim.toml` format | `tools/starforge_tools/cli/simcheck/config_loading.py`, `plan_parsing.py`, `criterion_parsing.py` |
 
 ## Project files
 

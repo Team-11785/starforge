@@ -1,6 +1,6 @@
 # 5. Use the tools
 
-The `starforge` command reads `.wpilog` files. Install it once ([page 1](01-getting-started.md)),
+The `starforge` command reads `.wpilog` files and runs a robot's sim and replay checks. Install it once ([page 1](01-getting-started.md)),
 then run `tools/.venv/bin/starforge --help`. Every flag is listed in
 [appendix C](19-appendix-cli-flags.md).
 
@@ -221,13 +221,96 @@ L4->Stow      1     1.000    1.000
 Stow->Intake  1     0.000    0.000
 ```
 
+## Sim and replay checks
+
+Every robot used to carry its own copy of a scripted Driver Station, a replay comparer and auto
+checkers. They now live here, and a robot keeps two files: `tools/starforge.sh` (finds this command)
+and `tools/starforge-sim.toml` (what to drive and how to grade it). The robot's
+`tools/sim/check_sim.sh` and `tools/replay/check_replay.sh` are one-line wrappers. Format of the
+toml: [appendix C](19-appendix-cli-flags.md#starforge-simtoml).
+
+### Set it up once
+
+The robot repo finds the command through `STARFORGE_HOME` (default: a `starforge` checkout next to
+the robot repo), then on PATH:
+
+```bash
+cd ../starforge/tools && python3 -m venv .venv && .venv/bin/pip install -e .
+STARFORGE_HOME=~/code/starforge tools/sim/check_sim.sh   # only if the checkout lives elsewhere
+```
+
+`pip install -e` means a `git pull` in Starforge updates every robot's tools. CI installs it with
+`pip install ./starforge-lib-src/tools` after checking out the library. Python 3.11 or newer.
+Only one sim runs at a time on a machine: they share the DS port 1110 and NetworkTables port 5810.
+
+### `starforge ds`: a scripted Driver Station
+
+Plays a plan of modes and controller input to a sim that is already running with the DS socket
+extension (VS Code **Simulate Robot Code** with `halsim_ds_socket`, or `starforge sim-run`):
+
+```bash
+starforge ds --timeline disabled:2,auto:15,disabled:1 --chooser "Example: drive, raise, eject"
+starforge ds --plan teleop                          # a plan from tools/starforge-sim.toml
+```
+
+It sends a packet every 10 ms on a fixed schedule (packet *k* at *k* × 10 ms after the start). The
+old copies slept 20 ms after each send, so on a busy machine the gaps grew past the robot's
+Driver Station timeout, the robot disabled for a loop and the auto restarted. `--chooser` picks the
+auto chooser option over NetworkTables 4 before the first step (`/SmartDashboard/Auto
+Choices/selected`; `--chooser-key` for another chooser), which the log shows under
+`NetworkInputs/SmartDashboard/Auto Choices`. Joystick 0 is the driver's Xbox pad, joystick 1 the
+operator's.
+
+### `starforge sim-run`, `replay-check`, `sim-check`
+
+```bash
+starforge sim-run auto                 # build, run the sim through the plan, print the log path
+starforge replay-check                 # record the [replay] plan, replay it, compare
+starforge replay-check --log match.wpilog    # replay a real log and compare
+starforge replay-check --compare match_sim.wpilog   # only compare an already replayed log
+starforge sim-check                    # every [[stages]] entry, then PASS: sim check
+starforge sim-check --stage "Step tests (test mode)" --no-build
+```
+
+They run from the robot repo (or `--repo`), build with `./gradlew simulateExternalJavaRelease`
+unless `--no-build`, run the jar headless in a new temp folder (with `src/main/deploy` linked in) and
+keep the logs there. Replay runs the same jar with `ROBOT_SIM_MODE=REPLAY` and
+`AKIT_LOG_PATH`, which `runtime.RobotMode` reads. The comparison passes when every
+`ReplayOutputs/<key>` equals `RealOutputs/<key>` at the same timestamp (doubles within 1e-9;
+`LoopTime/`, `Logger/`, `LoggedRobot/` and `Console` are skipped).
+
+`sim-check` grades each stage's log. Step tests read `RealOutputs/<Name>/StepTest/Pass`,
+`ReachSeconds`, `SettleSeconds` and `Overshoot`. Auto criteria are graded on the **longest**
+stretch with `DriverStation/Enabled` and `DriverStation/Autonomous` both true, and a restart is
+reported (`info: autonomous restarted 1 times; grading the longest run`). The template's run:
+
+```text
+== Example auto, then its replay
+   recorded /tmp/starforge-sim-makh439y/2-auto/logs/akit_26-12-19_01-26-45.wpilog
+auto ran 10.0 s
+PASS reached the scoring pose: within 0.1 cm and 0.03 deg of (3.50, 2.50, 90 deg) (RealOutputs/Odometry/Robot within 0.1 cm)
+PASS elevator at the scoring height when the roller ejected: when RealOutputs/Roller/Running first true 0.8974 vs 0.9 ± 0.01
+PASS pivot at the scoring angle when the roller ejected: when RealOutputs/Roller/Running first true 44.75 deg vs 45 ± 1.5 deg
+PASS roller ejected: lowest -8 vs -8 ± 0.5
+PASS elevator stowed when the auto ended: at the end 0.001556 vs 0 ± 0.02
+PASS pivot stowed when the auto ended: at the end -29.83 deg vs -30 ± 3 deg
+== Replaying /tmp/starforge-sim-makh439y/2-auto/logs/akit_26-12-19_01-26-45.wpilog
+== Comparing
+pose went from (0.00, 0.00) to (3.50, 2.50) m, 653 samples
+52 outputs, 4376 values compared, 0 outputs differ
+PASS: replay matches the original
+PASS: sim check
+```
+
+A new auto adds `[[stages.criteria]]` to the toml, not a new script. A new kind of check is a new
+`Criterion` strategy in `analysis/simcheck/` plus one parser entry.
+
 ## Older scripts
 
 Python 3 only, no packages:
 
 ```bash
 python3 -I tools/logcheck/check_health.py LOG.wpilog [LOG.wpilog ...] [--travel NAME=MIN:MAX] [--switch-margin X]
-python3 -I tools/replay/compare_replay.py LOG_sim.wpilog
 ```
 
 `check_health.py` reports loop overruns, `LoopTime/` stage times, brownouts, battery, CAN use and
@@ -242,10 +325,6 @@ share of enabled time each `*/Connected` key was false, a breach above 2%), the 
 external-encoder disagreement per mechanism (a breach once `SkipDetected` is set), and limit switches
 that never closed although the mechanism reached that end of travel ([page 22](22-add-a-sensor.md)). On the synthetic shooter log every section says `no data` and it ends with
 `PASS: all within thresholds`.
-
-`compare_replay.py` checks that every `ReplayOutputs/` value equals the `RealOutputs/` value at the
-same time. On a log without replay it prints `FAIL: no ReplayOutputs in the log - did replay run?`
-and exits 1.
 
 ## `starforge twin`: does the sim model match the robot?
 

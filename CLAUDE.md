@@ -12,7 +12,8 @@ Starforge is FRC team 11785 Orion's robot-code suite. `starforge-lib/` is a pure
 robot-independent building blocks (generic elevator, pivot, roller and flywheel with Talon FX / Sim
 / None IO, a 1 kHz simulated motor controller, feedforward from the motor model, step tests, loop
 timing, heading fallback, AprilTag vision with rejection and trust strategies, drive-to-pose). `tools/` is a Python package with the
-`starforge` command (`fit`, `track`, `saveback`, `keys`, `graph`) plus two older dependency-free scripts. The first
+`starforge` command (`fit`, `track`, `saveback`, `keys`, `graph`, and the sim tooling every robot shares: `ds`, `sim-run`,
+`replay-check`, `sim-check`) plus one older dependency-free script. The first
 user is the Orion swerve robot; the repo is private for now.
 
 ## Build and test
@@ -69,10 +70,13 @@ comments, docstrings only for non-obvious constraints; layers depend downward on
 | `.../starforge/swerve/` | the swerve drive: `Drive`, `SwerveDriveFactory`, `tuner.TunerSwerve`, IOs, maple-sim, tuning tests, PathPlanner |
 | `.../starforge/feedback/` | LEDs (`led`: arbiter, patterns, AddressableLED / CANdle / Blinkin IO, built-in status states) and controller `rumble`, all through `FeedbackRequest`s |
 | `.../starforge/simulation/gamepiece/` | season-free maple-sim game pieces: intake zone, holder, launcher |
+| `.../starforge/simulation/arena/` | the day-1 field: outer walls from the AprilTag JSON plus game walls, no pieces |
+| `.../starforge/runtime/` | `RobotMode` (REAL/SIM/REPLAY from `ROBOT_SIM_MODE`) |
 | `starforge-lib/src/test/java/...` | JUnit 5 tests; `mechanism/MantaLikeConfigs.java` holds shared test configs |
 | `tools/starforge_tools/{cli,analysis,source,io}/` | `starforge` command layers |
 | `tools/tests/` | pytest/unittest tests; `synthetic_signals.py` builds logs with known answers |
-| `tools/logcheck/`, `tools/replay/`, `tools/common/` | older standalone scripts and their shim |
+| `tools/starforge_tools/io/{driverstation,robotsim}/`, `analysis/{replay,simcheck}/`, `cli/simcheck/` | the shared sim tooling: scripted DS, sim process, replay compare, sim-check grading, `starforge-sim.toml` loading |
+| `tools/logcheck/`, `tools/common/` | older standalone script and its shim |
 | `vendordeps/Starforge.json` | vendordep for robots (Maven site not published yet) |
 | `ARCHITECTURE.md` | package tree and rules |
 | `docs/` | the Book of Starforge (MkDocs, nav in `mkdocs.yml`); `docs/10-where-is-x.md` is the task-to-file table |
@@ -109,6 +113,9 @@ Every Java package has a `package-info.java` describing it; the code map reads i
 - Book pages have stable numbers. Do not renumber; add a new number and put it in `mkdocs.yml` nav
   and the contents table in `docs/index.md`. Link pages by file name (`03-add-a-mechanism.md`);
   `mkdocs build --strict` fails on a broken link.
+- Robots run the sim tooling through their own `tools/starforge.sh` wrapper and
+  `tools/starforge-sim.toml`. A change to the toml format or the CLI flags breaks Orion, Manta and
+  the template: keep old keys working or update all three (D19).
 - `MechanismStepTest` and `MeasureStepResponse` use the WPILib `Timer`, so they run on a robot or
   in robot sim, not in plain JUnit. Test the grading math through `StepResponseTracker` instead.
 

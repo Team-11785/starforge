@@ -34,7 +34,7 @@ The rule that makes this work: **all decisions are made from logged inputs only.
 sensor directly, or reads the clock, replay sees different data and makes different decisions.
 
 - Outputs (`Logger.recordOutput`) go under `RealOutputs/` on the robot and `ReplayOutputs/` in
-  replay. `tools/replay/compare_replay.py` checks they match.
+  replay. `starforge replay-check` checks they match ([page 5](05-use-the-tools.md#sim-and-replay-checks)).
 - `FpgaClock` is used only for loop timing, which is never recorded as an input, so it cannot
   change replay.
 

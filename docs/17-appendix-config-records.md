@@ -501,6 +501,19 @@ wheelRadiusMeters, robotMassKilograms, moduleCount, wheelInertiaKgMetersSquared)
 | `reachMeters` | m past the bumper; a few cm for in-frame intakes |
 | `capacity` | pieces the zone holds before handing them on |
 
+### `WallSegment` (`simulation/arena/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `start` | `Translation2d`, m, blue-origin field coordinates |
+| `end` | `Translation2d`, m; `new WallSegment(startX, startY, endX, endY)` builds both |
+
+### `FieldPerimeter` (`simulation/arena/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `walls` | `List<WallSegment>`, copied and unmodifiable; `outerWalls(layout)` and `rectangle(length, width)` give the four outer walls, blue wall at x = 0 |
+
 ### `ProjectileStart` (`simulation/gamepiece/`)
 
 | Field | Unit / meaning |

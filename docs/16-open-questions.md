@@ -145,4 +145,11 @@ missing, and what would answer it. When one is answered, move the answer to the 
 
 ## Tools
 
+- **NT4 chooser client.** `starforge ds` publishes the chooser pick with a minimal NT4 client
+  (WebSocket and MessagePack written on the standard library). It was checked against the 2026.2.1
+  sim (the template log shows `Tuning T4: Ten Spin Test` selected), and it sends no RTT pings;
+  whether a robot server drops it during a long plan is not checked *(inferred: the ntcore 2026
+  server only answers pings)*. Would answer it: a 3-minute plan that changes the chooser at the end.
+- **Manta still has its own sim scripts.** Orion and the template use the library CLI; Manta was
+  being edited elsewhere and keeps the old 20 ms copies until it is switched.
 - **NIS and shot maps** are planned tools ([page 12](12-decisions.md), D6) with no design yet.

@@ -20,16 +20,21 @@ STALE_EXIT = 1
 
 TOOLS_PURPOSES = {
     "starforge_tools": "Package root; `__main__` runs the CLI.",
-    "starforge_tools/cli": "argparse and printing: one `Command` per subcommand (fit, track, saveback, keys, graph), table renderers.",
+    "starforge_tools/cli": "argparse and printing: one `Command` per subcommand (fit, track, saveback, keys, graph, ds, sim-run, replay-check, sim-check), table renderers.",
+    "starforge_tools/cli/simcheck": "`starforge-sim.toml` loading, `SimSession` (record a DS plan, replay a log) and the sim-check stage runner.",
     "starforge_tools/analysis": "Pure math on numpy arrays: resampling, time windows, statistics.",
     "starforge_tools/analysis/derivatives": "Strategy `DerivativeEstimator`: Savitzky-Golay, central difference.",
     "starforge_tools/analysis/fit": "Feedforward least-squares fit: sample preparation, then the fitter.",
     "starforge_tools/analysis/gravity": "Strategy `GravityModel`: none, elevator, arm.",
     "starforge_tools/analysis/motors": "DC motor catalog and kA-to-inertia plant estimation.",
+    "starforge_tools/analysis/replay": "Replay comparison: every `ReplayOutputs/` key against `RealOutputs/` at the same timestamps.",
+    "starforge_tools/analysis/simcheck": "Sim-check grading: longest auto window, step tests, strategy `Criterion` (pose, value) with `ValueSampler`.",
     "starforge_tools/analysis/superstructure": "Superstructure edge timeline from logged strings: visited path, time per edge.",
     "starforge_tools/analysis/tracking": "Step detection, step metrics, per-mechanism summaries, regression detection.",
     "starforge_tools/analysis/tracking/differences": "Strategy `DifferenceRule`: linear or wrapped angle.",
     "starforge_tools/io": "Files in and out, no math: .wpilog reader and writer, log keys, baselines.",
+    "starforge_tools/io/driverstation": "Scripted Driver Station: DS-socket packets on a fixed 10 ms schedule, plans, NT4 chooser publisher.",
+    "starforge_tools/io/robotsim": "Build the robot jar, run it headless or in replay, find its logs.",
     "starforge_tools/io/tuned_values": "Strategy `TunedValueSource`: fit JSON, log tunables, NAME=VALUE.",
     "starforge_tools/source": "Pure text patching of Java for saveback: patchers, planning, diffs.",
 }
@@ -247,8 +252,8 @@ def page_lines():
         "| --- | --- | --- | --- |",
         *python_rows(),
         "",
-        "Standalone scripts: `tools/logcheck/check_health.py`, `tools/replay/compare_replay.py`",
-        "(both import the reader through `tools/common/wpilog.py`), `tools/codemap.py` (this page),",
+        "Standalone scripts: `tools/logcheck/check_health.py`",
+        "(imports the reader through `tools/common/wpilog.py`), `tools/codemap.py` (this page),",
         "`tools/book_markdown.py` and `tools/book_html.py` (Book exports).",
         "",
     ]
