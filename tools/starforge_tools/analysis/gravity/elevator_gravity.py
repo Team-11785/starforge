@@ -10,3 +10,6 @@ class ElevatorGravity(GravityModel):
 
     def column(self, angle_rad, sample_count):
         return np.ones(sample_count)
+
+    def load_scale(self, angle_rad):
+        return 1.0

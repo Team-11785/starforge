@@ -8,3 +8,6 @@ class NoGravity(GravityModel):
 
     def column(self, angle_rad, sample_count):
         return None
+
+    def load_scale(self, angle_rad):
+        return 0.0

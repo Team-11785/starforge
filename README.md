@@ -138,6 +138,53 @@ starforge track match1.wpilog match2.wpilog match3.wpilog \
     --wrap steer0 --markdown report.md --json report.json
 ```
 
+### `starforge twin`: does the sim model match the robot?
+
+Rolls the model `a = (V − kS·sign(v) − kV·v − kG·g(θ)) / kA` forward from the logged applied
+volts, with the same DC-motor plant, gravity loads and stator/battery clamps as the Java sim
+(`mechanism/sim`, `FeedforwardFromModel`), and compares it with the measured position and velocity:
+
+- **How big:** the model restarts from the measured state every `--horizon` (0.5 s) and is
+  integrated with RK4 (more substeps when kA/kV is short). Position/velocity RMS and max per window,
+  and the speed bias (positive: the sim runs fast).
+- **Where:** every sample is also predicted one loop ahead, and that local error is binned by
+  speed, height or arm angle, direction, accelerating/cruising/braking, voltage, reversals and
+  stalls. The regions that carry the mismatch are listed with a hint, e.g. `sim too fast at high
+  speed → kV too low or friction missing`, `error grows with height → kG/stage mass wrong`.
+- **Fix:** `starforge fit` on the same samples, the model-vs-fitted gains, and the twin error with
+  the fitted gains.
+
+Only enabled samples count (`DriverStation/Enabled`). Outputs: a table, `--json`, `--markdown`,
+and with matplotlib (`pip install -e '.[plot]'`) `--plot DIR` PNGs of measured vs predicted.
+
+```bash
+starforge twin match.wpilog --swerve --params steer=steer.toml --params drive=drive_fit.json --plot plots
+starforge twin match.wpilog --mechanism "elevator=Elevator/AppliedVolts,Elevator/PositionMeters,Elevator/VelocityMetersPerSec" \
+    --params elevator=elevator.toml --markdown elevator_twin.md
+```
+
+`--swerve` checks `steerN`/`driveN` from `Drive/ModuleN/TurnAppliedVolts`, `TurnPosition` (wrapped
+at ±π), `TurnVelocityRadPerSec`, `DriveAppliedVolts`, `DrivePositionRad` and
+`DriveVelocityRadPerSec`. `--params NAME=PATH` picks a file per mechanism (`steer=` covers every
+`steerN`; a bare path covers the rest). A params file is `starforge fit --json` output or JSON/TOML
+config; kV/kA may come from the motor and inertia instead, like `FeedforwardFromModel`:
+
+```toml
+kS = 0.1
+kV = 1.91                 # per `units`
+kA = 0.0                  # 0 = not tuned: derived from inertia below
+units = "rotation"        # radian | meter | rotation | motor_rotation (Phoenix rotor units)
+gravity = "none"          # none | elevator | arm (0 rad = horizontal)
+motor = "krakenx60"
+gear_ratio = 15.43
+inertia = 0.004           # kg·m², or moving mass in kg with radius_m
+stator_limit_amps = 60    # per motor: adds the Java sim's stator current clamp
+```
+
+Code: `tools/starforge_tools/analysis/twin/` (`rollout.py` integrates, `regions/` bins,
+`hints/` explains, `correction.py` refits), `io/twin/` (keys, swerve preset, params files) and
+`cli/twin_command.py`.
+
 ### `starforge saveback`: write tuned values into Java
 
 Patches `static final double NAME = <number>;` and builder calls such as `.withKP(<number>)`
