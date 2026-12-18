@@ -23,6 +23,7 @@ from starforge_tools.io.tracking_baseline import load_baseline
 from starforge_tools.io.wpilog_reader import read_wpilog
 
 REGRESSION_EXIT = 1
+ENABLED_KEY = "DriverStation/Enabled"
 MIN_LOGS_FOR_SELF_BASELINE = 2
 
 
@@ -39,7 +40,16 @@ def report_for(log, log_path, pair, args):
     except MissingKeyError as error:
         print(f"skipping {pair.name} in {log_path}: {error}", file=sys.stderr)
         return None
-    return track_pair(pair.name, log_path, setpoint, measurement, settings_for(pair, args))
+    enabled = None if args.include_disabled else enabled_series_of(log)
+    return track_pair(pair.name, log_path, setpoint, measurement, settings_for(pair, args), enabled)
+
+
+def enabled_series_of(log):
+    """The robot's enabled state, or None when the log has none (then every sample is graded)."""
+    try:
+        return load_series(log, ENABLED_KEY)
+    except MissingKeyError:
+        return None
 
 
 def reports_for(args, pairs):
@@ -93,6 +103,8 @@ class TrackCommand(Command):
         parser.add_argument("logs", nargs="+", help=".wpilog files, oldest first")
         parser.add_argument("--pair", action="append", required=True, metavar=PAIR_FORMAT,
                             help="mechanism to grade (repeatable); keys may end in [index]")
+        parser.add_argument("--include-disabled", action="store_true",
+                            help=f"also grade samples where {ENABLED_KEY} is false")
         parser.add_argument("--wrap", action="append", default=[], metavar="NAME",
                             help="mechanism whose values are angles in radians (wrap at ±π)")
         parser.add_argument("--min-step", type=float, help="smallest setpoint jump that counts as a step")

@@ -95,3 +95,35 @@ class TrackedPairTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChangeOnlyLoggingTest(unittest.TestCase):
+    def test_setpoint_logged_only_at_its_change_still_counts_the_step(self):
+        times_s, setpoint, measurement = first_order_step(TIME_CONSTANT_S, 0.0, 2.0, 3.0)
+        change_index = int(np.argmax(setpoint > 0.0))
+        change_only_times = np.array([times_s[0], times_s[change_index]])
+        change_only_setpoint = np.array([setpoint[0], setpoint[change_index]])
+        report = track_pair(
+            "arm",
+            "match.wpilog",
+            series(change_only_times, change_only_setpoint),
+            series(times_s, measurement),
+            TrackingSettings(),
+        )
+        self.assertEqual(len(report.steps), 1)
+        self.assertAlmostEqual(report.steps[0].settle_time_s, SETTLE_INTO_5_PERCENT, delta=LOG_PERIOD_S)
+
+
+class EnabledOnlyTest(unittest.TestCase):
+    def test_samples_after_disable_are_not_graded(self):
+        times_s, setpoint, measurement = first_order_step(TIME_CONSTANT_S, 0.0, 2.0, 3.0)
+        disable_s = 2.5
+        drifted = np.where(times_s >= disable_s, 0.0, measurement)
+        enabled = series(np.array([times_s[0], disable_s]), np.array([1.0, 0.0]))
+        report = track_pair(
+            "arm", "match.wpilog", series(times_s, setpoint), series(times_s, drifted),
+            TrackingSettings(), enabled,
+        )
+        self.assertEqual(len(report.steps), 1)
+        self.assertAlmostEqual(report.steps[0].steady_state_error, 0.0, places=2)
+        self.assertEqual(report.steps[0].overshoot_fraction, 0.0)

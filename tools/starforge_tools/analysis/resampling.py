@@ -27,14 +27,18 @@ def uniform_grid(start_s, end_s, period_s):
     return start_s + period_s * np.arange(max(count, 0))
 
 
-def overlapping_span(series_list):
+def held_span(series_list):
+    """From the first time every series has a value to the last logged sample of any series.
+
+    A series that stops changing keeps its last value, so it stays valid until the log ends.
+    """
     start_s = max(float(series.times_s[0]) for series in series_list)
-    end_s = min(float(series.times_s[-1]) for series in series_list)
+    end_s = max(float(series.times_s[-1]) for series in series_list)
     return start_s, end_s
 
 
 def common_grid(series_list, period_s=None):
-    """A uniform time grid covering the span where every series has data."""
+    """A uniform time grid from the first shared sample to the end of the log."""
     chosen_period = period_s or min(loop_period_of(series) for series in series_list)
-    start_s, end_s = overlapping_span(series_list)
+    start_s, end_s = held_span(series_list)
     return uniform_grid(start_s, end_s, chosen_period), chosen_period
