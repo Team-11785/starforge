@@ -115,6 +115,13 @@ org.team11785.starforge
 │   ├── IntakeZone               strategy: BumperIntakeZone (maple-sim intake on a bumper side)
 │   ├── IntakeToHolderFeed       zone -> PieceTravel -> PieceHolder (a HeldPieceSensor)
 │   └── PieceLauncher            LaunchKinematics + ProjectileFactory -> maple-sim projectile
+├── simulation.arena     the day-1 field for a season maple-sim does not model yet
+│   ├── FieldPerimeter           WallSegments: outerWalls(AprilTag layout) + withWalls(game walls)
+│   ├── PerimeterFieldMap        one maple-sim border line per wall
+│   ├── NewSeasonArena           SimulatedArena on that map, no game pieces
+│   └── ArenaFactory             strategy: PerimeterArenaFactory (robots add a season factory)
+├── runtime
+│   └── RobotMode                REAL / SIM / REPLAY; ROBOT_SIM_MODE=REPLAY is set by starforge replay-check
 ├── superstructure       safe coordination of several mechanisms (page 24)
 │   ├── SuperstructureState, StateGraphBuilder -> StateGraph (BFS next-hop table, built once)
 │   ├── EdgePlan                 joint order inside an edge: parallel / first(...).then(...)
@@ -239,7 +246,9 @@ starforge_tools
 │   ├── wpilog_writer            synthetic logs for tests
 │   ├── key_selector, log_series, time_series, missing_key_error
 │   ├── source_files, tracking_baseline
-│   └── tuned_values             strategy: TunedValueSource (FitJsonSource, KeyValueSource, LogTunableSource)
+│   ├── tuned_values             strategy: TunedValueSource (FitJsonSource, KeyValueSource, LogTunableSource)
+│   ├── driverstation            scripted DS: packets on a fixed 10 ms schedule, DsPlan, NT4 chooser publisher
+│   └── robotsim                 build the robot jar, run it headless or in replay, find its logs
 ├── analysis              pure math on numpy arrays
 │   ├── resampling, time_window, statistics
 │   ├── derivatives              strategy: DerivativeEstimator (SavitzkyGolay, CentralDifference)
@@ -247,6 +256,9 @@ starforge_tools
 │   ├── fit                      sample_preparation → feedforward_fitter (least squares)
 │   ├── motors                   DcMotor catalog, MotorDrive, plant_estimation (kA → inertia)
 │   ├── superstructure           edge_timeline: visited path and time per edge
+│   ├── replay                   compare ReplayOutputs/ with RealOutputs/ per key
+│   ├── simcheck                 longest auto window, step tests; strategy: Criterion (PoseCriterion, ValueCriterion)
+│   │                            with ValueSampler (WindowEnd, Extreme, Event)
 │   └── tracking                 step_detection → step_analysis → step_summary → regression_detection
 │       └── differences          strategy: DifferenceRule (LinearDifference, WrappedAngleDifference)
 ├── source                pure text patching of Java
@@ -254,7 +266,9 @@ starforge_tools
 │   ├── patch_planning           a name is patched only when it matches exactly one literal
 │   └── java_literals, unified_diff, tuned_value_naming
 └── cli                   argparse and printing
-    ├── command                  strategy: one Command per subcommand (fit, track, saveback, keys, twin, graph)
+    ├── command                  strategy: one Command per subcommand (fit, track, saveback, keys, twin, graph,
+    │                            ds, sim-run, replay-check, sim-check)
+    ├── simcheck                 starforge-sim.toml loading, SimSession (record and replay), stage runner
     └── table_renderer           strategy: PlainTableRenderer, MarkdownTableRenderer
 ```
 

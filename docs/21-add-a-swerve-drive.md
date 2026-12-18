@@ -166,6 +166,34 @@ pass in. For game pieces moving through the robot (intake, holder, launcher), se
     from them. The real Talon logs Phoenix `MotorVoltage`, one sample from the latest status frame,
     which is not an average (`swerve/io/ModuleIOInputs.java`).
 
+### The day-1 field
+
+On kickoff day maple-sim has no arena for the new game, but the robot still has to drive in sim.
+`simulation.arena` builds a field from walls alone: the four outer walls come from the new
+AprilTag JSON's field length and width, and the game's big elements are added as straight walls
+once the drawings are out. The robot drives, hits the walls and sees the AprilTags; there are no
+game pieces until maple-sim models them.
+
+```java
+List<WallSegment> gameWalls = List.of(new WallSegment(4.0, 3.5, 4.0, 4.5));
+ArenaFactory arena = new PerimeterArenaFactory(gameWalls);
+SimulatedField field = new SimulatedField(arena.create(fieldLayout), drivetrain);
+```
+
+| Class | What it does |
+| --- | --- |
+| `WallSegment` | one straight wall between two blue-origin field points |
+| `FieldPerimeter` | the walls: `outerWalls(layout)` or `rectangle(length, width)`, then `withWall`/`withWalls` |
+| `PerimeterFieldMap` | a maple-sim `FieldMap` with one border line per wall |
+| `NewSeasonArena` | a `SimulatedArena` on that map whose `placeGamePiecesOnField` places nothing |
+| `PerimeterArenaFactory` | an `ArenaFactory`: outer walls from the layout plus the game walls |
+
+When maple-sim ships the season's arena, the robot swaps in an `ArenaFactory` that returns it
+(the template's `sim/Rebuilt2026ArenaFactory` shows one) and nothing else changes. Like the rest of
+the sim code these classes need the maple-sim vendordep (D13); `FieldPerimeter` and `WallSegment`
+are plain Java and tested in `FieldPerimeterTest`. The template wires it in `sim/SimConstants`
+(`GAME_WALLS`, `ARENA`).
+
 ## Step 6: check the drive feedforward at startup
 
 `TunerSwerve.driveFeedforwardCheck` compares the drive Slot0 gains with the motor model and the
@@ -242,8 +270,8 @@ The active path and target pose are logged as `Odometry/Trajectory` and
 
 1. Run the sim and drive: `Odometry/Robot` moves in AdvantageScope. If it is empty, Step 1 is
    missing.
-2. Run the robot's replay check (`tools/replay/check_replay.sh` in the Orion robot repo): it must
-   print `PASS: replay matches the original`.
+2. Run the robot's replay check (`tools/replay/check_replay.sh`, a wrapper around `starforge
+   replay-check`): it must print `PASS: replay matches the original`.
 3. Run T1 in sim, then on the robot, and compare with `starforge twin LOG --swerve`
    ([page 5](05-use-the-tools.md)).
 

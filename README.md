@@ -2,7 +2,8 @@
 
 Starforge is FRC team 11785 Orion's robot-code suite: a pure-Java library of tested,
 robot-independent building blocks (`starforge-lib/`), and Python log tools (`tools/`, the
-`starforge` command: `fit`, `track`, `twin`, `saveback`, `keys`). Its first user is the Orion swerve robot.
+`starforge` command: `fit`, `track`, `twin`, `saveback`, `keys`, `graph`, and the sim tooling `ds`,
+`sim-run`, `replay-check`, `sim-check`). Its first user is the Orion swerve robot.
 
 **Read the Book of Starforge** for everything else: start at [`docs/index.md`](docs/index.md), or
 build the site (below). AI agents: read [`CLAUDE.md`](CLAUDE.md) first.
@@ -11,7 +12,7 @@ build the site (below). AI agents: read [`CLAUDE.md`](CLAUDE.md) first.
 | --- | --- |
 | `starforge-lib/` | The library, built against WPILib 2026.2.1, AdvantageKit 26.0.2 and Phoenix 6 26.1.2 (`gradle.properties`) |
 | `tools/starforge_tools/` | The `starforge` command |
-| `tools/logcheck/`, `tools/replay/` | Older dependency-free log scripts |
+| `tools/logcheck/` | Older dependency-free log script (`check_health.py`) |
 | `vendordeps/Starforge.json` | Vendordep for robots (Maven site not published yet) |
 | `docs/`, `mkdocs.yml` | The Book of Starforge |
 | `ARCHITECTURE.md` | Package tree and code rules |

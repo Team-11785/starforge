@@ -5,8 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "starforge-tools"
 version = "0.1.0"
-description = "FRC 11785 Starforge log tools: feedforward fit, mechanism tracking, sim-vs-real twin check, saveback"
-requires-python = ">=3.10"
+description = "FRC 11785 Starforge tools: log analysis, tuning saveback, and the scripted sim, replay and sim checks"
+requires-python = ">=3.11"
 dependencies = ["numpy>=1.22"]
 
 [project.optional-dependencies]

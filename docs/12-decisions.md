@@ -201,3 +201,28 @@ replaces them.
   `MoveToHeight`/`MoveToAngle` groups; homing on first enable is part of the superstructure, so an
   auto no longer schedules its own homing. Mechanism commands must not drive the same mechanisms
   while the superstructure is in use.
+
+## D19. Shared sim tooling lives in the library
+
+- **Date:** 2026-12-19
+- **Decision:** the scripted Driver Station, the replay comparison, the step-test and auto checks
+  and the sim/replay runners are `starforge` subcommands (`ds`, `sim-run`, `replay-check`,
+  `sim-check`) in `tools/`, numpy and the standard library only. A robot keeps
+  `tools/starforge.sh` (finds the command through `STARFORGE_HOME`, default `../starforge`, or PATH),
+  `tools/starforge-sim.toml` (plans, step-test names, auto criteria) and one-line wrappers. The day-1
+  arena (`simulation.arena`) and `runtime.RobotMode` moved into the library with it.
+- **Why:** Orion, Manta and the template each had a copy, and the copies drifted: the old Driver
+  Station slept 20 ms after each send, so on a busy machine a late packet disabled the robot for a
+  loop and restarted the auto. The template fixed it (10 ms on a fixed schedule, grade the longest
+  auto run); Orion and Manta still had the bug. One copy fixes every robot at once, and an auto's
+  checks become data instead of a script per robot. `ROBOT_SIM_MODE=REPLAY` is a contract between
+  `replay-check` and the Java side, so `RobotMode` lives next to it.
+- **Consequences:** the toml format and the CLI flags are an interface for every robot; change them
+  compatibly or update all robots ([appendix C](19-appendix-cli-flags.md#starforge-simtoml)).
+  Robots need Python 3.11+ and a Starforge checkout or install for their sim checks, and CI installs
+  the command. Not moved, on purpose: each robot's `RobotHardware` interface and its
+  Real/Sim/Replay implementations (they list the robot's own mechanisms, which is the wiring a
+  reader needs to see), `TunerModules` (it names the robot's generated `TunerConstants`;
+  `TunerSwerve` is already the library half), and the AdvantageKit receiver setup in `Robot`
+  (it calls the `LoggedRobot`'s own `setUseTiming`, and it is where a student learns how logging
+  starts).
