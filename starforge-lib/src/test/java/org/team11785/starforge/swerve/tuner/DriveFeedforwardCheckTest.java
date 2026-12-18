@@ -31,6 +31,21 @@ class DriveFeedforwardCheckTest {
     assertFalse(check(0.0, NO_FRICTION).isFrictionMissingFromGains());
   }
 
+  @Test
+  void kvPerMotorRotationIsFlagged() {
+    double perMotorKv = MODEL.expectedKvVoltsPerRotPerSec() / MODEL.gearRatio();
+    assertTrue(withKv(perMotorKv).isKvInMotorRotations());
+  }
+
+  @Test
+  void kvPerWheelRotationIsNotFlagged() {
+    assertFalse(withKv(MODEL.expectedKvVoltsPerRotPerSec()).isKvInMotorRotations());
+  }
+
+  private static DriveFeedforwardCheck withKv(double kv) {
+    return new DriveFeedforwardCheck(MEASURED_KS, kv, KA, SIM_FRICTION_VOLTS, MODEL);
+  }
+
   private static DriveFeedforwardCheck check(double ks, double simFriction) {
     return new DriveFeedforwardCheck(ks, KV, KA, simFriction, MODEL);
   }

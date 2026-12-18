@@ -16,6 +16,13 @@ public class DriveFeedforwardCheck {
   private static final String MISSING_KS_TEXT =
       "Drive kS is 0 but the sim drive friction is %.2f V: measure kS or the robot will lag the"
           + " sim at low speed";
+  private static final String ROTOR_UNITS_TEXT =
+      "Drive kV %.3f looks like volts per motor rot/s (x gear ratio %.2f = %.3f, model %.3f):"
+          + " the drive Talon measures wheel rotations, so multiply kV, kA and kP by the ratio";
+
+  /** How close configured kV x gear ratio must be to the model to call it rotor units. */
+  private static final double ROTOR_UNITS_TOLERANCE = 0.2;
+
   private static final String REPORT =
       "Drive model: kV %.4f expected / %.4f configured V/(rot/s), kA %.5f expected / %.5f"
           + " configured V/(rot/s^2), kS %.3f V, sim friction %.3f V%n";
@@ -47,12 +54,30 @@ public class DriveFeedforwardCheck {
     return configuredKsVolts == 0.0 && simFrictionVolts > 0.0;
   }
 
+  /**
+   * True when the configured kV matches the model only after multiplying by the gear ratio: the
+   * gains were written per motor rotation (Tuner X's swerve API units) but the drive Talon here
+   * measures wheel rotations.
+   */
+  public boolean isKvInMotorRotations() {
+    double expected = model.expectedKvVoltsPerRotPerSec();
+    double scaledToWheel = configuredKvVoltsPerRotPerSec * model.gearRatio();
+    return !isNear(configuredKvVoltsPerRotPerSec, expected) && isNear(scaledToWheel, expected);
+  }
+
+  private static boolean isNear(double value, double reference) {
+    return Math.abs(value / reference - 1.0) <= ROTOR_UNITS_TOLERANCE;
+  }
+
   /** Logs the expected and configured gains, prints them, and warns when kS is missing. */
   public void report() {
     logGains();
     printGains();
     if (isFrictionMissingFromGains()) {
       warnMissingKs();
+    }
+    if (isKvInMotorRotations()) {
+      warnMotorRotationUnits();
     }
   }
 
@@ -69,6 +94,7 @@ public class DriveFeedforwardCheck {
         PREFIX + "ConfiguredKaVoltsPerRotPerSecSq", configuredKaVoltsPerRotPerSecSq);
     Logger.recordOutput(PREFIX + "SimFrictionVolts", simFrictionVolts);
     Logger.recordOutput(PREFIX + "FrictionMissingFromGains", isFrictionMissingFromGains());
+    Logger.recordOutput(PREFIX + "KvInMotorRotations", isKvInMotorRotations());
   }
 
   private void printGains() {
@@ -80,6 +106,18 @@ public class DriveFeedforwardCheck {
         configuredKaVoltsPerRotPerSecSq,
         configuredKsVolts,
         simFrictionVolts);
+  }
+
+  private void warnMotorRotationUnits() {
+    double ratio = model.gearRatio();
+    String text =
+        String.format(
+            ROTOR_UNITS_TEXT,
+            configuredKvVoltsPerRotPerSec,
+            ratio,
+            configuredKvVoltsPerRotPerSec * ratio,
+            model.expectedKvVoltsPerRotPerSec());
+    new Alert(text, AlertType.kWarning).set(true);
   }
 
   private void warnMissingKs() {

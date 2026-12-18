@@ -61,6 +61,10 @@ public class DriveMotorModel {
         + massPerModuleKilograms * wheelRadiusMeters * wheelRadiusMeters;
   }
 
+  public double gearRatio() {
+    return gearRatio;
+  }
+
   /**
    * The kV the motor's back-EMF predicts: turning the wheel at 1 rot/s spins the motor at G·2π
    * rad/s, which takes G·2π/Kv volts.
