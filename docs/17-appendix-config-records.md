@@ -248,6 +248,28 @@ deterministic plant. Every option is deterministic. Build with
 | `stallLoops` | loops in a row both must hold |
 | `stopPosition` | m or rad, what the encoder is set to at the stop |
 
+### `TransitionTiming` (`superstructure/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `settleSeconds` | s every joint of a step must stay at its goal before the next step (debounce) |
+| `timeoutSeconds` | s one edge may take; then the superstructure holds and raises an alert |
+
+### `MechanismHoming` (`superstructure/`)
+
+`MechanismHoming(name, HomingTarget, HomingSettings, timeoutSeconds, OnHomingTimeout)`: one
+mechanism the superstructure homes on the first enable. `OnHomingTimeout.TRUST_BOOT_POSITION`
+counts a timed-out mechanism as homed; `STAY_UNHOMED` blocks transitions until a re-home.
+`HomeToHardStop(mechanism, settings, timeoutSeconds)` takes the same timeout outside a
+superstructure.
+
+### `ZoneRange` (`superstructure/constraint/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `minimum` | the joint's units, lower edge of a `KeepOutZone` (touching is allowed) |
+| `maximum` | the joint's units, upper edge |
+
 ### `MechanismTuning` (`mechanism/tunable/`)
 
 `MechanismTuning(TunableGains, TunableMotion)`. `MechanismTuning.fixed(gains, motion)` never

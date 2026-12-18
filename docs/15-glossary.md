@@ -18,13 +18,16 @@ Words used in the code and in this Book, in alphabetical order.
 | **Continuous rigging** | Elevator rigging where the carriage climbs first and picks up stages in turn (`ContinuousStages`) |
 | **DriveInput** | What any controller gives the drive commands: forward, left and counter-clockwise in [-1, 1] (`input/DriveInput.java`) |
 | **Deterministic replay** | Running robot code on a log and getting exactly the same outputs. Needs all decisions to use logged inputs only |
+| **Edge (superstructure)** | A transition the superstructure may make between two states, with the order joints move in (`EdgePlan`) |
 | **Expo (Motion Magic Expo)** | A Motion Magic profile shaped by the kV/kA model instead of fixed velocity and acceleration (`ProfileShape.EXPONENTIAL`) |
 | **Feedforward** | Voltage computed from physics (kS, kG, kV, kA) before any error exists |
 | **Feedback** | Voltage computed from the error between setpoint and measurement (kP, kD) |
 | **FOC** | Field-oriented control: a Talon FX mode (Phoenix Pro license) that gives more torque. `PhoenixSettings.useFoc` |
 | **FPGA time** | The roboRIO's microsecond clock. `FpgaClock` |
 | **IO layer** | The interface between a subsystem and its hardware (`ElevatorIO`). Has Real, Sim and None implementations |
+| **Homing** | Driving a mechanism slowly into its hard stop and zeroing the encoder there (`HardStopHoming`). The superstructure homes on the first enable |
 | **Held-piece sensor** | A simulated beam break or LaserCAN: says whether the sim holder has a piece (`HeldPieceSensor`) |
+| **Joint (superstructure)** | One mechanism as the superstructure drives it: a goal, at-goal, position, hold (`SuperstructureJoint`) |
 | **kA** | Volts per unit/s² of acceleration |
 | **kD** | Volts per unit/s of velocity error |
 | **kG** | Volts to hold the mechanism against gravity (at horizontal for an arm) |
@@ -48,6 +51,7 @@ Words used in the code and in this Book, in alphabetical order.
 | **Reach time** | Time until a step first comes within tolerance (Starforge step test) |
 | **Replay** | See deterministic replay |
 | **Reflected inertia** | Inertia seen at the wheel: its own plus its share of the robot's mass at the tread, m/N · r² (`DriveMotorModel`) |
+| **Re-plan** | What the superstructure does when the goal changes mid-edge: finish the edge, or go back along it if that is closer; never jump |
 | **Rise time** | Time from 10% to 90% of a step (`starforge track`) |
 | **roboRIO** | The NI robot controller used through 2026 |
 | **Runge-Kutta** | A numerical way to step a differential equation. Starforge's flywheel and roller sims use it to avoid native code |
@@ -56,6 +60,10 @@ Words used in the code and in this Book, in alphabetical order.
 | **Settle time** | Time after which the value stays within tolerance |
 | **Soft limit** | A position the controller will not drive past (`SoftLimits`) |
 | **Stator current** | Current through the motor windings; sets torque. Limited per motor (`CurrentLimits`) |
+| **Safety constraint** | A rule checked before a superstructure joint moves, such as "the pivot is stowed below 0.4 m" (`SafetyConstraint`) |
+| **State graph** | The superstructure's states (nodes) and allowed transitions (edges); requests follow its shortest path (`StateGraph`) |
+| **Superstructure** | The mechanisms above the drivetrain moved together as one (`superstructure/Superstructure.java`, [page 24](24-add-a-superstructure.md)) |
+| **Superstructure state** | A named pose with one goal per joint, such as Stow or L4 (`SuperstructureState`) |
 | **Supply current** | Current drawn from the battery |
 | **SysId** | WPILib's system identification: run voltage ramps and steps, then fit kS, kV, kA (kG) |
 | **Swerve drive** | A drivetrain whose wheels each steer, so the robot moves in any direction while turning (`swerve/Drive.java`, [page 21](21-add-a-swerve-drive.md)) |

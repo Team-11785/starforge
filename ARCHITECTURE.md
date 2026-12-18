@@ -44,7 +44,8 @@ org.team11785.starforge
 │   │                    (Elevator/Arm/Spinning) with PlantLoad, SimFriction, PlantMismatch,
 │   │                    MountMotion coupling, stator and supply clamps; SimPlantOptions
 │   ├── enable           HoldOnEnable: hold position / stop when the robot enables
-│   ├── homing           HardStopHoming + StallDetector behind HomingTarget / Homeable
+│   ├── homing           HardStopHoming + StallDetector behind HomingTarget / Homeable;
+│   │                    TimedHoming adds a deadline (HomeToHardStop, superstructure)
 │   ├── tunable          TunableNumber strategy (Fixed / LoggedNetworkNumber), TunableGains,
 │   │                    TunableMotion, MechanismTuning
 │   ├── visualization    ComponentPoseLayout + ComponentPoseLogger: Pose3d[] in config.json order
@@ -78,6 +79,15 @@ org.team11785.starforge
 │   ├── IntakeZone               strategy: BumperIntakeZone (maple-sim intake on a bumper side)
 │   ├── IntakeToHolderFeed       zone -> PieceTravel -> PieceHolder (a HeldPieceSensor)
 │   └── PieceLauncher            LaunchKinematics + ProjectileFactory -> maple-sim projectile
+├── superstructure       safe coordination of several mechanisms (page 24)
+│   ├── SuperstructureState, StateGraphBuilder -> StateGraph (BFS next-hop table, built once)
+│   ├── EdgePlan                 joint order inside an edge: parallel / first(...).then(...)
+│   ├── GraphFollower            plain-Java logic: path, re-plan, hold, homing gate; EdgeRun per edge
+│   ├── HomingSequence           MechanismHoming per mechanism, OnHomingTimeout, alarms strategy
+│   ├── Superstructure           thin subsystem: update + log; AtStateCondition for Trigger
+│   ├── constraint               strategy: SafetyConstraint (StowedBelowHeight, KeepOutZone)
+│   ├── joint                    ElevatorJoint, PivotJoint, RollerVoltsJoint adapters
+│   └── command                  GoToState, GoThroughStates, ScoreAtState, RehomeSuperstructure
 ├── tuning               characterization math (no hardware)
 │   ├── StepResponseTracker, StepResponse (SteerStepResult: deprecated adapter)
 │   ├── StepErrorMeasure         strategy: WrappedDegreesError, LinearError
@@ -187,6 +197,7 @@ starforge_tools
 │   ├── gravity                  strategy: GravityModel (NoGravity, ElevatorGravity, ArmGravity)
 │   ├── fit                      sample_preparation → feedforward_fitter (least squares)
 │   ├── motors                   DcMotor catalog, MotorDrive, plant_estimation (kA → inertia)
+│   ├── superstructure           edge_timeline: visited path and time per edge
 │   └── tracking                 step_detection → step_analysis → step_summary → regression_detection
 │       └── differences          strategy: DifferenceRule (LinearDifference, WrappedAngleDifference)
 ├── source                pure text patching of Java
@@ -194,7 +205,7 @@ starforge_tools
 │   ├── patch_planning           a name is patched only when it matches exactly one literal
 │   └── java_literals, unified_diff, tuned_value_naming
 └── cli                   argparse and printing
-    ├── command                  strategy: one Command per subcommand (fit, track, saveback)
+    ├── command                  strategy: one Command per subcommand (fit, track, saveback, keys, twin, graph)
     └── table_renderer           strategy: PlainTableRenderer, MarkdownTableRenderer
 ```
 

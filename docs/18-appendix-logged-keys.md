@@ -60,6 +60,23 @@ first letter) and are logged with `Logger.processInputs(<Name>, inputs)`. Output
 | `<Name>/GoalRadiansPerSecond` | output | rad/s; 0 after `stop()`, NaN after `runVoltage` |
 | `<Name>/AtGoal` | output | bool, within `toleranceRadiansPerSecond`; false while the goal is NaN |
 
+## Superstructure (`Superstructure`)
+
+All outputs, logged every loop by `superstructure/Superstructure.java:72` ([page 24](24-add-a-superstructure.md)).
+
+| Key | Unit |
+| --- | --- |
+| `Superstructure/Graph` | string, Mermaid flowchart of every state and edge; first loop only |
+| `Superstructure/Current` | string, the last state it was safely at |
+| `Superstructure/Goal` | string, the requested state |
+| `Superstructure/Next` | string, where the active edge leads; empty when not on an edge |
+| `Superstructure/Path` | string, remaining path joined by `>` |
+| `Superstructure/Edge` | string, `From->To` while on an edge, else empty (`starforge graph` reads it) |
+| `Superstructure/Phase` | string, `IDLE`, `MOVING`, `HOLDING` or `HOMING` |
+| `Superstructure/EdgeElapsedSeconds` | s on the active edge; 0 when not moving |
+| `Superstructure/BlockedBy` | string, a rule's name, `Homing:<Name>`, `TimedOut`, `NoPath` or empty |
+| `Superstructure/Homed` | bool, every listed mechanism homed |
+
 ## Live tuning (`LoggedTunableNumbers`)
 
 With `MechanismTuning.live(name, ...)` each number is an AdvantageKit `LoggedNetworkNumber`

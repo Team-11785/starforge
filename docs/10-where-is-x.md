@@ -27,6 +27,12 @@ it holds.
 | Use a ready-made command | `mechanism/command/MoveToHeight.java`, `MoveToAngle.java`, `RunRollerUntilPiece.java`, `RunRollerAtVolts.java`, `EjectUntilClear.java`, `SpinUpFlywheel.java` |
 | Hold position when the robot enables | `mechanism/enable/HoldOnEnable.java`, `EnableState.java` |
 | Home against a hard stop | `mechanism/homing/HardStopHoming.java`, `StallDetector.java`, `HomingSettings.java`, `mechanism/command/HomeToHardStop.java` |
+| Give homing a timeout and an alert | `mechanism/homing/TimedHoming.java`, `mechanism/command/HomeToHardStop.java` |
+| Move several mechanisms together safely (states, graph) | `superstructure/SuperstructureState.java`, `StateGraphBuilder.java`, `EdgePlan.java` ([page 24](24-add-a-superstructure.md)) |
+| Change how the superstructure follows paths, re-plans or holds | `superstructure/GraphFollower.java`, `EdgeRun.java` |
+| Add a superstructure safety rule | `superstructure/SafetyConstraint.java`, `constraint/StowedBelowHeight.java`, `constraint/KeepOutZone.java` |
+| Home mechanisms on the first enable or re-home | `superstructure/HomingSequence.java`, `MechanismHoming.java`, `command/RehomeSuperstructure.java` |
+| Drive the superstructure from commands | `superstructure/command/GoToState.java`, `GoThroughStates.java`, `ScoreAtState.java`, `Superstructure.atState` |
 | Switch motion constraints from a command | `mechanism/command/UseMotionConstraints.java`, `mechanism/config/MotionSwitchable.java` |
 | Tune gains live from the dashboard | `mechanism/tunable/MechanismTuning.java`, `TunableGains.java`, `LoggedTunableNumber.java` |
 
@@ -141,6 +147,7 @@ it holds.
 | Change how Java is patched by `saveback` | `tools/starforge_tools/source/` |
 | Read or write `.wpilog` files | `tools/starforge_tools/io/wpilog_reader.py`, `wpilog_writer.py` |
 | Change where saveback values come from | `tools/starforge_tools/io/tuned_values/` |
+| See which superstructure edges a match took and how long | `tools/starforge_tools/cli/graph_command.py`, `analysis/superstructure/edge_timeline.py` |
 | Check log health (overruns, brownouts) | `tools/logcheck/check_health.py` |
 | Check that replay matches | `tools/replay/compare_replay.py` |
 
