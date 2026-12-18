@@ -58,7 +58,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | --- | --- | --- |
 | 17 | [A. Config records](17-appendix-config-records.md) | Every config record, every field, its unit |
 | 18 | [B. Logged keys](18-appendix-logged-keys.md) | Every key each mechanism and the step test log |
-| 19 | [C. CLI flags](19-appendix-cli-flags.md) | Every flag of `fit`, `track`, `saveback`, defaults and exit codes |
+| 19 | [C. CLI flags](19-appendix-cli-flags.md) | Every flag of `fit`, `track`, `saveback`, `keys`, defaults and exit codes |
 | 20 | [D. Motor catalog](20-appendix-motor-catalog.md) | The motors `starforge fit --motor` knows, and how the library models motors |
 
 ## Keep the Book true

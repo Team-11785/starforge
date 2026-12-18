@@ -2,7 +2,7 @@
 
 Starforge is FRC team 11785 Orion's robot-code suite: a pure-Java library of tested,
 robot-independent building blocks (`starforge-lib/`), and Python log tools (`tools/`, the
-`starforge` command: `fit`, `track`, `saveback`). Its first user is the Orion swerve robot.
+`starforge` command: `fit`, `track`, `saveback`, `keys`). Its first user is the Orion swerve robot.
 
 **Read the Book of Starforge** for everything else: start at [`docs/index.md`](docs/index.md), or
 build the site (below). AI agents: read [`CLAUDE.md`](CLAUDE.md) first.
@@ -15,6 +15,12 @@ build the site (below). AI agents: read [`CLAUDE.md`](CLAUDE.md) first.
 | `vendordeps/Starforge.json` | Vendordep for robots (Maven site not published yet) |
 | `docs/`, `mkdocs.yml` | The Book of Starforge |
 | `ARCHITECTURE.md` | Package tree and code rules |
+
+## Tools: which feedforward fit?
+
+`starforge fit` fits a log off the robot (kS, kV, kA, kG with error bars, in the log's units).
+`tuning/FeedforwardFit` fits kS and kV on the robot in volts per rotation per second. Use `fit` for
+gains you save back into Java; see `docs/05-use-the-tools.md`.
 
 ## Build and test
 

@@ -47,7 +47,8 @@ missing, and what would answer it. When one is answered, move the answer to the 
   unit) hold the same three numbers. `StepResponseTracker` returns both. One could go.
 - **Two feedforward fits.** `tuning/FeedforwardFit` (kS, kV in volts per rotation per second,
   on the robot) and `starforge fit` (kS, kV, kA, kG, in the log's units) overlap. The library one
-  uses rotations while everything else uses radians (`tuning/FeedforwardGains.java:7`).
+  uses rotations while everything else uses radians (`tuning/FeedforwardGains.java:7`). When to use
+  which is written down on [page 5](05-use-the-tools.md); merging them is still open.
 - **`FallbackHeading` starts at zero.** It begins with `usingPrimary = false`
   (`heading/FallbackHeading.java:13`), so the first sample with the primary connected re-seeds and
   the output starts at 0 instead of the primary's raw heading. `HeadingSource` asks for a raw heading.
@@ -58,9 +59,4 @@ missing, and what would answer it. When one is answered, move the answer to the 
 
 ## Tools
 
-- **`check_health.py` only knows drive motors.** It reads temperatures from
-  `Drive/ModuleN/(Drive|Turn)TempCelsius` (`tools/logcheck/check_health.py:29`). Starforge mechanisms
-  log `<Name>/TemperatureCelsius`, which it does not check.
-- **`saveback --write` with failures.** It writes the matched values even when other names are
-  unmatched or ambiguous (`tools/starforge_tools/cli/saveback_command.py:77`).
 - **NIS and shot maps** are planned tools ([page 12](12-decisions.md), D6) with no design yet.

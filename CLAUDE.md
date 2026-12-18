@@ -12,7 +12,7 @@ Starforge is FRC team 11785 Orion's robot-code suite. `starforge-lib/` is a pure
 robot-independent building blocks (generic elevator, pivot, roller and flywheel with Talon FX / Sim
 / None IO, a 1 kHz simulated motor controller, feedforward from the motor model, step tests, loop
 timing, heading fallback, vision trust, Limelight parsing). `tools/` is a Python package with the
-`starforge` command (`fit`, `track`, `saveback`) plus two older dependency-free scripts. The first
+`starforge` command (`fit`, `track`, `saveback`, `keys`) plus two older dependency-free scripts. The first
 user is the Orion swerve robot; the repo is private for now.
 
 ## Build and test
