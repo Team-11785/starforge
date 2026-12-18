@@ -303,7 +303,7 @@ superstructure.
 
 | Field | Unit / meaning |
 | --- | --- |
-| `minimum` | the joint's units, lower edge of a `KeepOutZone` (touching is allowed) |
+| `minimum` | the joint's units, lower edge of a `KeepOutZone` or `KeepOutWhileMoving` box (touching is allowed) |
 | `maximum` | the joint's units, upper edge |
 
 ### `MechanismTuning` (`mechanism/tunable/`)
@@ -475,11 +475,11 @@ wheelRadiusMeters, robotMassKilograms, moduleCount, wheelInertiaKgMetersSquared)
 
 | Field | Unit / meaning |
 | --- | --- |
-| `alerts` | `AlertCounts`: `NetworkTablesAlertCounts` or `RegisteredAlertCounts` |
-| `battery` | `BatteryMonitor`: `RobotControllerBatteryMonitor` |
+| `alerts` | `AlertCounts`: `AdvantageKitStatusInputs.alerts(source)` wrapping `NetworkTablesAlertCounts` or `RegisteredAlertCounts`, so replay sees the logged counts |
+| `battery` | `BatteryMonitor`: `AdvantageKitStatusInputs.battery()`, the roboRIO battery logged as inputs |
 | `match` | `MatchState`: `DriverStationMatchState` |
 | `endgame` | `EndgameCountdown(match, endgameSeconds)`; default 20 s |
-| `lowRestingVolts` | V; low battery below this while disabled (default 12.3) |
+| `lowRestingVolts` | V; low battery below this while disabled for `BatteryStatus.LOW_CONFIRM_LOOPS` (10) loops in a row (default 12.3) |
 
 ### `RumbleState` (`feedback/rumble/`)
 

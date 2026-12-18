@@ -116,6 +116,11 @@ Every Java package has a `package-info.java` describing it; the code map reads i
 - Robots run the sim tooling through their own `tools/starforge.sh` wrapper and
   `tools/starforge-sim.toml`. A change to the toml format or the CLI flags breaks Orion, Manta and
   the template: keep old keys working or update all three (D19).
+- Replay safety: control logic never reads `Timer.getFPGATimestamp()`, `RobotController` or
+  `System.nanoTime()` directly. Inject a `MicrosecondClock` (`ReplayedClock` by default;
+  `FpgaClock` only for measurements such as loop timing) and log any other roboRIO read as
+  `@AutoLog` inputs first, like `LoggedBatteryMonitor` (decision D20). WPILib `Timer` objects
+  replay; `Timer.getFPGATimestamp()` does not.
 - `MechanismStepTest` and `MeasureStepResponse` use the WPILib `Timer`, so they run on a robot or
   in robot sim, not in plain JUnit. Test the grading math through `StepResponseTracker` instead.
 

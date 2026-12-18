@@ -81,7 +81,7 @@ soft limits), which the health check uses as the ends of travel.
 | `<Name>/ExternalEncoder/SkipDetected` | output | bool, latched |
 ## Superstructure (`Superstructure`)
 
-All outputs, logged every loop by `superstructure/Superstructure.java:72` ([page 24](24-add-a-superstructure.md)).
+All outputs, logged every loop by `superstructure/AdvantageKitSuperstructureRecorder.java:39`, on replayed time (`SuperstructureCycle.java:22`) ([page 24](24-add-a-superstructure.md)).
 
 | Key | Unit |
 | --- | --- |
@@ -235,6 +235,17 @@ one passed to the recorder (`Rumble/Driver` in [page 23](23-add-leds-and-feedbac
 | `<prefix>/State` | rumble state name, or `None` |
 | `<prefix>/Priority` | its priority, or -1 |
 | `<prefix>/Strength` | 0 to 1, sent to both rumble motors |
+
+The robot-wide LED states read the battery and the alert counts as logged **inputs** (not
+outputs), so replay reproduces low battery, brownout, error and "ready"
+(`feedback/led/status/AdvantageKitStatusInputs.java`, decision D20 on [page 12](12-decisions.md)).
+
+| Key | Unit / meaning |
+| --- | --- |
+| `RobotStatus/Battery/Volts` | V, `RobotController.getBatteryVoltage()` this loop |
+| `RobotStatus/Battery/BrownedOut` | bool, `RobotController.isBrownedOut()` this loop |
+| `RobotStatus/Alerts/Errors` | active error alerts this loop |
+| `RobotStatus/Alerts/Warnings` | active warning alerts this loop |
 
 ## Alerts
 
