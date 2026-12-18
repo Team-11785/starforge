@@ -29,9 +29,18 @@ the Orion swerve robot.
 | `org.team11785.starforge.mechanism.model` | `FeedforwardFromModel` (kG, kV, kA from the motor model), gravity loads |
 | `org.team11785.starforge.mechanism.sim` | Simulated motor controller (Talon math at 1 kHz) over WPILib plants |
 | `org.team11785.starforge.mechanism.mount` | `MechanismMount`: chains component poses (pivot on a carriage) |
-| `org.team11785.starforge.hardware.phoenix` | `PhoenixSignals` (one refresh per bus per loop), `TalonFXMotorGroup` |
+| `org.team11785.starforge.swerve` | `Drive`, `Module`, `DriveConfig`, `SwerveDriveFactory`, `NamedGyro` |
+| `org.team11785.starforge.swerve.tuner` | `TunerSwerve`: plugs a Tuner X `TunerConstants` into everything below |
+| `org.team11785.starforge.swerve.io` | `ModuleIO`, `GyroIO` and inputs; `.phoenix` Talon FX/FXS + Pigeon 2, `.t265`, `.navx` |
+| `org.team11785.starforge.swerve.sim` | maple-sim drivetrain, `SimulatedField`, `ModuleIOSim`, `GyroIOSim` |
+| `org.team11785.starforge.swerve.command` | `JoystickDrive`, `DriveAtAngle`, `StopWithX`, `PointModules`, `ResetHeading` |
+| `org.team11785.starforge.swerve.characterization` | Drive and steer SysId, feedforward ramp, wheel-radius spin |
+| `org.team11785.starforge.swerve.tuning` | T1 `SteerStepTest`, T3 `WheelRadiusTapeTest`, T4 `TenSpinTest` |
+| `org.team11785.starforge.swerve.pathplanner` | `PathPlannerSetup` and its callbacks (needs PathPlannerLib) |
+| `org.team11785.starforge.hardware.phoenix` | `PhoenixContext` (shared by mechanisms and swerve), `PhoenixSignals`, `PhoenixOdometryThread`, `TalonFXMotorGroup` |
 | `org.team11785.starforge.diagnostics` | `LoopStageTimer`, `TimedStage`, `StageDurationRecorder`, clocks |
-| `org.team11785.starforge.heading` | `HeadingSource`, `FallbackHeading`, `EncoderHeading`, `T265Trust` |
+| `org.team11785.starforge.heading` | `HeadingSource`, `FallbackHeading`, `HeadingChain`, `EncoderHeading`, `T265Trust` |
+| `org.team11785.starforge.field` | `AllianceFlip` |
 | `org.team11785.starforge.input` | `JoystickShaping` |
 | `org.team11785.starforge.tuning` | Step response, wheel radius, spin correction, feedforward fit math |
 | `org.team11785.starforge.vision` | `PoseObservation`, `PoseObservationType` |
@@ -55,9 +64,10 @@ dependencies {
 }
 ```
 
-WPILib (including the command library), AdvantageKit and Phoenix 6 are `compileOnly` in the
-library, so the robot's own versions run. The robot needs the WPILibNewCommands, AdvantageKit and
-Phoenix 6 vendordeps.
+WPILib (including the command library), AdvantageKit, Phoenix 6, maple-sim, PathPlannerLib and
+Studica are `compileOnly` in the library, so the robot's own versions run. The robot needs the
+WPILibNewCommands, AdvantageKit and Phoenix 6 vendordeps; maple-sim (0.4.0-beta) for the swerve sim,
+PathPlannerLib for `swerve.pathplanner` and Studica for the NavX.
 
 ## Wiring a mechanism
 
@@ -82,6 +92,34 @@ kD, kS)`.
 
 Later, once the Maven site is up, copy `vendordeps/Starforge.json` into the robot's `vendordeps/`
 instead.
+
+## Wiring a swerve drive
+
+Generate `TunerConstants` with Phoenix Tuner X, then in the robot's composition root:
+
+```java
+TunerSwerve swerve = new TunerSwerve(TunerConstants.kCANBus, TunerConstants.DrivetrainConstants,
+    TunerConstants.kSpeedAt12Volts.in(MetersPerSecond), List.of(TunerConstants.FrontLeft,
+        TunerConstants.FrontRight, TunerConstants.BackLeft, TunerConstants.BackRight));
+Lock odometryLock = new ReentrantLock();
+PhoenixContext phoenix = new PhoenixContext(new PhoenixSettings(false, 50.0, 10.0), signals,
+    new PhoenixOdometryThread(swerve.canBus().isNetworkFD(), 250.0, odometryLock));
+ModuleIO[] modules = swerve.talonFXModuleIOs(phoenix);
+List<NamedGyro> gyros =
+    List.of(new NamedGyro(swerve.pigeon2(GyroMountPose.FLAT_FACING_FORWARD, phoenix), "Pigeon2"));
+phoenix.odometryThread().start();
+Drive drive = SwerveDriveFactory.create(modules, gyros, swerve.driveConfig(), odometryLock);
+drive.setDefaultCommand(new JoystickDrive(drive, controller));
+PathPlannerSetup.configure(drive, swerve.driveConfig(), PATH_PLANNER_SETTINGS);
+```
+
+In the `Robot` constructor call `StarforgeAutoLogOutputs.allow()` so AdvantageKit logs the drive's
+`@AutoLogOutput`s (`Odometry/Robot`, `SwerveStates/Measured`). For sim, build the body with
+`MapleDrivetrainFactory.create(new MapleDrivetrainSpec(swerve.driveConfig(),
+swerve.moduleSimSpec(motor, motor), swerve.steerControlSpec(), chassis, steerKa, COTS.ofPigeon2()),
+startPose)`, put it on `new SimulatedField(new Arena2026Rebuilt(), drivetrain)`, and use
+`ModuleIOSim`/`GyroIOSim`; for replay use `ModuleIONone`/`GyroIONone`. The Orion robot's
+`di/` package is a complete example of all three.
 
 ## Building
 

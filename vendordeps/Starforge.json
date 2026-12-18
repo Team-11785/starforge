@@ -26,6 +26,24 @@
       "errorMessage": "Starforge mechanisms need the WPILib command library.",
       "offlineFileName": "WPILibNewCommands.json",
       "onlineUrl": ""
+    },
+    {
+      "uuid": "c39481e8-4a63-4a4c-9df6-48d91e4da37b",
+      "errorMessage": "Starforge's swerve sim needs maple-sim 0.4.0-beta.",
+      "offlineFileName": "maple-sim.json",
+      "onlineUrl": "https://shenzhen-robotics-alliance.github.io/maple-sim/vendordep/maple-sim.json"
+    },
+    {
+      "uuid": "1b42324f-17c6-4875-8e77-1c312bc8c786",
+      "errorMessage": "Starforge's swerve PathPlanner glue needs PathPlannerLib.",
+      "offlineFileName": "PathplannerLib-2026.1.2.json",
+      "onlineUrl": "https://3015rangerrobotics.github.io/pathplannerlib/PathplannerLib.json"
+    },
+    {
+      "uuid": "cb311d09-36e9-4143-a032-55bb2b94443b",
+      "errorMessage": "Starforge's NavX gyro IO needs Studica.",
+      "offlineFileName": "Studica.json",
+      "onlineUrl": "https://dev.studica.com/maven/release/2026/json/Studica-2026.0.0.json"
     }
   ],
   "javaDependencies": [
