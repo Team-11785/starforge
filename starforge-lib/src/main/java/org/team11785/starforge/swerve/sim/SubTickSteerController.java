@@ -34,6 +34,7 @@ public class SubTickSteerController implements SimulatedMotorController {
   private final SteerGains gains;
   private final WrappedExponentialSetpoint setpoint;
   private final double subTickSeconds = SimulatedArena.getSimulationDt().in(Seconds);
+  private final LoopVoltageAverage appliedVolts = new LoopVoltageAverage();
   private double targetRadians = 0.0;
   private boolean closedLoop = false;
   private boolean setpointSeeded = false;
@@ -56,8 +57,13 @@ public class SubTickSteerController implements SimulatedMotorController {
     motor.requestVoltage(Volts.of(volts));
   }
 
-  public double appliedVolts() {
-    return motor.getAppliedVoltage().in(Volts);
+  /**
+   * The applied voltage averaged over the sub-ticks since the last call. The closed loop changes
+   * the output on every sub-tick, so the last sub-tick's voltage alone cannot explain the motion
+   * the loop logs.
+   */
+  public double takeLoopAverageVolts() {
+    return appliedVolts.takeLoopAverage();
   }
 
   @Override
@@ -71,8 +77,10 @@ public class SubTickSteerController implements SimulatedMotorController {
           closedLoopVolts(mechanismAngle.in(Radians), mechanismVelocity.in(RadiansPerSecond));
       motor.requestVoltage(Volts.of(volts));
     }
-    return motor.updateControlSignal(
-        mechanismAngle, mechanismVelocity, encoderAngle, encoderVelocity);
+    Voltage applied =
+        motor.updateControlSignal(mechanismAngle, mechanismVelocity, encoderAngle, encoderVelocity);
+    appliedVolts.add(applied.in(Volts), subTickSeconds);
+    return applied;
   }
 
   private double closedLoopVolts(double angleRadians, double velocityRadPerSec) {

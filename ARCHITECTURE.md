@@ -25,7 +25,8 @@ org.team11785.starforge
 │   ├── PhoenixSignals, PhoenixSignalGroup   one refreshAll per CAN bus per loop
 │   ├── PhoenixSettings, PhoenixContext      FOC, signal rates and the odometry thread, one context
 │   ├── PhoenixOdometryThread, QueueDrain    high-rate samples into queues, drained once per loop
-│   ├── PhoenixRetry             config/position calls retried while the bus boots
+│   ├── PhoenixRetry             config/position calls retried while the bus boots; a
+│   │                            RetryFailureAlarm (AlertRetryFailureAlarm) when they all fail
 │   ├── TalonFXMotorGroup        leader + FollowerMotor (TalonFXFollower / NoFollower)
 │   ├── TalonFXConfigFactory     config records -> TalonFXConfiguration in mechanism rotations
 │   └── MotionMagicRequest       strategy: trapezoid or Expo request
@@ -54,7 +55,14 @@ org.team11785.starforge
 │   ├── HeadingChain             [a, b] + last resort -> nested FallbackHeadings
 │   └── T265Trust                when a T265 reading can be used
 ├── input
-│   └── JoystickShaping          round deadband + squared response
+│   ├── DriveInput               strategy: forward, left, counter-clockwise in [-1, 1]
+│   ├── XboxDriveInput           an Xbox pad as a DriveInput
+│   ├── ShapedDriveInput         round deadband + squared response, allocation-free
+│   └── JoystickShaping          the same shaping on raw values
+├── simulation.gamepiece season-free maple-sim game pieces (arena and piece type passed in)
+│   ├── IntakeZone               strategy: BumperIntakeZone (maple-sim intake on a bumper side)
+│   ├── IntakeToHolderFeed       zone -> PieceTravel -> PieceHolder (a HeldPieceSensor)
+│   └── PieceLauncher            LaunchKinematics + ProjectileFactory -> maple-sim projectile
 ├── tuning               characterization math (no hardware)
 │   ├── StepResponseTracker, SteerStepResult, StepResponse
 │   ├── StepErrorMeasure         strategy: WrappedDegreesError, LinearError
@@ -73,8 +81,10 @@ org.team11785.starforge
 │   ├── steer                    SteerGains, SteerExpoLimits, SteerExpoConstants, SteerControlSpec
 │   ├── sim                      maple-sim: MapleDrivetrainFactory, SimulatedField, ModuleIOSim,
 │   │                            GyroIOSim, SubTickSteerController, WrappedExponentialSetpoint,
-│   │                            SteerMotorModel, ChassisPhysics, SimDriveGains, SimOdometryTimestamps
-│   ├── tuner                    TunerSwerve: Tuner X TunerConstants -> every config above
+│   │                            SteerMotorModel, DriveMotorModel, ChassisPhysics, SimDriveGains,
+│   │                            SimOdometryTimestamps, LoopVoltageAverage, AveragingMotorController
+│   ├── tuner                    TunerSwerve: Tuner X TunerConstants -> every config above;
+│   │                            DriveFeedforwardCheck (startup gain sanity check)
 │   ├── command                  JoystickDrive, DriveAtAngle, StopWithX, PointModules, ResetHeading
 │   ├── characterization         DriveSysId, SteerSysId, FeedforwardCharacterization,
 │   │                            WheelRadiusSpinCharacterization and their loggers
@@ -116,7 +126,11 @@ A robot plugs its Tuner X `TunerConstants` in through `tuner.TunerSwerve`, which
 `DriveConfig`, the Talon FX module IOs, the Pigeon 2, the sim module spec and the steer control the
 sim copies. Nothing in the library reads `TunerConstants` itself. The sim steer loop runs the real
 Slot0 gains and Motion Magic Expo profile on every 1 kHz physics sub-tick, so steer tuning done in
-sim carries over. `SimulatedField` is the only place that touches maple-sim's static arena.
+sim carries over. `SimulatedField` is the only place that touches maple-sim's static arena. The sim
+logs each module's applied volts as the time-weighted average over the loop's sub-ticks
+(`LoopVoltageAverage`); the real Talon logs one sampled `MotorVoltage`.
+
+Driver commands read a `DriveInput`, so any controller works; `XboxDriveInput` adapts an Xbox pad.
 
 `Drive` uses `@AutoLogOutput`, which AdvantageKit only reads in allowed packages: the robot calls
 `StarforgeAutoLogOutputs.allow()` in its `Robot` constructor.

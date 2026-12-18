@@ -17,6 +17,7 @@ import org.team11785.starforge.mechanism.config.MotorGroupConfig;
 /** A Talon FX that copies the leader's output. */
 public class TalonFXFollower implements FollowerMotor {
   private static final double DISCONNECT_DEBOUNCE_SECONDS = 0.5;
+  private static final String FOLLOWER_KIND = "Follower Talon FX";
 
   private final StatusSignal<Current> statorCurrent;
   private final StatusSignal<Temperature> temperature;
@@ -27,7 +28,8 @@ public class TalonFXFollower implements FollowerMotor {
   public TalonFXFollower(MotorGroupConfig motors, PhoenixContext phoenix) {
     CanMotorIds ids = motors.ids();
     TalonFX talon = new TalonFX(ids.followerId(), new CANBus(ids.busName()));
-    PhoenixRetry.applyConfiguration(talon, TalonFXConfigFactory.follower(motors));
+    PhoenixRetry.forDevice(FOLLOWER_KIND, ids.followerId(), ids.busName())
+        .applyConfiguration(talon, TalonFXConfigFactory.follower(motors));
     talon.setControl(new Follower(ids.leaderId(), alignment(ids)));
     statorCurrent = talon.getStatorCurrent();
     temperature = talon.getDeviceTemp();

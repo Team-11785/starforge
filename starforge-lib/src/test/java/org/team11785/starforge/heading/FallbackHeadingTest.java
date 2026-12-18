@@ -85,6 +85,69 @@ class FallbackHeadingTest {
     assertEquals(whileDisconnected, degreesNow(), EPSILON);
   }
 
+  @Test
+  void startupWithPrimaryConnectedReportsThePrimaryRawHeading() {
+    primary.heading = Rotation2d.fromDegrees(73);
+    backup.heading = Rotation2d.fromDegrees(-20);
+
+    assertEquals(73.0, degreesNow(), EPSILON);
+    assertTrue(fallback.isUsingPrimary());
+  }
+
+  @Test
+  void startupWithPrimaryConnectedFollowsThePrimary() {
+    primary.heading = Rotation2d.fromDegrees(73);
+    degreesNow();
+
+    primary.heading = Rotation2d.fromDegrees(80);
+
+    assertEquals(80.0, degreesNow(), EPSILON);
+  }
+
+  @Test
+  void startupWithPrimaryDisconnectedReportsTheBackupRawHeading() {
+    primary.connected = false;
+    primary.heading = Rotation2d.fromDegrees(90);
+    backup.heading = Rotation2d.fromDegrees(12);
+
+    assertEquals(12.0, degreesNow(), EPSILON);
+    assertFalse(fallback.isUsingPrimary());
+  }
+
+  @Test
+  void primaryConnectingAfterStartupContinuesWithoutAJump() {
+    primary.connected = false;
+    backup.heading = Rotation2d.fromDegrees(12);
+    degreesNow();
+
+    primary.connected = true;
+    primary.heading = Rotation2d.fromDegrees(90);
+    double atConnect = degreesNow();
+    primary.heading = Rotation2d.fromDegrees(95);
+
+    assertEquals(12.0, atConnect, EPSILON);
+    assertEquals(17.0, degreesNow(), EPSILON);
+    assertTrue(fallback.isUsingPrimary());
+  }
+
+  @Test
+  void dropoutAndRecoveryNeverJump() {
+    primary.heading = Rotation2d.fromDegrees(40);
+    backup.heading = Rotation2d.fromDegrees(0);
+    assertEquals(40.0, degreesNow(), EPSILON);
+
+    primary.connected = false;
+    assertEquals(40.0, degreesNow(), EPSILON);
+    backup.heading = Rotation2d.fromDegrees(10);
+    assertEquals(50.0, degreesNow(), EPSILON);
+
+    primary.connected = true;
+    primary.heading = Rotation2d.fromDegrees(-100);
+    assertEquals(50.0, degreesNow(), EPSILON);
+    primary.heading = Rotation2d.fromDegrees(-95);
+    assertEquals(55.0, degreesNow(), EPSILON);
+  }
+
   private double degreesNow() {
     return fallback.headingAt(0, NO_MOTION).getDegrees();
   }

@@ -106,4 +106,5 @@ python3 -I tools/book_markdown.py                 # build/Book_of_Starforge.md, 
 
 ## Next
 
-Read [Concepts](02-concepts.md), then [Add a mechanism](03-add-a-mechanism.md).
+Read [Concepts](02-concepts.md), then [Add a mechanism](03-add-a-mechanism.md) or [Add a swerve
+drive](21-add-a-swerve-drive.md).
