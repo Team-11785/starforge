@@ -55,3 +55,37 @@ def underdamped_step(damping_ratio, natural_frequency, duration_s, period_s, ste
     measurement = 1.0 - decay * (np.cos(damped_frequency * elapsed_s) + phase_term)
     setpoint = np.where(times_s >= step_time_s, 1.0, 0.0)
     return times_s, setpoint, measurement
+
+
+def simulate_controlled_mechanism(gains, gravity_volts_of, controller, duration_s, max_volts=12.0):
+    """Like simulate_mechanism, but closed loop: controller(time, position, velocity) gives the
+    volts for each loop, and gravity_volts_of(position) the gravity load (so it can change with
+    height, like a stage being picked up)."""
+    steps_per_sample = round(LOG_PERIOD_S / SIMULATION_STEP_S)
+    position, velocity, applied_volts = 0.0, 0.0, 0.0
+    log = []
+    for sample in range(int(duration_s / LOG_PERIOD_S)):
+        time_s = sample * LOG_PERIOD_S
+        log.append((time_s, applied_volts, position, velocity))
+        applied_volts = float(np.clip(controller(time_s, position, velocity), -max_volts, max_volts))
+        for _ in range(steps_per_sample):
+            friction = gains["kS"] * np.sign(velocity)
+            driving = applied_volts - friction - gains["kV"] * velocity - gravity_volts_of(position)
+            velocity += driving / gains["kA"] * SIMULATION_STEP_S
+            position += velocity * SIMULATION_STEP_S
+    return tuple(np.array(column) for column in zip(*log))
+
+
+def sweeping_target(low, high, period_s):
+    """A smooth back-and-forth setpoint with a few holds, like an elevator or arm going between
+    scoring positions."""
+    middle, amplitude = (low + high) / 2, (high - low) / 2
+    return lambda time_s: middle + amplitude * np.clip(1.4 * np.sin(2 * np.pi * time_s / period_s), -1.0, 1.0)
+
+
+def position_controller(target_of_time, kp, kd, feedforward_of_position):
+    def controller(time_s, position, velocity):
+        error = target_of_time(time_s) - position
+        return kp * error - kd * velocity + feedforward_of_position(position)
+
+    return controller

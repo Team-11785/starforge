@@ -2,7 +2,7 @@
 
 Starforge is FRC team 11785 Orion's robot-code suite: a pure-Java library of tested,
 robot-independent building blocks (`starforge-lib/`), and Python log tools (`tools/`, the
-`starforge` command: `fit`, `track`, `saveback`, `keys`). Its first user is the Orion swerve robot.
+`starforge` command: `fit`, `track`, `twin`, `saveback`, `keys`). Its first user is the Orion swerve robot.
 
 **Read the Book of Starforge** for everything else: start at [`docs/index.md`](docs/index.md), or
 build the site (below). AI agents: read [`CLAUDE.md`](CLAUDE.md) first.
