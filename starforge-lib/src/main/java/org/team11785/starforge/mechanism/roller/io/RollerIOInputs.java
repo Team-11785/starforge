@@ -16,4 +16,5 @@ public class RollerIOInputs {
   public double temperatureCelsius = 0.0;
   public double followerTemperatureCelsius = 0.0;
   public boolean pieceSensorTripped = false;
+  public boolean pieceSensorConnected = false;
 }

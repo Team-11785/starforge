@@ -1,23 +1,40 @@
 package org.team11785.starforge.mechanism.roller.io;
 
+import com.ctre.phoenix6.signals.GravityTypeValue;
 import org.team11785.starforge.hardware.phoenix.PhoenixContext;
 import org.team11785.starforge.hardware.phoenix.TalonFXConfigFactory;
+import org.team11785.starforge.hardware.phoenix.TalonFXLiveConfig;
 import org.team11785.starforge.hardware.phoenix.TalonFXMotorGroup;
+import org.team11785.starforge.mechanism.config.MechanismGains;
 import org.team11785.starforge.mechanism.config.MechanismUnits;
 import org.team11785.starforge.mechanism.roller.RollerConfig;
 
-/** Talon FX roller. It has no piece sensor of its own; pair it with a current detector. */
+/**
+ * Talon FX roller with an optional piece sensor (CANrange, beam break, or a robot-side LaserCAN).
+ * Without one, pair the roller with a current detector.
+ */
 public class RollerIOTalonFX implements RollerIO {
+  private static final int ONLY_SLOT = 0;
+
   private final MechanismUnits units;
   private final TalonFXMotorGroup motors;
+  private final TalonFXLiveConfig liveConfig;
+  private final PieceSensorIO pieceSensor;
 
   public RollerIOTalonFX(RollerConfig config, PhoenixContext phoenix) {
+    this(config, phoenix, new PieceSensorIONone());
+  }
+
+  public RollerIOTalonFX(RollerConfig config, PhoenixContext phoenix, PieceSensorIO pieceSensor) {
     units = MechanismUnits.rotary(config.motors().gearbox());
     motors =
         new TalonFXMotorGroup(
             config.motors(),
             TalonFXConfigFactory.velocity(config.motors(), units, config.gains()),
             phoenix);
+    liveConfig =
+        new TalonFXLiveConfig(motors.configurator(), units, GravityTypeValue.Elevator_Static);
+    this.pieceSensor = pieceSensor;
   }
 
   @Override
@@ -32,6 +49,8 @@ public class RollerIOTalonFX implements RollerIO {
     inputs.followerStatorCurrentAmps = motors.followerStatorCurrentAmps();
     inputs.temperatureCelsius = motors.temperatureCelsius();
     inputs.followerTemperatureCelsius = motors.followerTemperatureCelsius();
+    inputs.pieceSensorTripped = pieceSensor.tripped();
+    inputs.pieceSensorConnected = pieceSensor.connected();
   }
 
   @Override
@@ -47,5 +66,10 @@ public class RollerIOTalonFX implements RollerIO {
   @Override
   public void stop() {
     motors.stop();
+  }
+
+  @Override
+  public void useGains(MechanismGains gains) {
+    liveConfig.useGains(ONLY_SLOT, gains);
   }
 }

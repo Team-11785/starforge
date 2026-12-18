@@ -3,32 +3,60 @@ package org.team11785.starforge.mechanism.elevator;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.Logger;
+import org.team11785.starforge.mechanism.config.MotionConstraints;
+import org.team11785.starforge.mechanism.config.MotionSwitchable;
 import org.team11785.starforge.mechanism.elevator.io.ElevatorIO;
 import org.team11785.starforge.mechanism.elevator.io.ElevatorIOInputsAutoLogged;
+import org.team11785.starforge.mechanism.enable.DriverStationEnableState;
+import org.team11785.starforge.mechanism.enable.EnableState;
+import org.team11785.starforge.mechanism.enable.HoldOnEnable;
+import org.team11785.starforge.mechanism.homing.Homeable;
 import org.team11785.starforge.mechanism.mount.MechanismMount;
 import org.team11785.starforge.mechanism.steptest.StepTestable;
+import org.team11785.starforge.mechanism.tunable.MechanismTuning;
 
 /**
  * An elevator driven to heights within its soft limits. Logs its inputs, goal and component poses
- * under its name, and is a mount for whatever rides on its carriage.
+ * under its name, and is a mount for whatever rides on its carriage. On enable it holds the height
+ * it is at until a command gives it a goal. The goal is NaN while it runs open loop or is stopped.
  */
-public class Elevator extends SubsystemBase implements MechanismMount, StepTestable {
+public class Elevator extends SubsystemBase
+    implements MechanismMount, StepTestable, Homeable, MotionSwitchable {
+  private static final double NO_GOAL = Double.NaN;
+
   private final ElevatorConfig config;
   private final ElevatorIO io;
   private final ElevatorPoses poses;
+  private final HoldOnEnable holdOnEnable;
+  private final MechanismTuning tuning;
   private final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
   private final String goalKey;
   private final String atGoalKey;
   private final String stagePosesKey;
   private final String carriagePoseKey;
-  private double goalMeters;
+  private double goalMeters = NO_GOAL;
 
   public Elevator(ElevatorConfig config, ElevatorIO io, ElevatorPoses poses) {
+    this(
+        config,
+        io,
+        poses,
+        new DriverStationEnableState(),
+        MechanismTuning.fixed(config.gains(), config.motion()));
+  }
+
+  public Elevator(
+      ElevatorConfig config,
+      ElevatorIO io,
+      ElevatorPoses poses,
+      EnableState enableState,
+      MechanismTuning tuning) {
     super(config.name());
     this.config = config;
     this.io = io;
     this.poses = poses;
-    goalMeters = config.travel().minimum();
+    this.tuning = tuning;
+    holdOnEnable = new HoldOnEnable(enableState);
     goalKey = config.name() + "/GoalMeters";
     atGoalKey = config.name() + "/AtGoal";
     stagePosesKey = config.name() + "/StagePoses";
@@ -39,6 +67,8 @@ public class Elevator extends SubsystemBase implements MechanismMount, StepTesta
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs(config.name(), inputs);
+    holdHeightOnEnable();
+    applyTuning();
     poses.update(inputs.positionMeters);
     Logger.recordOutput(goalKey, goalMeters);
     Logger.recordOutput(atGoalKey, atGoal());
@@ -48,16 +78,32 @@ public class Elevator extends SubsystemBase implements MechanismMount, StepTesta
 
   /** Moves to a height, clamped to the soft limits. */
   public void setGoalHeight(double heightMeters) {
+    holdOnEnable.commanded();
     goalMeters = config.travel().clamp(heightMeters);
     io.runToHeight(goalMeters);
   }
 
   public void runVoltage(double volts) {
+    holdOnEnable.commanded();
+    goalMeters = NO_GOAL;
     io.runVoltage(volts);
   }
 
+  @Override
   public void stop() {
+    holdOnEnable.commanded();
+    goalMeters = NO_GOAL;
     io.stop();
+  }
+
+  /** Sets what the encoder reads now, without moving. */
+  public void resetHeight(double heightMeters) {
+    io.resetHeight(heightMeters);
+  }
+
+  @Override
+  public void useMotion(MotionConstraints constraints) {
+    io.useMotion(constraints);
   }
 
   public boolean atGoal() {
@@ -90,5 +136,43 @@ public class Elevator extends SubsystemBase implements MechanismMount, StepTesta
   @Override
   public double measuredStepValue() {
     return heightMeters();
+  }
+
+  @Override
+  public void runHomingVoltage(double volts) {
+    holdOnEnable.commanded();
+    goalMeters = NO_GOAL;
+    io.runHomingVoltage(volts);
+  }
+
+  @Override
+  public double statorCurrentAmps() {
+    return inputs.statorCurrentAmps;
+  }
+
+  @Override
+  public double homingSpeed() {
+    return inputs.velocityMetersPerSecond;
+  }
+
+  @Override
+  public void finishHoming(double stopPosition) {
+    resetHeight(stopPosition);
+    setGoalHeight(stopPosition);
+  }
+
+  private void holdHeightOnEnable() {
+    if (holdOnEnable.shouldHold()) {
+      setGoalHeight(inputs.positionMeters);
+    }
+  }
+
+  private void applyTuning() {
+    if (tuning.gains().changed()) {
+      io.useGains(tuning.gains().gains());
+    }
+    if (tuning.motion().changed()) {
+      io.useMotion(tuning.motion().motion());
+    }
   }
 }

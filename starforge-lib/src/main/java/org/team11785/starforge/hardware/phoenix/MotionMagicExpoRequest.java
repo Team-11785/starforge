@@ -12,7 +12,7 @@ public class MotionMagicExpoRequest implements MotionMagicRequest {
   }
 
   @Override
-  public ControlRequest toward(double mechanismRotations) {
-    return request.withPosition(mechanismRotations);
+  public ControlRequest toward(double mechanismRotations, int slot) {
+    return request.withPosition(mechanismRotations).withSlot(slot);
   }
 }

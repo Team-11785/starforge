@@ -11,10 +11,12 @@ import org.team11785.starforge.mechanism.config.SoftLimits;
  *
  * @param name the log prefix, for example "Elevator"
  * @param drumRadiusMeters radius of the spool or sprocket the rigging wraps around
- * @param movingMassKg everything the motors lift (carriage plus stages, as the motors feel it)
+ * @param movingMassKg everything the motors lift in the lowest stage (carriage plus stages, as the
+ *     motors feel it)
  * @param mastAngleRadians the mast's angle from horizontal (π/2 is vertical)
  * @param travel the soft limits; the minimum is also the boot height
  * @param toleranceMeters how close counts as at the goal
+ * @param stages per-stage kS, kG, kA and moving mass (6328 switches at 0.57 m and 1.18 m)
  */
 public record ElevatorConfig(
     String name,
@@ -25,4 +27,30 @@ public record ElevatorConfig(
     SoftLimits travel,
     double toleranceMeters,
     MechanismGains gains,
-    MotionConstraints motion) {}
+    MotionConstraints motion,
+    ElevatorStages stages) {
+
+  /** An elevator with one stage: the same gains and moving mass over the whole travel. */
+  public ElevatorConfig(
+      String name,
+      MotorGroupConfig motors,
+      double drumRadiusMeters,
+      double movingMassKg,
+      double mastAngleRadians,
+      SoftLimits travel,
+      double toleranceMeters,
+      MechanismGains gains,
+      MotionConstraints motion) {
+    this(
+        name,
+        motors,
+        drumRadiusMeters,
+        movingMassKg,
+        mastAngleRadians,
+        travel,
+        toleranceMeters,
+        gains,
+        motion,
+        ElevatorStages.single(travel.minimum(), movingMassKg, gains));
+  }
+}

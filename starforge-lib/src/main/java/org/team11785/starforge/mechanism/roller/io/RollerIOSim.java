@@ -1,39 +1,59 @@
 package org.team11785.starforge.mechanism.roller.io;
 
-import org.team11785.starforge.mechanism.config.MechanismUnits;
+import org.team11785.starforge.mechanism.config.LiveGains;
+import org.team11785.starforge.mechanism.config.MechanismGains;
+import org.team11785.starforge.mechanism.config.MotorGroupConfig;
 import org.team11785.starforge.mechanism.config.SoftLimits;
 import org.team11785.starforge.mechanism.roller.RollerConfig;
-import org.team11785.starforge.mechanism.sim.NeutralControl;
-import org.team11785.starforge.mechanism.sim.RollerPlant;
+import org.team11785.starforge.mechanism.sim.PlantMismatch;
+import org.team11785.starforge.mechanism.sim.SimControl;
 import org.team11785.starforge.mechanism.sim.SimEnvironment;
 import org.team11785.starforge.mechanism.sim.SimMotorDriver;
+import org.team11785.starforge.mechanism.sim.SimOutputs;
+import org.team11785.starforge.mechanism.sim.SimPlantOptions;
+import org.team11785.starforge.mechanism.sim.SpinningPlant;
 import org.team11785.starforge.mechanism.sim.VelocityControl;
 import org.team11785.starforge.mechanism.sim.VoltageControl;
 
 /**
- * Simulated roller: WPILib's DC motor physics. A game-piece simulation (maple-sim, or a test) tells
- * it when its sensor would see a piece.
+ * Simulated roller: a DC motor plant. A game-piece simulation (maple-sim, or a test) sets its
+ * simulated piece sensor.
  */
 public class RollerIOSim implements RollerIO {
   private final SimMotorDriver driver;
+  private final LiveGains gains;
+  private final SimControl velocityLoop;
   private final VelocityControl velocityControl;
   private final VoltageControl voltageControl = new VoltageControl();
-  private final NeutralControl neutralControl = new NeutralControl();
-  private boolean pieceSensorTripped = false;
+  private final PieceSensorIOSim pieceSensor;
 
   public RollerIOSim(RollerConfig config, SimEnvironment environment) {
-    velocityControl = new VelocityControl(config.gains());
-    driver =
-        new SimMotorDriver(
-            new RollerPlant(config.motors().gearbox(), config.momentOfInertiaKgMetersSquared()),
-            environment,
-            config.motors(),
-            MechanismUnits.rotary(config.motors().gearbox()),
-            SoftLimits.UNLIMITED);
+    this(config, environment, SimPlantOptions.IDEAL, new PieceSensorIOSim());
+  }
+
+  public RollerIOSim(
+      RollerConfig config,
+      SimEnvironment environment,
+      SimPlantOptions options,
+      PieceSensorIOSim pieceSensor) {
+    MotorGroupConfig motors = config.motors();
+    PlantMismatch mismatch = options.mismatch();
+    SpinningPlant plant =
+        new SpinningPlant(
+            mismatch.applyTo(motors.gearbox()),
+            mismatch.scaleInertia(config.momentOfInertiaKgMetersSquared()),
+            options.friction());
+    gains = new LiveGains(config.gains());
+    velocityControl = new VelocityControl(gains);
+    velocityLoop =
+        SimOutputs.forOutput(
+            motors.output(), velocityControl, plant, motors.gearbox().motorCount());
+    driver = new SimMotorDriver(plant, environment, motors, SoftLimits.UNLIMITED);
+    this.pieceSensor = pieceSensor;
   }
 
   public void setPieceSensorTripped(boolean tripped) {
-    pieceSensorTripped = tripped;
+    pieceSensor.setTripped(tripped);
   }
 
   @Override
@@ -47,7 +67,8 @@ public class RollerIOSim implements RollerIO {
     inputs.supplyCurrentAmps = driver.supplyCurrentAmpsPerMotor();
     inputs.statorCurrentAmps = driver.statorCurrentAmpsPerMotor();
     inputs.followerStatorCurrentAmps = driver.followerStatorCurrentAmps();
-    inputs.pieceSensorTripped = pieceSensorTripped;
+    inputs.pieceSensorTripped = pieceSensor.tripped();
+    inputs.pieceSensorConnected = pieceSensor.connected();
   }
 
   @Override
@@ -59,11 +80,16 @@ public class RollerIOSim implements RollerIO {
   @Override
   public void runVelocity(double radiansPerSecond) {
     velocityControl.setTargetVelocity(radiansPerSecond);
-    driver.use(velocityControl);
+    driver.use(velocityLoop);
   }
 
   @Override
   public void stop() {
-    driver.use(neutralControl);
+    driver.stop();
+  }
+
+  @Override
+  public void useGains(MechanismGains newGains) {
+    gains.use(newGains);
   }
 }

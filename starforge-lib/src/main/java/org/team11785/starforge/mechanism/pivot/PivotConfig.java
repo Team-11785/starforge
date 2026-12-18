@@ -14,8 +14,10 @@ import org.team11785.starforge.mechanism.config.SoftLimits;
  * @param massKg the arm's mass, for the gravity load
  * @param centerOfMassRadiusMeters distance from the pivot axis to the center of mass
  * @param travel the soft limits
- * @param startingAngleRadians where the arm rests at boot (its hard stop)
+ * @param startingAngleRadians where the arm rests at boot (its hard stop); a rotor sensor is seeded
+ *     with it, an absolute encoder ignores it
  * @param toleranceRadians how close counts as at the goal
+ * @param encoder the rotor sensor or a CANcoder
  */
 public record PivotConfig(
     String name,
@@ -27,4 +29,32 @@ public record PivotConfig(
     double startingAngleRadians,
     double toleranceRadians,
     MechanismGains gains,
-    MotionConstraints motion) {}
+    MotionConstraints motion,
+    PivotEncoder encoder) {
+
+  /** A pivot on its rotor sensor, seeded with the starting angle at boot. */
+  public PivotConfig(
+      String name,
+      MotorGroupConfig motors,
+      double momentOfInertiaKgMetersSquared,
+      double massKg,
+      double centerOfMassRadiusMeters,
+      SoftLimits travel,
+      double startingAngleRadians,
+      double toleranceRadians,
+      MechanismGains gains,
+      MotionConstraints motion) {
+    this(
+        name,
+        motors,
+        momentOfInertiaKgMetersSquared,
+        massKg,
+        centerOfMassRadiusMeters,
+        travel,
+        startingAngleRadians,
+        toleranceRadians,
+        gains,
+        motion,
+        PivotEncoder.rotor());
+  }
+}

@@ -6,9 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.mechanism.MantaLikeConfigs;
+import org.team11785.starforge.mechanism.config.MechanismGains;
+import org.team11785.starforge.mechanism.roller.io.PieceSensorIONone;
+import org.team11785.starforge.mechanism.roller.io.PieceSensorIOSim;
 import org.team11785.starforge.mechanism.roller.io.RollerIOInputs;
 import org.team11785.starforge.mechanism.roller.io.RollerIOSim;
 import org.team11785.starforge.mechanism.sim.SimEnvironment;
+import org.team11785.starforge.mechanism.sim.SimPlantOptions;
 
 class RollerIOSimTest {
   private static final double GOAL_RADIANS_PER_SECOND = 100.0;
@@ -17,6 +21,7 @@ class RollerIOSimTest {
   private static final double MODEL_TOLERANCE = 0.02;
   private static final int LOOPS_PER_SECOND = 50;
   private static final int RUN_LOOPS = LOOPS_PER_SECOND;
+  private static final double DOUBLED = 2.0;
 
   private final RollerConfig config = MantaLikeConfigs.roller();
   private final RollerIOInputs inputs = new RollerIOInputs();
@@ -47,6 +52,37 @@ class RollerIOSimTest {
     io.setPieceSensorTripped(true);
     run(1);
     assertTrue(inputs.pieceSensorTripped);
+  }
+
+  @Test
+  void sharedSimulatedSensorFeedsTheInputs() {
+    PieceSensorIOSim sensor = new PieceSensorIOSim();
+    RollerIOSim sensed =
+        new RollerIOSim(config, SimEnvironment.nominal(), SimPlantOptions.IDEAL, sensor);
+    sensor.setTripped(true);
+    sensed.updateInputs(inputs);
+
+    assertTrue(inputs.pieceSensorTripped);
+    assertTrue(inputs.pieceSensorConnected);
+  }
+
+  @Test
+  void noSensorIsNeverTripped() {
+    PieceSensorIONone none = new PieceSensorIONone();
+    assertFalse(none.tripped());
+    assertTrue(none.connected());
+  }
+
+  @Test
+  void newGainsReachTheSimulatedController() {
+    MechanismGains gains = config.gains();
+    io.useGains(
+        new MechanismGains(
+            gains.kP(), gains.kD(), gains.kS(), gains.kG(), gains.kV() * DOUBLED, gains.kA()));
+    io.runVelocity(GOAL_RADIANS_PER_SECOND);
+    run(RUN_LOOPS);
+
+    assertTrue(inputs.velocityRadiansPerSecond > GOAL_RADIANS_PER_SECOND);
   }
 
   private void run(int loops) {
