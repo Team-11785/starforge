@@ -17,6 +17,7 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import org.team11785.starforge.mechanism.config.CanMotorIds;
+import org.team11785.starforge.mechanism.config.HardwareLimits;
 import org.team11785.starforge.mechanism.config.MotorGroupConfig;
 import org.team11785.starforge.mechanism.config.ProfileShape;
 
@@ -31,6 +32,7 @@ public class TalonFXMotorGroup {
   private static final String LEADER_KIND = "Talon FX";
 
   private final TalonFX leader;
+  private final String busName;
   private final PhoenixRetry retry;
   private final FollowerMotor follower;
   private final StatusSignal<Angle> position;
@@ -64,6 +66,7 @@ public class TalonFXMotorGroup {
     CanMotorIds ids = motors.ids();
     boolean useFoc = phoenix.settings().useFoc();
     leader = new TalonFX(ids.leaderId(), new CANBus(ids.busName()));
+    busName = ids.busName();
     retry = PhoenixRetry.forDevice(LEADER_KIND, ids.leaderId(), ids.busName());
     retry.applyConfiguration(leader, configuration);
     follower = createFollower(motors, phoenix);
@@ -106,6 +109,17 @@ public class TalonFXMotorGroup {
 
   public void runMotionMagic(double mechanismRotations, int slot) {
     leader.setControl(motionMagicRequest.toward(mechanismRotations, slot));
+  }
+
+  /**
+   * The leader's hardware-limit state: its fault signals join the shared refresh when any limit is
+   * configured; otherwise nothing is registered and the limits never assert.
+   */
+  public HardLimitState hardLimitState(HardwareLimits limits, PhoenixContext phoenix) {
+    if (!limits.anyEnabled()) {
+      return new NoHardLimitState();
+    }
+    return new TalonFXHardLimitSignals(leader, busName, phoenix);
   }
 
   /** The leader's configurator, for live gain and constraint changes. */

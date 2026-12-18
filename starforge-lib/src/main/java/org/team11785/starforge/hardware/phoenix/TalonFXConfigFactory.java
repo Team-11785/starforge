@@ -11,6 +11,7 @@ import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import org.team11785.starforge.mechanism.config.CurrentLimits;
+import org.team11785.starforge.mechanism.config.HardwareLimits;
 import org.team11785.starforge.mechanism.config.MechanismGains;
 import org.team11785.starforge.mechanism.config.MechanismUnits;
 import org.team11785.starforge.mechanism.config.MotionConstraints;
@@ -105,6 +106,15 @@ public final class TalonFXConfigFactory {
       softLimits.ForwardSoftLimitThreshold = units.toMechanismRotations(limits.maximum());
       softLimits.ReverseSoftLimitThreshold = units.toMechanismRotations(limits.minimum());
     }
+  }
+
+  /**
+   * Adds hardware limit switches. The Talon stops output toward a pressed switch in its own 1 kHz
+   * loop, and with auto-set it sets its position each time the switch is hit.
+   */
+  public static void fillHardwareLimits(
+      TalonFXConfiguration configuration, HardwareLimits limits, MechanismUnits units) {
+    HardwareLimitFill.fill(configuration.HardwareLimitSwitch, limits, units);
   }
 
   private static TalonFXConfiguration base(MotorGroupConfig motors, MechanismUnits units) {

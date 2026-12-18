@@ -1,6 +1,8 @@
 package org.team11785.starforge.mechanism.elevator.io;
 
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.signals.GravityTypeValue;
+import org.team11785.starforge.hardware.phoenix.HardLimitState;
 import org.team11785.starforge.hardware.phoenix.PhoenixContext;
 import org.team11785.starforge.hardware.phoenix.TalonFXConfigFactory;
 import org.team11785.starforge.hardware.phoenix.TalonFXLiveConfig;
@@ -23,6 +25,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
   private final ElevatorStages stages;
   private final TalonFXMotorGroup motors;
   private final TalonFXLiveConfig liveConfig;
+  private final HardLimitState hardLimits;
   private MechanismGains gains;
   private boolean runningProfile = false;
   private double goalRotations = 0.0;
@@ -34,16 +37,8 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     gains = config.gains();
     motors =
         new TalonFXMotorGroup(
-            config.motors(),
-            TalonFXConfigFactory.profiledPosition(
-                config.motors(),
-                units,
-                stages.slotGains(gains),
-                GravityTypeValue.Elevator_Static,
-                config.motion(),
-                config.travel()),
-            config.motion().shape(),
-            phoenix);
+            config.motors(), configuration(config, units), config.motion().shape(), phoenix);
+    hardLimits = motors.hardLimitState(config.hardwareLimits(), phoenix);
     liveConfig =
         new TalonFXLiveConfig(motors.configurator(), units, GravityTypeValue.Elevator_Static);
     resetHeight(config.travel().minimum());
@@ -61,6 +56,8 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     inputs.followerStatorCurrentAmps = motors.followerStatorCurrentAmps();
     inputs.temperatureCelsius = motors.temperatureCelsius();
     inputs.followerTemperatureCelsius = motors.followerTemperatureCelsius();
+    inputs.forwardLimit = hardLimits.forwardAsserted();
+    inputs.reverseLimit = hardLimits.reverseAsserted();
     followStage(inputs.positionMeters);
   }
 
@@ -115,5 +112,18 @@ public class ElevatorIOTalonFX implements ElevatorIO {
         motors.runMotionMagic(goalRotations, activeSlot);
       }
     }
+  }
+
+  private static TalonFXConfiguration configuration(ElevatorConfig config, MechanismUnits units) {
+    TalonFXConfiguration configuration =
+        TalonFXConfigFactory.profiledPosition(
+            config.motors(),
+            units,
+            config.stages().slotGains(config.gains()),
+            GravityTypeValue.Elevator_Static,
+            config.motion(),
+            config.travel());
+    TalonFXConfigFactory.fillHardwareLimits(configuration, config.hardwareLimits(), units);
+    return configuration;
   }
 }
