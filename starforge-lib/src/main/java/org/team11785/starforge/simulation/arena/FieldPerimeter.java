@@ -31,8 +31,12 @@ public record FieldPerimeter(List<WallSegment> walls) {
   }
 
   public FieldPerimeter withWall(WallSegment wall) {
+    return withWalls(List.of(wall));
+  }
+
+  public FieldPerimeter withWalls(List<WallSegment> added) {
     List<WallSegment> extended = new ArrayList<>(walls);
-    extended.add(wall);
+    extended.addAll(added);
     return new FieldPerimeter(extended);
   }
 }

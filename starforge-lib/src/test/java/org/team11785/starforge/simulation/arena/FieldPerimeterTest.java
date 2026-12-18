@@ -56,4 +56,17 @@ class FieldPerimeterTest {
 
     assertEquals(OUTER_WALLS, outer.walls().size());
   }
+
+  @Test
+  void withWallsAddsTheGameWallsAfterTheOuterWallsInOrder() {
+    WallSegment first = new WallSegment(4.0, 3.5, 4.0, 4.5);
+    WallSegment second = new WallSegment(12.5, 3.5, 12.5, 4.5);
+
+    FieldPerimeter perimeter =
+        FieldPerimeter.rectangle(LENGTH_METERS, WIDTH_METERS).withWalls(List.of(first, second));
+
+    assertEquals(OUTER_WALLS + 2, perimeter.walls().size());
+    assertEquals(first, perimeter.walls().get(OUTER_WALLS));
+    assertEquals(second, perimeter.walls().get(OUTER_WALLS + 1));
+  }
 }
