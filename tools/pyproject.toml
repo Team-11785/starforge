@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "starforge-tools"
+version = "0.1.0"
+description = "FRC 11785 Starforge log tools: feedforward fit, mechanism tracking, saveback"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.22"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+starforge = "starforge_tools.cli.main:main"
+
+[tool.setuptools.packages.find]
+include = ["starforge_tools*"]

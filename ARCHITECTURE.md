@@ -94,3 +94,37 @@ SparkMax IO is not written yet; the IO interfaces and config records hold nothin
 - WPILib, the WPILib command library, AdvantageKit and Phoenix 6 are `compileOnly`; the robot
   supplies them.
 - Tests use JUnit 5 and must not need WPILib native libraries.
+
+# Tools architecture
+
+`tools/starforge_tools` is one Python package (console script `starforge`, numpy only). Layers only
+depend downward: `cli` → `analysis`/`source` → `io` types.
+
+```
+starforge_tools
+├── io                    files in and out, no math
+│   ├── wpilog_reader            dependency-free .wpilog parsing (old scripts use it through common/wpilog.py)
+│   ├── wpilog_writer            synthetic logs for tests
+│   ├── key_selector, log_series, time_series, missing_key_error
+│   ├── source_files, tracking_baseline
+│   └── tuned_values             strategy: TunedValueSource (FitJsonSource, KeyValueSource, LogTunableSource)
+├── analysis              pure math on numpy arrays
+│   ├── resampling, time_window, statistics
+│   ├── derivatives              strategy: DerivativeEstimator (SavitzkyGolay, CentralDifference)
+│   ├── gravity                  strategy: GravityModel (NoGravity, ElevatorGravity, ArmGravity)
+│   ├── fit                      sample_preparation → feedforward_fitter (least squares)
+│   ├── motors                   DcMotor catalog, MotorDrive, plant_estimation (kA → inertia)
+│   └── tracking                 step_detection → step_analysis → step_summary → regression_detection
+│       └── differences          strategy: DifferenceRule (LinearDifference, WrappedAngleDifference)
+├── source                pure text patching of Java
+│   ├── source_patcher           strategy: ConstantDeclarationPatcher, BuilderCallPatcher
+│   ├── patch_planning           a name is patched only when it matches exactly one literal
+│   └── java_literals, unified_diff, tuned_value_naming
+└── cli                   argparse and printing
+    ├── command                  strategy: one Command per subcommand (fit, track, saveback)
+    └── table_renderer           strategy: PlainTableRenderer, MarkdownTableRenderer
+```
+
+Rules: one class or dataclass per file; small functions; named constants; no `#` comments, only
+docstrings for constraints that are not obvious; tests in `tools/tests` (unittest style, run with
+pytest or `python3 -m unittest discover -s tests -t .`).

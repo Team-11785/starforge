@@ -8,3 +8,5 @@ out/
 __pycache__/
 *.pyc
 *.swp
+.venv/
+*.egg-info/

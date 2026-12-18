@@ -10,7 +10,8 @@ the Orion swerve robot.
 | --- | --- |
 | `starforge-lib/` | Pure-Java library built against WPILib 2026, AdvantageKit 26.0.2 and Phoenix 6 26.1.2 |
 | `vendordeps/Starforge.json` | Vendordep file for robot projects (Maven site not published yet) |
-| `tools/common/wpilog.py` | Dependency-free `.wpilog` reader shared by the tools |
+| `tools/starforge_tools/` | `starforge` command: feedforward fit, mechanism tracking, saveback |
+| `tools/common/wpilog.py` | Shim so the old scripts keep importing the reader |
 | `tools/logcheck/check_health.py` | Health report: loop overruns, stage times, brownouts, battery, CAN, motor temps |
 | `tools/replay/compare_replay.py` | Checks an AdvantageKit replay log matches the original outputs |
 
@@ -92,6 +93,65 @@ The tests need no WPILib native libraries. The flywheel and roller sims integrat
 (`RungeKuttaFlywheelSim`, `RungeKuttaDCMotorSim`) so they avoid WPILib's native matrix exponential.
 
 ## Tools
+
+### Install
+
+Python 3.10+ with numpy, in a virtual environment inside `tools/`:
+
+```bash
+cd tools
+python3 -m venv .venv
+.venv/bin/pip install -e '.[test]'
+.venv/bin/python -m pytest tests
+```
+
+Then `tools/.venv/bin/starforge --help` (or activate the venv and run `starforge`). Keys accept an
+index for arrays and structs: `RealOutputs/SwerveStates/SetpointsOptimized[1]` is module 0's angle.
+
+### `starforge fit`: feedforward gains from a log
+
+Least squares on `V = kS·sign(v) + kV·v + kA·a (+ kG or kG·cos θ)`, acceleration from a
+Savitzky-Golay derivative. Prints each gain with its standard error, R² and residuals; with a motor
+and gear ratio it also turns kA into inertia (or mass with `--radius`) and checks kV against the
+motor curve.
+
+```bash
+starforge fit drive.wpilog --voltage Drive/Module0/DriveAppliedVolts \
+    --velocity Drive/Module0/DriveVelocityRadPerSec --window 5:25 \
+    --motor krakenx60 --gear-ratio 7.36 --json drive_fit.json
+```
+
+Arms: `--gravity arm --angle Arm/PositionRad` (radians, 0 = horizontal). Elevators: `--gravity
+elevator`. AdvantageKit inputs log the voltage already applied, which is the default
+`--voltage-sample end`; use `start` for logs of commanded volts.
+
+### `starforge track`: how well mechanisms follow their setpoints
+
+Finds setpoint steps and grades each: 10–90% rise time, settle time into a tolerance band,
+overshoot and steady-state error. Pools every log per mechanism (median/p95) and flags the last log
+when it is worse than the ones before (or than `--baseline` from an earlier `--json`). Exit code 1
+on a regression.
+
+```bash
+starforge track match1.wpilog match2.wpilog match3.wpilog \
+    --pair "steer0=RealOutputs/SwerveStates/SetpointsOptimized[1],Drive/Module0/TurnPosition" \
+    --wrap steer0 --markdown report.md --json report.json
+```
+
+### `starforge saveback`: write tuned values into Java
+
+Patches `static final double NAME = <number>;` and builder calls such as `.withKP(<number>)`
+(named `locator.withKP`), only where a name matches exactly one literal. Shows a diff and writes
+nothing without `--write`; unmatched and ambiguous names are listed and make the exit code 1.
+
+```bash
+starforge saveback src/main/java --from-fit drive_fit.json --name-prefix DRIVE_ \
+    --rename kA=driveGains.withKA --write
+starforge saveback src/main/java --from-log tuning.wpilog --rename NetworkInputs/Tuning/Steer/KP=STEER_KP
+starforge saveback src/main/java/frc/robot/Constants.java --set STEER_KP=72.5
+```
+
+### Older scripts
 
 Python 3 only, no packages:
 
