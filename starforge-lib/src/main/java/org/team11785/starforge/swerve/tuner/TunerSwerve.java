@@ -17,6 +17,7 @@ import org.team11785.starforge.swerve.io.phoenix.GyroIOPigeon2;
 import org.team11785.starforge.swerve.io.phoenix.GyroMountPose;
 import org.team11785.starforge.swerve.io.phoenix.ModuleIOTalonFX;
 import org.team11785.starforge.swerve.sim.DriveMotorModel;
+import org.team11785.starforge.swerve.sim.SimDriveGains;
 import org.team11785.starforge.swerve.sim.SwerveModuleSimSpec;
 import org.team11785.starforge.swerve.steer.SteerControlSpec;
 import org.team11785.starforge.swerve.steer.SteerExpoConstants;
@@ -155,6 +156,23 @@ public class TunerSwerve {
         robotMassKilograms,
         modules.size(),
         wheelInertiaKgMetersSquared);
+  }
+
+  /**
+   * The sim drive loop's gains with kV from the motor model at this drivetrain's gear ratio. kA is
+   * {@link DriveMotorModel#expectedKaVoltsPerRotPerSecSq()} on the same model.
+   *
+   * @param kp volts per rad/s of wheel speed error
+   * @param kd volt-seconds per rad/s of wheel speed error
+   */
+  public SimDriveGains simDriveGains(
+      DCMotor driveMotor,
+      double robotMassKilograms,
+      double wheelInertiaKgMetersSquared,
+      double kp,
+      double kd) {
+    return SimDriveGains.fromMotorModel(
+        driveMotorModel(driveMotor, robotMassKilograms, wheelInertiaKgMetersSquared), kp, kd);
   }
 
   /**

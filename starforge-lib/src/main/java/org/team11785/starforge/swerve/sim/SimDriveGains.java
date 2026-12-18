@@ -10,6 +10,14 @@ import edu.wpi.first.math.util.Units;
  * @param kvVoltSecondsPerRotation volt-seconds per wheel rotation, the units Tuner X uses
  */
 public record SimDriveGains(double kp, double kd, double kvVoltSecondsPerRotation) {
+  /**
+   * The kV the motor's back-EMF predicts for this gear ratio, so the sim never borrows another
+   * robot's kV (Orion's 0.91 is wrong for a 6.12:1 drive, which needs about 0.76).
+   */
+  public static SimDriveGains fromMotorModel(DriveMotorModel model, double kp, double kd) {
+    return new SimDriveGains(kp, kd, model.expectedKvVoltsPerRotPerSec());
+  }
+
   public double kvVoltSecondsPerRadian() {
     return 1.0 / Units.rotationsToRadians(1.0 / kvVoltSecondsPerRotation);
   }
