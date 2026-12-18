@@ -13,24 +13,32 @@ You need the mechanisms from [page 3](03-add-a-mechanism.md) and their homing se
 
 Each **state** is a named pose: one goal per mechanism (a height, an angle, a roller voltage).
 Each **edge** is a transition the robot is allowed to make. A request for a state follows the
-shortest path through the graph, one edge at a time. This is the Manta-like graph from the tests
-(`MantaLikeSuperstructure.java` under `starforge-lib/src/test/java/.../superstructure/`):
+shortest path through the graph, one edge at a time. This is Manta's graph
+(`starforge-manta`, `superstructure/MantaStates.java`), built from 6328's 2025 robot. Its one
+hazard: while the carriage **travels** above 0.28 m the dispenser must point at or below -10°, or
+it hits the elevator's cross members. Standing still, it may tilt up: L1 scores at 0° with the
+elevator at 0.48 m.
 
 ```mermaid
 flowchart LR
   Stow <--> Intake
-  Stow <-->|elevator, then dispenser| L1
-  Stow <-->|elevator, then dispenser| L2
-  Stow <-->|elevator, then dispenser| L3
-  Stow <-->|elevator, then dispenser| L4
+  Stow <-->|dispenser, then elevator| L1Lift
+  L1Lift <-->|tilt once settled| L1
+  Stow <-->|dispenser, then elevator| L2
+  Stow <-->|dispenser, then elevator| L3
+  Stow <-->|dispenser, then elevator| L4
   L2 <--> L3
   L3 <--> L4
-  Stow <-->|elevator, then dispenser| AlgaeLow
+  Stow <-->|dispenser, then elevator| AlgaeStow
+  AlgaeStow <--> AlgaeLow
   AlgaeLow <--> AlgaeHigh
 ```
 
-Going from L4 to Intake takes the path `L4>Stow>Intake`: dispenser in, elevator down, then the
-intake pose. There is no edge from L1 to L4, so the robot can never try it.
+Going from Stow to L4 points the dispenser down first, then raises the elevator; the way back
+lowers the elevator first, then tilts the dispenser back to stow. L1 is only reached through
+L1Lift (L1 height, dispenser still down), so going from L1 to L4 takes `L1>L1Lift>Stow>L4`: the
+dispenser tilts down before the elevator moves at all. There is no edge from L1 to L4, so the robot
+can never try it.
 
 ## What the library gives you
 
@@ -39,11 +47,12 @@ intake pose. There is no edge from L1 to L4, so the robot can never try it.
 | A named pose | `SuperstructureState` | `superstructure/SuperstructureState.java` |
 | States and allowed edges | `StateGraphBuilder`, `StateGraph` | `superstructure/StateGraphBuilder.java:38` (`build`) |
 | Joint order inside an edge | `EdgePlan` (`parallel()`, `first(...).then(...)`) | `superstructure/EdgePlan.java` |
-| Safety rules | `SafetyConstraint`, `StowedBelowHeight`, `KeepOutZone` | `superstructure/constraint/` |
+| Safety rules | `SafetyConstraint`, `StowedBelowHeight`, `KeepOutZone`, `KeepOutWhileMoving` | `superstructure/constraint/` |
 | The logic (plain Java, tested) | `GraphFollower` | `superstructure/GraphFollower.java:71` (`update`) |
 | One edge: rules, settle, timeout | `EdgeRun` | `superstructure/EdgeRun.java:38` |
 | Boot homing and re-home | `HomingSequence`, `MechanismHoming`, `OnHomingTimeout` | `superstructure/` |
-| The subsystem and its log keys | `Superstructure` | `superstructure/Superstructure.java:38` |
+| The subsystem | `Superstructure` (runs a `SuperstructureCycle`) | `superstructure/Superstructure.java:38`, `SuperstructureCycle.java:22` |
+| Its log keys | `AdvantageKitSuperstructureRecorder` | `superstructure/AdvantageKitSuperstructureRecorder.java:39` |
 | Mechanism adapters | `ElevatorJoint`, `PivotJoint`, `RollerVoltsJoint` | `superstructure/joint/` |
 | Commands | `GoToState`, `GoThroughStates`, `ScoreAtState`, `RehomeSuperstructure` | `superstructure/command/` |
 | Log viewer | `starforge graph LOG` | `tools/starforge_tools/cli/graph_command.py` |
@@ -69,25 +78,32 @@ States are your constants, not a library enum: a plain class of `static final` s
 ```java
 public final class MantaStates {
   public static final SuperstructureState STOW =
-      new SuperstructureState("Stow", 0.025, Math.toRadians(10.0), 0.0);
-  public static final SuperstructureState INTAKE =
-      new SuperstructureState("Intake", 0.0, Math.toRadians(10.0), 1.5);
+      new SuperstructureState("Stow", 0.025, Math.toRadians(10.5));
+  public static final SuperstructureState L1_LIFT =
+      new SuperstructureState("L1Lift", 0.48, Math.toRadians(-12.0));
+  public static final SuperstructureState L1 =
+      new SuperstructureState("L1", 0.48, 0.0);
   public static final SuperstructureState L4 =
-      new SuperstructureState("L4", 1.62, Math.toRadians(-48.0), 0.0);
+      new SuperstructureState("L4", 1.81, Math.toRadians(-48.0));
   ...
 }
 
-EdgePlan elevatorThenDispenser = EdgePlan.first(elevator).then(dispenser);
+EdgePlan dispenserDownFirst = EdgePlan.first(dispenser).then(elevator);
 StateGraph graph =
-    new StateGraphBuilder(elevator, dispenser, tunnel)
-        .state(STOW).state(INTAKE).state(L1).state(L2).state(L3).state(L4)
-        .state(ALGAE_LOW).state(ALGAE_HIGH)
+    new StateGraphBuilder(elevator, dispenser)
+        .state(STOW).state(INTAKE).state(L1_LIFT).state(L1).state(L2).state(L3).state(L4)
+        .state(ALGAE_STOW).state(ALGAE_LOW).state(ALGAE_HIGH)
         .twoWay(STOW, INTAKE, EdgePlan.parallel())
-        .twoWay(STOW, L4, elevatorThenDispenser)
+        .twoWay(STOW, L1_LIFT, dispenserDownFirst)
+        .twoWay(L1_LIFT, L1, EdgePlan.parallel())
+        .twoWay(STOW, L4, dispenserDownFirst)
         .twoWay(L3, L4, EdgePlan.parallel())
         ...
         .build();
 ```
+
+Manta's tunnel roller runs from sensors, so it is not a joint; a roller whose voltage belongs to
+the pose would be a third joint (`RollerVoltsJoint`) with a third goal in every state.
 
 `build()` checks that every state has one goal per joint, that names are unique and that every
 edge joins two added states (`StateGraphTest.rejects...`). It then runs a breadth-first search from
@@ -96,10 +112,12 @@ every state and stores the next hop and the path text for every pair
 equally short paths go to the state added first (`StateGraphTest.oneWayEdgesAreNotTakenBackwards`).
 
 **Ordering inside one edge.** `EdgePlan.parallel()` moves every joint at once.
-`EdgePlan.first(elevator).then(dispenser)` moves the elevator, waits until it has settled, then
-moves the dispenser; any joint no step names moves in a last step. `twoWay(a, b, plan)` adds the
-way back with the steps reversed, so "elevator up, then dispenser out" comes back as "dispenser in,
-then elevator down" (`StateGraphTest.twoWayEdgeReversesTheStepsOnTheWayBack`).
+`EdgePlan.first(dispenser).then(elevator)` moves the dispenser, waits until it has settled, then
+moves the elevator; any joint no step names moves in a last step. `twoWay(a, b, plan)` adds the
+way back with the steps reversed, so "dispenser down, then elevator up" comes back as "elevator
+down, then dispenser back" (`StateGraphTest.twoWayEdgeReversesTheStepsOnTheWayBack`). A joint
+moves once per edge, so a pose that needs a joint to move twice (dispenser down, elevator up, then
+dispenser up again, as L1 does) is split with an intermediate state such as L1Lift.
 
 ## Step 3: safety rules
 
@@ -112,16 +130,27 @@ check (`SafetyConstraintTest.pivotMayNotLeaveStowedWhileTheElevatorIsHeadingLow`
 | Rule | Blocks |
 | --- | --- |
 | `StowedBelowHeight(name, elevator, height, pivot, stowed, tolerance)` | the elevator going below `height` unless the pivot is (and stays) within `tolerance` of `stowed`; the pivot leaving stowed while the elevator is, or is heading, below `height` (`constraint/StowedBelowHeight.java:40`) |
-| `KeepOutZone(name, first, ZoneRange, second, ZoneRange)` | a move whose swept range, together with the other joint's range, overlaps the box; touching the edge is allowed (`constraint/KeepOutZone.java:38`) |
+| `KeepOutZone(name, first, ZoneRange, second, ZoneRange)` | a move whose swept range, together with the other joint's range, overlaps the box, moving or still; touching the edge is allowed (`constraint/KeepOutZone.java:38`) |
+| `KeepOutWhileMoving(name, carrier, ZoneRange, guarded, ZoneRange)` | the box only while the carrier moves: the guarded joint entering its range while the carrier is in (or heading into) its range and not settled at its goal; the carrier starting a move through its range while the guarded joint is in (or heading into) its range. Re-sending a settled carrier its own goal is not a move (`constraint/KeepOutWhileMoving.java:41`) |
+
+Manta's cross member rule (`starforge-manta`, `superstructure/CrossMember.java`):
 
 ```java
 SafetyConstraint[] rules = {
-  new StowedBelowHeight("DispenserStowedLow", elevator, 0.40, dispenser,
-      Math.toRadians(10.0), Math.toRadians(3.0)),
-  new KeepOutZone("Bumper", elevator, new ZoneRange(0.0, 0.3),
-      dispenser, new ZoneRange(Math.toRadians(-90.0), Math.toRadians(-40.0)))
+  new KeepOutWhileMoving("CrossMember",
+      elevator, new ZoneRange(0.28, ElevatorConstants.MAX_TRAVEL_METERS),
+      dispenser, new ZoneRange(Math.toRadians(-10.0), DispenserConstants.CONFIG.travel().maximum()))
 };
 ```
+
+With it, the dispenser can tilt to 0° at L1 only after the elevator has settled there, and the
+elevator cannot leave L1 until the dispenser is back below -10°. A `KeepOutZone` with the same box
+would forbid L1 at 0° altogether; that is what Manta had to work around before this rule existed
+(L1 at -11°). `StowedBelowHeight` is for the opposite kind of robot, whose pivot must be tucked in
+low; the test fixture `MantaLikeSuperstructure` uses a made-up one (`DispenserStowedLow` below
+0.40 m), not Manta's real hazard. `CrossMemberSuperstructureTest` checks the real one with 6328's
+numbers: L1 at 0°, every pair of states visited with zero loops where the elevator moved above
+0.28 m with the dispenser above -10°, and a plan that tilts before lifting blocked by the rule.
 
 !!! warning "Rules are a second line of defence"
     A rule is checked when a joint is about to be commanded, not again while it moves. Put the
@@ -188,8 +217,8 @@ its own alert (`mechanism/command/HomeToHardStop.java:30`).
 ```java
 GraphFollower follower =
     new GraphFollower(graph, MantaStates.STOW, rules,
-        new TransitionTiming(0.04, 3.0), homing, new DriverStationEnableState(), alarms);
-Superstructure superstructure = new Superstructure(follower);
+        new TransitionTiming(0.1, 3.0), homing, new DriverStationEnableState(), alarms);
+Superstructure superstructure = new Superstructure(follower, new ReplayedClock());
 
 operator.a().onTrue(new GoToState(superstructure, MantaStates.INTAKE));
 operator.y().onTrue(new ScoreAtState(superstructure, MantaStates.L4,
@@ -198,10 +227,21 @@ operator.rightBumper().onTrue(new RehomeSuperstructure(superstructure));
 superstructure.atState(MantaStates.INTAKE).whileTrue(new RunRollerUntilPiece(...));
 ```
 
-The `Superstructure` subsystem calls `follower.update(Timer.getFPGATimestamp())` in `periodic`,
-then logs. Its commands require only the `Superstructure`; do not also schedule the mechanisms' own
-commands (`MoveToHeight`, default commands) while it drives them, or they will fight. A roller
-that runs from sensors (eject until clear) stays a separate command, as in `ScoreAtState`.
+The `Superstructure` subsystem runs one `SuperstructureCycle` in `periodic`: `follower.update` on
+the injected clock's seconds, then the recorder logs (`SuperstructureCycle.java:22`). The clock is
+`ReplayedClock`, AdvantageKit's loop timestamp, so an AdvantageKit replay reproduces every edge,
+settle and timeout; `new Superstructure(follower)` uses it too. Never give it `FpgaClock` or read
+`Timer.getFPGATimestamp()` for it: replay would differ on `EdgeElapsedSeconds`, `Edge` and `Next`,
+as Manta's did (decision D20 on [page 12](12-decisions.md)). A third constructor argument swaps the
+`SuperstructureRecorder` for a robot that logs elsewhere.
+
+For LEDs and other feedback, read it through `phase()`, `isMoving()`, `currentState()`,
+`goalState()`, `isHomed()` and `isAt(state)` (`Superstructure.java:58`), never by copying its log
+keys.
+
+Its commands require only the `Superstructure`; do not also schedule the mechanisms' own commands
+(`MoveToHeight`, default commands) while it drives them, or they will fight. A roller that runs
+from sensors (eject until clear) stays a separate command, as in `ScoreAtState`.
 
 ## What it logs
 
@@ -239,24 +279,34 @@ tested without HAL or the command library ([page 7](07-write-a-test.md)). `FakeJ
 fixed step per loop; `SimElevatorJoint` and `SimPivotJoint` wrap the plain-Java elevator and pivot
 sims, so `MantaLikeSuperstructureTest` runs the real profiles, the carriage-mounted dispenser and
 hard-stop homing, and counts every loop where the dispenser is out below the safe height (zero).
-Test a robot's own graph the same way: build it with sim joints, request states, loop, and assert
-the path and the safety count.
+`CrossMemberSuperstructureTest` does the same for Manta's real cross member rule with fake joints.
+`SuperstructureReplayTest` runs a log-then-replay: it records the joints' positions and every
+logged value, then replays the positions on a clock ten times faster; on the logged loop time the
+outputs match loop for loop, on wall time they do not. Test a robot's own graph the same way:
+build it with sim or fake joints, request states, loop, and assert the path and the safety count.
 
-## What Manta changes to use it
+## How Manta uses it
 
-Manta (`starforge-manta`) today composes `MoveToHeight` and `MoveToAngle` in parallel groups
-(`Stow`, `MoveToPlacement`) and homes with its own `HomeElevator` wrapper inside the auto
-(`ElevatorConstants.java:94`, `ScoreOneCoralAuto`). With the superstructure *(inferred: not yet
-done in the Manta repo)*:
+Manta (`starforge-manta`) builds its superstructure in `di/SuperstructureContainer.java` over the
+elevator and the dispenser: `MantaStates.graph`, the `CrossMember` rule and elevator homing on the
+first enable, on `new Superstructure(follower, new ReplayedClock())`. What it gets right, and the
+earlier version of this page had backwards:
 
-1. Add a `MantaStates` class: Stow, Intake, L2-L4 from `DispenserGeometry.placementFor`, algae.
-2. Build the graph, the rules and a `HomingSequence` with `ElevatorConstants.HOMING` in
-   `MantaMechanisms` or `RobotContainer`; create one `Superstructure`.
-3. Replace `Stow`, `MoveToPlacement` and `HomeElevator` with `GoToState`/`ScoreAtState`; the auto
-   becomes `new GoToState(superstructure, L4)` in parallel with the drive, with no homing step.
-4. Bind the re-home button to `RehomeSuperstructure`.
-5. Keep the slam intake out of the graph unless it can collide with the dispenser; the elevator's
-   fast stow profile stays a `UseMotionConstraints` before the request.
+1. **Dispenser first, then elevator.** Every edge that takes the carriage above the cross members
+   is `EdgePlan.first(dispenser).then(elevator)`; the way back lowers the elevator first. The low
+   end is safe with the dispenser out, so there is no `StowedBelowHeight` rule on this robot.
+2. **A keep-out zone above 0.28 m that applies only while moving.** `CrossMember.rule` is a
+   `KeepOutWhileMoving` box: elevator above 0.28 m, dispenser above -10°.
+3. **L1 at 0° through L1Lift.** L1 is (0.48 m, 0°), as 6328 scored it; the only way in and out is
+   L1Lift (0.48 m, -12°). `MantaStatesTest` travels every pair of states with zero loops where the
+   elevator moved above the cross members with the dispenser up.
+4. **LEDs on the library's logged inputs.** `MantaFeedback` uses `ReplayedClock` and
+   `AdvantageKitStatusInputs`, so its own `LoggedClock`, `LoggedBatteryMonitor` and
+   `ReplayableSuperstructure` workarounds are gone. Its `tools/sim/check_sim.sh` replay matches
+   with no differing values.
+
+The slam intake, the climber and the rollers stay outside the graph; nothing they do can hit the
+dispenser.
 
 ## Moving to Commands v3 later
 
