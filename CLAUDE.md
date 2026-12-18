@@ -4,14 +4,14 @@ Instructions for AI coding agents working in this repo. People read the same rul
 Starforge (`docs/`, page 14).
 
 **Start here:** `docs/09-code-map.md` (generated) to find files, then read only what you need. The
-Book home is `docs/index.md`; how-tos are pages 3-7 and 21 (swerve), internals page 11, open questions page 16.
+Book home is `docs/index.md`; how-tos are pages 3-7, 21 (swerve) and 25 (align and vision), internals page 11, open questions page 16.
 
 ## What this repo is
 
 Starforge is FRC team 11785 Orion's robot-code suite. `starforge-lib/` is a pure-Java 17 library of
 robot-independent building blocks (generic elevator, pivot, roller and flywheel with Talon FX / Sim
 / None IO, a 1 kHz simulated motor controller, feedforward from the motor model, step tests, loop
-timing, heading fallback, vision trust, Limelight parsing). `tools/` is a Python package with the
+timing, heading fallback, AprilTag vision with rejection and trust strategies, drive-to-pose). `tools/` is a Python package with the
 `starforge` command (`fit`, `track`, `saveback`, `keys`) plus two older dependency-free scripts. The first
 user is the Orion swerve robot; the repo is private for now.
 
