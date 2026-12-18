@@ -229,14 +229,42 @@ key list is in [appendix B](18-appendix-logged-keys.md). For the elevator look a
 
 ## Other mechanisms
 
-| Mechanism | Subsystem constructor | Command |
+| Mechanism | Subsystem constructor | Commands |
 | --- | --- | --- |
-| Roller | `new Roller(RollerConfig, RollerIO, PieceDetector)` | `new RunRollerUntilPiece(roller, volts)` |
-| Flywheel | `new Flywheel(FlywheelConfig, FlywheelIO)` | `new SpinUpFlywheel(flywheel, radiansPerSecond)` |
+| Roller | `new Roller(RollerConfig, RollerIO, PieceDetector)` | `RunRollerUntilPiece(roller, volts)`, `RunRollerAtVolts(roller, volts)`, `EjectUntilClear(roller, volts)` |
+| Flywheel | `new Flywheel(FlywheelConfig, FlywheelIO)` | `SpinUpFlywheel(flywheel, radiansPerSecond)` |
 
-For a roller with a Talon FX and no sensor, use `new CurrentPieceDetector(thresholdAmps,
-loopsRequired)`. `RollerIOTalonFX` never sets `pieceSensorTripped`, so `SensorPieceDetector` only
-works with an IO that reads a sensor, or with `RollerIOSim.setPieceSensorTripped`.
+A roller with no sensor uses `new CurrentPieceDetector(thresholdAmps, loopsRequired)`. With a
+sensor, give `RollerIOTalonFX` a `PieceSensorIO` and use `SensorPieceDetector`:
+
+```java
+new RollerIOTalonFX(
+    TunnelConstants.CONFIG,
+    phoenix,
+    new PieceSensorIOCANrange(new CANrangeConfig("rio", TUNNEL_CANRANGE_ID, 0.1, 0.02), phoenix));
+```
+
+`PieceSensorIODigital(channel, trippedWhenLow)` reads a DIO beam break. In sim, share one
+`PieceSensorIOSim` between `RollerIOSim` and whatever simulates game pieces. A LaserCAN needs a
+small class in the robot that implements `PieceSensorIO` (see its Javadoc).
+
+## Optional features
+
+| Feature | How |
+| --- | --- |
+| Per-stage elevator gains | `ElevatorStages.of(new ElevatorStage(0, mass1, kS1, kG1, kA1), new ElevatorStage(0.57, ...), ...)` as the config's 10th field ([appendix A](17-appendix-config-records.md)) |
+| A CANcoder on the pivot | `PivotEncoder.fusedCANcoder(id, magnetOffset, clockwisePositive)` as the config's 11th field |
+| Supply lower limit | `new CurrentLimits(stator, 80, 40, 1.5)` |
+| Torque-current FOC (Phoenix Pro) | `ControlOutput.TORQUE_CURRENT_FOC` as `MotorGroupConfig`'s 6th field; gains in amps |
+| Home against a hard stop | `new HomeToHardStop(elevator, new HomingSettings(-1.5, 20, 0.01, 5, 0))` |
+| Slow profile while holding a piece | `new UseMotionConstraints(elevator, SLOW_MOTION)`; switch back with the config's `motion()` |
+| Live tuning | `new Elevator(config, io, poses, new DriverStationEnableState(), MechanismTuning.live("Elevator", config.gains(), config.motion(), new LoggedTunableNumbers()))` |
+| Realistic sim | `new ElevatorIOSim(config, env, SimPlantOptions.withFriction(new SimFriction(0.2, 0.05)).withMismatch(new PlantMismatch(1.2, 1.1)))` |
+| Wrist on the carriage, coupled in sim | `new PivotIOSim(wristConfig, env, SimPlantOptions.IDEAL, elevatorIOSim.carriageMotion())` |
+| One pose array for the robot model | `new ComponentPoseLogger("ComponentPoses", new ComponentPoseLayout(sources...))`, sources in `config.json` order; construct it after the mechanisms so it runs after their `periodic` |
+
+When the robot enables, an elevator or pivot holds where it is and a roller or flywheel stops
+([page 2](02-concepts.md), section 9).
 
 ## Next
 

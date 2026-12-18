@@ -24,24 +24,39 @@ org.team11785.starforge
 │   ├── PhoenixSettings, PhoenixContext      FOC and signal rates, handed to IO constructors
 │   ├── TalonFXMotorGroup        leader + FollowerMotor (TalonFXFollower / NoFollower)
 │   ├── TalonFXConfigFactory     config records -> TalonFXConfiguration in mechanism rotations
-│   └── MotionMagicRequest       strategy: trapezoid or Expo request
+│   ├── TalonFXLiveConfig        non-blocking slot / Motion Magic applies for live tuning
+│   ├── MotionMagicRequest       strategy: trapezoid or Expo, voltage or torque current, per slot
+│   ├── VelocityRequest          strategy: VelocityVoltage or VelocityTorqueCurrentFOC
+│   └── SensorConfigRetry        CANcoder / CANrange config retries
 ├── mechanism
 │   ├── config           records: CanMotorIds, Gearbox, CurrentLimits, MotorGroupConfig,
-│   │                    MechanismGains, MotionConstraints, ProfileShape, SoftLimits, MechanismUnits
+│   │                    MechanismGains, MotionConstraints, ProfileShape, SoftLimits, MechanismUnits;
+│   │                    ControlOutput (voltage / torque current), LiveGains, MotionSwitchable
 │   ├── model            FeedforwardFromModel -> ModelFeedforward; GravityLoad strategies;
-│   │                    MechanismFeedforward (Talon-style kS + kG + kV + kA)
-│   ├── sim              SimMotorDriver runs a SimControl (Neutral/Voltage/Velocity/
-│   │                    ProfiledPosition) at 1 kHz over a SimPlant (Elevator/Arm/Flywheel/Roller)
+│   │                    MechanismFeedforward (Talon-style kS + kG + kV + kA), PositionFeedforward
+│   ├── sim              SimMotorDriver runs a SimControl (Neutral/Coast/Voltage/Velocity/
+│   │                    ProfiledPosition/TorqueCurrent) at 1 kHz over a MotorPlant
+│   │                    (Elevator/Arm/Spinning) with PlantLoad, SimFriction, PlantMismatch,
+│   │                    MountMotion coupling, stator and supply clamps; SimPlantOptions
+│   ├── enable           HoldOnEnable: hold position / stop when the robot enables
+│   ├── homing           HardStopHoming + StallDetector behind HomingTarget / Homeable
+│   ├── tunable          TunableNumber strategy (Fixed / LoggedNetworkNumber), TunableGains,
+│   │                    TunableMotion, MechanismTuning
+│   ├── visualization    ComponentPoseLayout + ComponentPoseLogger: Pose3d[] in config.json order
 │   ├── mount            MechanismMount: pose a mechanism hangs from (FixedMount, Elevator, PivotArm)
-│   ├── elevator         Elevator, ElevatorConfig, ElevatorPoses, StageKinematics
+│   ├── elevator         Elevator, ElevatorConfig, ElevatorPoses, StageKinematics,
+│   │                    ElevatorStages (per-stage kS/kG/kA and mass)
 │   │   └── io           ElevatorIO, ElevatorIOInputs (@AutoLog), TalonFX / Sim / None
-│   ├── pivot            PivotArm, PivotConfig, PivotVisualization
+│   ├── pivot            PivotArm, PivotConfig, PivotVisualization (ComponentAxis), PivotPoses,
+│   │                    PivotEncoder (rotor / fused or remote CANcoder)
 │   │   └── io           PivotIO, PivotIOInputs, TalonFX / Sim / None
 │   ├── roller           Roller, RollerConfig, PieceDetector (current / sensor)
-│   │   └── io           RollerIO, RollerIOInputs, TalonFX / Sim / None
+│   │   └── io           RollerIO, RollerIOInputs, TalonFX / Sim / None;
+│   │                    PieceSensorIO (CANrange / DIO / Sim / None)
 │   ├── flywheel         Flywheel, FlywheelConfig
 │   │   └── io           FlywheelIO, FlywheelIOInputs, TalonFX / Sim / None
-│   ├── command          MoveToHeight, MoveToAngle, RunRollerUntilPiece, SpinUpFlywheel
+│   ├── command          MoveToHeight, MoveToAngle, RunRollerUntilPiece, RunRollerAtVolts,
+│   │                    EjectUntilClear, SpinUpFlywheel, HomeToHardStop, UseMotionConstraints
 │   └── steptest         MechanismStepTest = HoldStepStart + MeasureStepResponse (PASS/FAIL)
 ├── heading              where the robot heading comes from
 │   ├── HeadingSource            strategy interface
@@ -51,7 +66,7 @@ org.team11785.starforge
 ├── input
 │   └── JoystickShaping          round deadband + squared response
 ├── tuning               characterization math (no hardware)
-│   ├── StepResponseTracker, SteerStepResult, StepResponse
+│   ├── StepResponseTracker, StepResponse (SteerStepResult: deprecated adapter)
 │   ├── StepErrorMeasure         strategy: WrappedDegreesError, LinearError
 │   ├── WheelRadiusCorrection, SpinWheelRadius, DistanceFromStart
 │   ├── TurnCounter, SpinCorrection
@@ -75,8 +90,9 @@ elevator the sensor-to-mechanism ratio makes one rotation one meter).
 
 The Sim IO runs the same control math as the Talon FX at 1 kHz (`SimStepping`): Motion Magic
 trapezoid or Expo, kP on position error, kD on velocity error, Talon-style feedforward, soft limits,
-stator current limit and battery clamp. Gravity is fed to the WPILib plant as its equivalent motor
-voltage from `FeedforwardFromModel`, which handles a tilted mast and an arm's real center of mass.
+stator and supply current limits and battery clamp. The plant is a plain-Java DC motor with a
+gravity load (tilted mast, an arm's real center of mass, the parent mechanism's tilt and
+acceleration), optional friction and model mismatch. Brake and coast are simulated.
 SparkMax IO is not written yet; the IO interfaces and config records hold nothing Phoenix-specific.
 
 ## Rules

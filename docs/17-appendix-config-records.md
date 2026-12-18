@@ -28,8 +28,14 @@ Helper: `CanMotorIds.single(busName, leaderId)` for one motor.
 
 | Field | Unit |
 | --- | --- |
-| `statorAmpsPerMotor` | A, motor (torque) current |
+| `statorAmpsPerMotor` | A, motor (torque) current; also the torque-current peak |
 | `supplyAmpsPerMotor` | A, battery current |
+| `supplyLowerAmpsPerMotor` | A, the supply limit after `supplyLowerTimeSeconds` of limiting |
+| `supplyLowerTimeSeconds` | s, 0 for no lower limit |
+
+`new CurrentLimits(stator, supply)` has no lower limit. 6328's elevator uses
+`new CurrentLimits(stator, 80, 40, 1.5)`: 80 A, dropping to 40 A once it has been limiting for 1.5 s.
+The sim models it (`SupplyCurrentClamp`, test `SupplyCurrentClampTest`).
 
 ### `MotorGroupConfig`
 
@@ -40,6 +46,12 @@ Helper: `CanMotorIds.single(busName, leaderId)` for one motor.
 | `leaderInverted` | boolean | true sets `Clockwise_Positive` |
 | `brakeWhenIdle` | boolean | true sets Brake, false Coast |
 | `currentLimits` | `CurrentLimits` | per motor |
+| `output` | `ControlOutput` | `VOLTAGE` (default with the 5-argument constructor) or `TORQUE_CURRENT_FOC` |
+
+`TORQUE_CURRENT_FOC` runs the closed loop in amps (Motion Magic and velocity requests
+`...TorqueCurrentFOC`). It needs Phoenix Pro; without a license the Talon will not drive. Gains
+are then amps per unit, not volts: build kG and kA with `ModelFeedforward.inTorqueCurrent`. The sim
+turns the requested amps into the volts that make that current flow (`TorqueCurrentControl`).
 
 ### `MechanismGains`
 
@@ -94,6 +106,12 @@ Built with `MechanismUnits.linear(gearbox, drumRadiusMeters)` or `MechanismUnits
 | `toleranceMeters` | m, how close counts as at the goal |
 | `gains` | `MechanismGains` per meter |
 | `motion` | `MotionConstraints` in m |
+| `stages` | `ElevatorStages`; the 9-argument constructor makes one stage from `movingMassKg` and `gains` |
+
+`ElevatorStages.of(stage...)` takes 1 to 3 `ElevatorStage(startsAtMeters, movingMassKg, kS, kG,
+kA)`, lowest first, the first starting at the bottom. Each stage becomes a Talon slot; the
+elevator switches slot at `startsAtMeters` (6328: 0.57 m and 1.18 m). kP, kD and kV come from
+`gains`. The sim uses each stage's mass.
 
 ### `PivotConfig` (`mechanism/pivot/`)
 
@@ -109,6 +127,21 @@ Built with `MechanismUnits.linear(gearbox, drumRadiusMeters)` or `MechanismUnits
 | `toleranceRadians` | rad |
 | `gains` | `MechanismGains` per radian |
 | `motion` | `MotionConstraints` in rad |
+| `encoder` | `PivotEncoder`; the 10-argument constructor uses `PivotEncoder.rotor()` |
+
+### `PivotEncoder` (`mechanism/pivot/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `type` | `ROTOR`, `FUSED_CANCODER` (Phoenix Pro) or `REMOTE_CANCODER` |
+| `canId` | the CANcoder, on the pivot motor's bus |
+| `magnetOffsetRotations` | added to the raw reading; set so the arm reads 0 horizontal |
+| `clockwisePositive` | CANcoder direction, facing its LED |
+| `sensorToMechanismRatio` | CANcoder rotations per arm rotation (1 on the arm shaft) |
+
+Build with `PivotEncoder.rotor()`, `fusedCANcoder(id, offset, clockwisePositive)` or
+`remoteCANcoder(...)`. With a CANcoder the arm reads its true angle at boot, so it need not boot on
+its hard stop; `startingAngleRadians` is then only used by the rotor sensor.
 
 ### `RollerConfig` (`mechanism/roller/`)
 
@@ -118,6 +151,19 @@ Built with `MechanismUnits.linear(gearbox, drumRadiusMeters)` or `MechanismUnits
 | `motors` | `MotorGroupConfig` |
 | `momentOfInertiaKgMetersSquared` | kg·m² of the rollers, at the output |
 | `gains` | `MechanismGains` per rad/s (kP, kS, kV used) |
+
+### `CANrangeConfig` (`mechanism/roller/io/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `busName` | CAN bus |
+| `canId` | the CANrange |
+| `proximityThresholdMeters` | m, a piece is seen closer than this |
+| `proximityHysteresisMeters` | m |
+
+Used by `PieceSensorIOCANrange`. `PieceSensorIODigital(channel, trippedWhenLow)` reads a DIO beam
+break. A LaserCAN has no class (its vendordep is not a Starforge dependency); implement
+`PieceSensorIO` in the robot (see its Javadoc).
 
 ### `FlywheelConfig` (`mechanism/flywheel/`)
 
@@ -147,8 +193,19 @@ part's travel plus `offsetMeters`, never below `restingTravelMeters`.
 | Field | Meaning |
 | --- | --- |
 | `axisFromMount` | `Transform3d`, the pivot axis relative to the mount pose |
-| `pitchPerRadian` | +1 or -1: how the arm angle turns the component |
-| `pitchOffsetRadians` | added to the component's pitch |
+| `axis` | `ComponentAxis.PITCH` (most arms), `ROLL` (a climber turning about x) or `YAW` |
+| `anglePerRadian` | +1 or -1: how the arm angle turns the component |
+| `angleOffsetRadians` | added to the component's angle |
+
+The 3-argument constructor keeps the old pitch behaviour. 6328's climber is
+`new PivotVisualization(Transform3d.kZero, ComponentAxis.ROLL, 1, Math.toRadians(-35))`.
+
+### `ComponentPoseLayout` (`mechanism/visualization/`)
+
+`new ComponentPoseLayout(source...)` takes one `ComponentPoseSource` per AdvantageScope model
+component, **in the order of the robot's `config.json`**. Sources: `MountComponent(mount)` (a
+pivot, or an elevator's carriage), `ElevatorStageComponent(poses, index)`, `FixedComponent(pose)`.
+`ComponentPoseLogger(key, layout)` logs the array each loop.
 
 ## Robot-wide records
 
@@ -168,6 +225,35 @@ part's travel plus `offsetMeters`, never below `restingTravelMeters`.
 | --- | --- |
 | `battery` | `BatteryVoltage`: `NominalBattery` (12 V) or `RobotControllerBattery` |
 | `stepping` | `SimStepping(loopPeriodSeconds, stepsPerLoop)`; `talonRate()` is 0.02 s / 20 |
+
+### `SimPlantOptions` (`mechanism/sim/`)
+
+| Field | Meaning |
+| --- | --- |
+| `friction` | `SimFriction(coulombVolts, viscousVoltsPerUnitPerSecond)`; `SimFriction.NONE` |
+| `mismatch` | `PlantMismatch(inertiaScale, kVScale)`: the plant is this much heavier / faster than the gains assume; `PlantMismatch.NONE` |
+| `bootPositionOffset` | mechanism units: where the mechanism really boots minus the configured boot position |
+
+`SimPlantOptions.IDEAL` is the default of every 2-argument IO sim constructor and keeps the old
+deterministic plant. Every option is deterministic. Build with
+`SimPlantOptions.withFriction(...)`, then `.withMismatch(...)` and `.withBootPositionOffset(...)`.
+
+### `HomingSettings` (`mechanism/homing/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `volts` | V, slow drive toward the stop (negative for a bottom stop) |
+| `stallAmps` | A per motor, stator current that counts as pushing the stop |
+| `stallSpeed` | m/s or rad/s, speed below which it counts as stopped |
+| `stallLoops` | loops in a row both must hold |
+| `stopPosition` | m or rad, what the encoder is set to at the stop |
+
+### `MechanismTuning` (`mechanism/tunable/`)
+
+`MechanismTuning(TunableGains, TunableMotion)`. `MechanismTuning.fixed(gains, motion)` never
+changes; `MechanismTuning.live(name, gains, motion, numbers)` reads `/Tuning/<name>/kP` and the
+rest from NetworkTables through `LoggedTunableNumbers` (AdvantageKit `LoggedNetworkNumber`, so
+replay reads the logged values).
 
 ### `StepTestCriteria` (`mechanism/steptest/`)
 

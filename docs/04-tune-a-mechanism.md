@@ -53,7 +53,7 @@ controller.back().onTrue(
 ```
 
 It holds 0.2 m for 1 s, steps to 1.0 m, measures for 2 s, then prints a line like
-`Elevator step test: reach 0.62 s, settle 0.7 s, overshoot 0.0 -> PASS`
+`Elevator step test: reach 0.620 s, settle 0.700 s, overshoot 0.000 -> PASS`
 (`mechanism/steptest/StepTestReport.java`) and logs `Elevator/StepTest/Pass`
 (`mechanism/steptest/MeasureStepResponse.java:29`). Pass means settle time ≤ 1 s and overshoot ≤
 0.02 m (`tuning/StepResponse.java:14`).
@@ -68,6 +68,20 @@ been measured yet ([page 16](16-open-questions.md)).
 | Overshoot or ringing | Lower kP or raise kD |
 | Sags below the goal while holding | kG too small |
 | Never settles (NaN settle, FAIL) | Tolerance too tight, or kS/kG missing |
+
+An ideal sim passes with feedforward alone, which proves little about kP and kD. Make it harder
+before trusting the gains: give the IO sim friction and a mismatch, for example
+`SimPlantOptions.withFriction(new SimFriction(0.2, 0.05)).withMismatch(new PlantMismatch(1.2,
+1.1))` (20% heavier, kV 10% higher than the gains assume). The test `RealisticPlantStepTest`
+shows the same elevator failing with kP = 0 and passing with its tuned gains.
+
+### Tune live
+
+Build the mechanism with `MechanismTuning.live(name, config.gains(), config.motion(), new
+LoggedTunableNumbers())`. kP, kD, kS, kG, kV, kA and the Motion Magic constraints appear under
+`/Tuning/<name>/` in NetworkTables. A change is sent to the Talon slot (non-blocking) or the sim on
+the loop it happens; replay reads the logged values. Copy the final numbers into the config, or use
+`starforge saveback`.
 
 ## 3. Step test on the robot
 

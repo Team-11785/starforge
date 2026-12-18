@@ -189,18 +189,26 @@ travels smoothly to the goal. `MotionConstraints.shape()` picks the shape:
 (`SimStepping.talonRate()`, `mechanism/sim/SimStepping.java:9`), like the Talon's 1 kHz control
 loop. Each sub-step (`mechanism/sim/SimMotorDriver.java:88-96`):
 
-1. The active `SimControl` asks for a voltage (`NeutralControl`, `VoltageControl`,
-   `VelocityControl` or `ProfiledPositionControl`).
+1. The active `SimControl` asks for a voltage (`NeutralControl` for brake, `CoastControl`,
+   `VoltageControl`, `VelocityControl` or `ProfiledPositionControl`; `TorqueCurrentControl` turns
+   an amps request into volts).
 2. **Soft limits**: if the voltage pushes further past a limit, it becomes 0.
 3. **Stator current clamp** (`StatorCurrentClamp`): the voltage is kept within
    `back-EMF ± currentLimit × resistance`, so current never exceeds the limit.
-4. **Battery clamp**: the voltage is kept within ± the battery voltage (12 V with
+4. **Supply current clamp** (`SupplyCurrentClamp`): the voltage is lowered until the battery
+   current is within the supply limit, which drops to the lower limit after its time.
+5. **Battery clamp**: the voltage is kept within ± the battery voltage (12 V with
    `NominalBattery`).
-5. The plant (WPILib `ElevatorSim`, `SingleJointedArmSim`, or a Runge-Kutta flywheel/DC motor sim)
-   steps 1 ms.
+6. The plant (`MotorPlant`: a DC motor and its load in plain Java) steps 1 ms.
 
-Gravity is fed into the plant as an equivalent voltage from `FeedforwardFromModel`. That handles a
-tilted mast and an arm whose center of mass is not at the middle of a uniform rod.
+Gravity is a load on the plant: `ElevatorGravityLoad` for a mast at any angle, `ArmGravityLoad`
+for an arm with its real mass and center of mass. A pivot riding a carriage or another arm also
+feels its parent's tilt and acceleration (`MountMotion`).
+
+By default the plant is ideal: no friction, exactly the mass and motor in the config. To make a
+step test honest, give the IO sim `SimPlantOptions` with Coulomb and viscous friction
+(`SimFriction`) and a model mismatch (`PlantMismatch`, e.g. 20% heavier than the gains think).
+Every option is deterministic, so tests stay repeatable.
 
 Calling `use(control)` with the mode that is already active keeps its state, so retargeting a
 moving profile does not restart it.
@@ -232,3 +240,12 @@ flowchart LR
   D -->|yes| E[PASS]
   D -->|no| F[FAIL]
 ```
+
+## 9. When the robot enables
+
+Mechanisms keep their boot position when the robot enables: an elevator or pivot holds where it
+is, a roller or flywheel stops (`HoldOnEnable`). A goal given by an auto in the same loop wins,
+because `autonomousInit` runs before the subsystem's `periodic`.
+
+The goal (`GoalMeters`, `GoalRadians`) is NaN while a mechanism runs open loop or is stopped, so
+`AtGoal` is false instead of comparing against an old goal.

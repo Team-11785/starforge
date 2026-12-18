@@ -71,10 +71,12 @@ A fake is one class per file, package-private, with no logic beyond what the tes
 ## What cannot run in JUnit
 
 !!! warning "No native libraries"
-    - Do not call `setInputVoltage` on a WPILib sim: it reads `RobotController`, which needs JNI.
-      Use `setInput` (`mechanism/sim/ElevatorPlant.java:42`).
-    - Do not use WPILib's `FlywheelSim` or `DCMotorSim` update directly: their matrix exponential
-      is native. Use `RungeKuttaFlywheelSim` and `RungeKuttaDCMotorSim`.
+    - Do not use WPILib's physics sims (`ElevatorSim`, `FlywheelSim`, `DCMotorSim`): their
+      matrix exponential is native and `setInputVoltage` reads `RobotController`. Starforge plants
+      extend `MotorPlant`, plain Java with Runge-Kutta steps.
+    - Subsystems (`Elevator`, `Roller`, ...) and commands need HAL and the command library, which
+      the test classpath does not have. Put the logic in a plain class and test that
+      (`HoldOnEnable`, `HardStopHoming`, `TunableGains`), and drive the IO sims directly.
     - Do not use `RobotControllerBattery`, `FpgaClock` or the WPILib `Timer` in a test. That is why
       `MechanismStepTest` is not tested directly; its grading math is tested in
       `StepTestScoringTest` through `StepResponseTracker`.

@@ -14,13 +14,21 @@ it holds.
 | Change what the elevator logs from hardware | `mechanism/elevator/io/ElevatorIOInputs.java` |
 | Change how a real elevator talks to Talons | `mechanism/elevator/io/ElevatorIOTalonFX.java` |
 | Change the simulated elevator | `mechanism/elevator/io/ElevatorIOSim.java`, `mechanism/sim/ElevatorPlant.java` |
+| Give the elevator per-stage gains (kS, kG, kA switching with height) | `mechanism/elevator/ElevatorStages.java`, `ElevatorStage.java`, `StagedElevatorFeedforward.java`, `io/StagedMass.java` |
 | Change the pivot / arm / wrist | `mechanism/pivot/PivotArm.java`, `PivotConfig.java`, `io/PivotIO*.java` |
-| Change where a pivot is drawn (CAD offsets) | `mechanism/pivot/PivotVisualization.java` |
+| Change where a pivot is drawn (CAD offsets, roll/pitch/yaw axis) | `mechanism/pivot/PivotVisualization.java`, `ComponentAxis.java`, `PivotPoses.java` |
+| Use a CANcoder on a pivot | `mechanism/pivot/PivotEncoder.java`, `io/PivotCANcoderFeedback.java` |
+| Log all component poses in `config.json` order | `mechanism/visualization/ComponentPoseLayout.java`, `ComponentPoseLogger.java` |
 | Change the roller or intake | `mechanism/roller/Roller.java`, `RollerConfig.java`, `io/RollerIO*.java` |
 | Change how a game piece is detected | `mechanism/roller/CurrentPieceDetector.java`, `SensorPieceDetector.java` (interface `PieceDetector.java`) |
+| Add a piece sensor (CANrange, beam break, LaserCAN) | `mechanism/roller/io/PieceSensorIO.java`, `PieceSensorIOCANrange.java`, `PieceSensorIODigital.java`, `PieceSensorIOSim.java` |
 | Change the flywheel or shooter | `mechanism/flywheel/Flywheel.java`, `FlywheelConfig.java`, `io/FlywheelIO*.java` |
 | Mount a mechanism on another one | `mechanism/mount/MechanismMount.java`, `FixedMount.java` |
-| Use a ready-made command | `mechanism/command/MoveToHeight.java`, `MoveToAngle.java`, `RunRollerUntilPiece.java`, `SpinUpFlywheel.java` |
+| Use a ready-made command | `mechanism/command/MoveToHeight.java`, `MoveToAngle.java`, `RunRollerUntilPiece.java`, `RunRollerAtVolts.java`, `EjectUntilClear.java`, `SpinUpFlywheel.java` |
+| Hold position when the robot enables | `mechanism/enable/HoldOnEnable.java`, `EnableState.java` |
+| Home against a hard stop | `mechanism/homing/HardStopHoming.java`, `StallDetector.java`, `HomingSettings.java`, `mechanism/command/HomeToHardStop.java` |
+| Switch motion constraints from a command | `mechanism/command/UseMotionConstraints.java`, `mechanism/config/MotionSwitchable.java` |
+| Tune gains live from the dashboard | `mechanism/tunable/MechanismTuning.java`, `TunableGains.java`, `LoggedTunableNumber.java` |
 
 ## Config, units and gains
 
@@ -28,7 +36,8 @@ it holds.
 | --- | --- |
 | Set CAN ids, bus, follower | `mechanism/config/CanMotorIds.java` |
 | Set motor model, motor count, reduction | `mechanism/config/Gearbox.java` |
-| Set current limits | `mechanism/config/CurrentLimits.java` |
+| Set current limits (and the supply lower limit) | `mechanism/config/CurrentLimits.java` |
+| Run the closed loop in torque current (Phoenix Pro) | `mechanism/config/ControlOutput.java`, `hardware/phoenix/MotionMagicTorqueCurrentRequest.java`, `mechanism/sim/TorqueCurrentControl.java` |
 | Set inversion and brake mode | `mechanism/config/MotorGroupConfig.java` |
 | Set kP, kD, kS, kG, kV, kA | `mechanism/config/MechanismGains.java` |
 | Set cruise velocity, acceleration, jerk, profile shape | `mechanism/config/MotionConstraints.java`, `ProfileShape.java` |
@@ -47,6 +56,7 @@ it holds.
 | Change how status signals are refreshed | `hardware/phoenix/PhoenixSignals.java`, `PhoenixSignalGroup.java` |
 | Change FOC or signal rates | `hardware/phoenix/PhoenixSettings.java` (passed in via `PhoenixContext.java`) |
 | Change trapezoid vs Expo request | `hardware/phoenix/MotionMagicRequests.java`, `MotionMagicTrapezoidRequest.java`, `MotionMagicExpoRequest.java` |
+| Change gains or constraints on a running Talon | `hardware/phoenix/TalonFXLiveConfig.java` |
 | Change boot retries | `hardware/phoenix/PhoenixRetry.java` |
 
 ## Simulation
@@ -56,11 +66,12 @@ it holds.
 | Change the simulated motor controller loop | `mechanism/sim/SimMotorDriver.java` |
 | Change the sub-step rate | `mechanism/sim/SimStepping.java` |
 | Change the battery model | `mechanism/sim/BatteryVoltage.java`, `NominalBattery.java`, `RobotControllerBattery.java`, `SimEnvironment.java` |
-| Change the current limit model | `mechanism/sim/StatorCurrentClamp.java` |
-| Change a control mode | `mechanism/sim/ProfiledPositionControl.java`, `VelocityControl.java`, `VoltageControl.java`, `NeutralControl.java` |
+| Change the current limit model | `mechanism/sim/StatorCurrentClamp.java`, `SupplyCurrentClamp.java` |
+| Change a control mode | `mechanism/sim/ProfiledPositionControl.java`, `VelocityControl.java`, `VoltageControl.java`, `NeutralControl.java` (brake), `CoastControl.java`, `TorqueCurrentControl.java` |
+| Add friction, model mismatch or a boot offset to a sim | `mechanism/sim/SimPlantOptions.java`, `SimFriction.java`, `PlantMismatch.java` |
+| Make a pivot feel the mechanism it rides on | `mechanism/sim/MountMotion.java`, `CarriageMotion.java`, `ArmFrameMotion.java`, `ArmGravityLoad.java` |
 | Change the simulated profiles | `mechanism/sim/TrapezoidSetpoints.java`, `ExponentialSetpoints.java`, `SetpointProfiles.java` |
-| Change mechanism physics | `mechanism/sim/ElevatorPlant.java`, `ArmPlant.java`, `FlywheelPlant.java`, `RollerPlant.java` |
-| Avoid WPILib native code in a sim | `mechanism/sim/RungeKuttaFlywheelSim.java`, `RungeKuttaDCMotorSim.java`, `LinearDynamics.java` |
+| Change mechanism physics | `mechanism/sim/MotorPlant.java` (all of them), `ElevatorPlant.java`, `ArmPlant.java`, `SpinningPlant.java`, loads `PlantLoad.java` |
 
 ## Testing and tuning
 

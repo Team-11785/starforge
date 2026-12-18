@@ -12,12 +12,12 @@ first. Paths are relative to `starforge-lib/src/main/java/org/team11785/starforg
 | Step | What it sets | Evidence |
 | --- | --- | --- |
 | Motor output | `Inverted` from `leaderInverted`, `NeutralMode` Brake/Coast from `brakeWhenIdle` | `TalonFXConfigFactory.java:51` |
-| Current limits | Stator and supply limits per motor, both enabled | `applyCurrentLimits` |
-| Feedback | `SensorToMechanismRatio` from `MechanismUnits` | `:38` |
-| Slot 0 | kP, kD, kV, kA × units per mechanism rotation; kS, kG unchanged (volts) | `:71-76` |
+| Current limits | Stator and supply limits per motor, both enabled; the supply lower limit and time; torque-current peak ± stator | `applyCurrentLimits` |
+| Feedback | `SensorToMechanismRatio` from `MechanismUnits`; a CANcoder pivot uses `PivotCANcoderFeedback` | `base` |
+| Slots 0-2 | kP, kD, kV, kA × units per mechanism rotation; kS, kG unchanged; one slot per elevator stage | `fillSlot` |
 | Gravity type | `Elevator_Static` (elevator) or `Arm_Cosine` (pivot) | `ElevatorIOTalonFX`, `PivotIOTalonFX` |
-| Motion Magic | Cruise velocity, acceleration, jerk in mechanism rotations; Expo kV/kA from the gains | `:84-90` |
-| Soft limits | Enabled only when both limits are finite | `:95` |
+| Motion Magic | Cruise velocity, acceleration, jerk in mechanism rotations; Expo kV/kA from the gains | `fillMotionMagic` |
+| Soft limits | Enabled only when both limits are finite | `fillSoftLimits` |
 
 Rollers and flywheels use `velocity(...)`, which skips Motion Magic and soft limits. A follower
 gets only motor output and current limits (`follower(...)`).
@@ -35,73 +35,113 @@ follower:
    `run...` call only changes the request's value.
 4. Sets update rates: position, velocity and voltage at `controlSignalHz`; current and temperature
    at `healthSignalHz`; then `optimizeBusUtilizationForAll` turns every other signal off
-   (`:145-147`).
-5. Registers all six signals with `PhoenixSignals` under the bus name (`:148`).
+   (`:162-164`).
+5. Registers all six signals with `PhoenixSignals` under the bus name (`:165`).
 
 `leaderConnected()` is true while every signal is good, with a 0.5 s falling-edge debounce (`:29`),
 so one missed frame does not flag a disconnect.
 
 ### Trapezoid or Expo
 
-`MotionMagicRequests.forShape` picks `MotionMagicTrapezoidRequest` (`MotionMagicVoltage`) or
-`MotionMagicExpoRequest` (`MotionMagicExpoVoltage`), both with FOC from `PhoenixSettings.useFoc`.
+`MotionMagicRequests.forShape(shape, output, useFoc)` picks `MotionMagicTrapezoidRequest`
+(`MotionMagicVoltage`) or `MotionMagicExpoRequest` (`MotionMagicExpoVoltage`), or with
+`ControlOutput.TORQUE_CURRENT_FOC` the `...TorqueCurrentFOC` versions. Each `toward(rotations,
+slot)` call picks the gain slot, which is how a staged elevator switches kG with height
+(`ElevatorIOTalonFX`). Velocity requests work the same way (`VelocityRequests`).
+
+### Changing settings on a running Talon
+
+`TalonFXLiveConfig` applies one slot (`useGains`) or the Motion Magic constraints (`useMotion`)
+with a timeout of 0, so the robot loop does not wait. A failed apply is not retried or reported
+*(inferred from the Phoenix API: the call returns a status code that is ignored)*.
 
 ## Sim side
 
 ### The motor driver
 
-`SimMotorDriver.advanceOneLoop()` (`mechanism/sim/SimMotorDriver.java:49-56`) runs
-`stepsPerLoop` sub-steps (20 by default, `SimStepping.java:9`). Each one calls `limitedVolts`
-(`:88-96`):
+`SimMotorDriver.advanceOneLoop()` (`mechanism/sim/SimMotorDriver.java:53`) runs `stepsPerLoop`
+sub-steps (20 by default, `SimStepping.java:9`). Each one calls `limitedVolts` (`:97`):
 
 ```java
-double requested = activeControl.volts(position, velocity, stepSeconds);
-double withinLimits = softLimits.limitVolts(requested, position);
-double withinCurrent = currentClamp.clamp(withinLimits, velocity);
+double requested = activeControl.volts(position, plant.velocity(), stepSeconds);
+double withinLimits =
+    softLimitsEnabled ? softLimits.limitVolts(requested, position) : requested;
 double batteryVolts = battery.volts();
-return MathUtil.clamp(withinCurrent, -batteryVolts, batteryVolts);
+double withinStator = statorClamp.clamp(withinLimits);
+double withinSupply = supplyClamp.clamp(withinStator, batteryVolts, stepSeconds);
+return Math.max(-batteryVolts, Math.min(batteryVolts, withinSupply));
 ```
 
 then gives the result to the plant and steps it.
 
 | Limit | Rule | Evidence |
 | --- | --- | --- |
-| Soft limit | 0 V when pushing further past a limit | `SoftLimits.java:13`; test `softLimitStopsFullVoltageAtTheTop` |
-| Stator current | Voltage within back-EMF ± limit × winding resistance | `StatorCurrentClamp.java:25`; test `statorCurrentStaysWithinTheLimit` |
-| Battery | Voltage within ± battery volts | `SimMotorDriver.java:95` |
+| Soft limit | 0 V when pushing further past a limit; off while homing | `SoftLimits.java:13`; test `softLimitStopsFullVoltageAtTheTop` |
+| Stator current | Voltage within back-EMF ± limit × winding resistance | `StatorCurrentClamp.java`; test `statorCurrentStaysWithinTheLimit` |
+| Supply current | Largest voltage with V·(V − back-EMF)/R ≤ limit × battery volts; the lower limit after its time | `SupplyCurrentClamp.java`; `SupplyCurrentClampTest` |
+| Battery | Voltage within ± battery volts | `SimMotorDriver.java:107` |
 
 Reported currents: stator current is split evenly over the motors; supply current per motor is
-stator × |applied volts| / battery volts (`:85`); follower stator current is the same as the
-leader's when there are two or more motors (`:80`). Temperatures are not simulated and stay 0.
+stator × |applied volts| / battery volts (`:93`); follower stator current is the same as the
+leader's when there are two or more motors (`:88`). Temperatures are not simulated and stay 0.
+
+`resetPosition` moves a sensor offset, like the Talon's `setPosition`; the plant does not move.
 
 ### Control modes
 
 | Mode | Volts | Evidence |
 | --- | --- | --- |
-| `NeutralControl` | 0 | `NeutralControl.java` |
+| `NeutralControl` (brake) | 0: the windings are shorted, so back-EMF brakes | `NeutralControl.java`; `NeutralModeTest` |
+| `CoastControl` | the back-EMF, so no current flows | `CoastControl.java`; `NeutralModeTest` |
 | `VoltageControl` | the requested volts | `VoltageControl.java` |
-| `VelocityControl` | kP·(target − v) + kS·sign(target) + kV·target | `VelocityControl.java:23` |
-| `ProfiledPositionControl` | kP·(setpoint − x) + kD·(setpoint v − v) + feedforward on the setpoint | `ProfiledPositionControl.java:35` |
+| `VelocityControl` | kP·(target − v) + kS·sign(target) + kV·target | `VelocityControl.java` |
+| `ProfiledPositionControl` | kP·(setpoint − x) + kD·(setpoint v − v) + feedforward on the setpoint | `ProfiledPositionControl.java` |
+| `TorqueCurrentControl` | wraps another mode whose output is amps per motor: I·R + back-EMF | `TorqueCurrentControl.java`; `TorqueCurrentControlTest` |
 
-The feedforward is `MechanismFeedforward.volts` (`mechanism/model/MechanismFeedforward.java:21`),
-with `ConstantGravity` for the elevator and `CosineGravity` for the pivot (in `ElevatorIOSim` and
-`PivotIOSim`).
+`SimOutputs.neutral(brakeWhenIdle, plant)` picks brake or coast from the config. Gains are read
+through a `LiveGains` holder each step, so `useGains` (live tuning) takes effect at once. The
+elevator's feedforward is a `StagedElevatorFeedforward` (kS, kG, kA of the stage at the measured
+height); the pivot's is `MechanismFeedforward` with `CosineGravity`.
 
-`use(control)` only restarts a mode when it changes (`SimMotorDriver.java:43`), so a new goal on a
-running profile continues from the current setpoint like a Talon.
+`use(control)` only restarts a mode when it changes (`SimMotorDriver.java:41`), so a new goal on a
+running profile continues from the current setpoint like a Talon. `useMotion` swaps the profile's
+constraints mid-move.
 
-### Plants and gravity
+### Plants
 
-| Plant | WPILib class | Gravity |
+Every plant is a `MotorPlant`: a one-degree-of-freedom DC motor and load, stepped with a 4th-order
+Runge-Kutta in plain Java (no WPILib sim, so no JNI).
+
+```text
+effort = Kt·n·(V − back-EMF)/R − load(x) − friction(v)       back-EMF = v·n/Kv
+acceleration = effort / inertia(x)
+```
+
+`n` is motor radians per mechanism unit (reduction / drum radius, or the reduction).
+
+| Plant | Inertia | Load |
 | --- | --- | --- |
-| `ElevatorPlant` | `ElevatorSim`, WPILib gravity off | kG voltage from `FeedforwardFromModel.elevator`, subtracted from the input (`ElevatorPlant.java:42`) |
-| `ArmPlant` | `SingleJointedArmSim`, WPILib gravity off | kG × cos(angle), using the real mass and center of mass (`ArmPlant.java:48`) |
-| `FlywheelPlant` | `RungeKuttaFlywheelSim` | none |
-| `RollerPlant` | `RungeKuttaDCMotorSim` | none |
+| `ElevatorPlant` | moving mass × r² (per stage with `StagedMass`) | `ElevatorGravityLoad`: m·g·sin(mast angle) |
+| `ArmPlant` | moment of inertia | `ArmGravityLoad`: m·r·((g + a_z)·cos(θ + frame) − a_x·sin(θ + frame)) |
+| `SpinningPlant` (roller, flywheel) | moment of inertia | none |
 
-Gravity as an equivalent voltage is exact for a DC motor and lets the elevator mast lean
-(`ElevatorPlant.java` class Javadoc). The Runge-Kutta sims override `updateX` with
-`NumericalIntegration.rkdp`, so they need no native code.
+Hard stops at the travel limits stop the plant; a mechanism pushing a stop draws V/R (stall), which
+is what homing detects (`HardStopHomingTest`).
+
+**Friction** (`SimFriction`, in volts like kS): Coulomb against the motion plus viscous × speed.
+While the net drive is below the Coulomb level the plant does not move (stiction). Tests:
+`MotorPlantTest`.
+
+**Mismatch** (`PlantMismatch`): the plant's mass or inertia and its kV are scaled, so the
+feedforward is wrong and feedback must work (`RealisticPlantStepTest`).
+
+**Mount coupling** (`MountMotion`): a pivot on a carriage gets `ElevatorIOSim.carriageMotion()`; a
+wrist on an arm gets `PivotIOSim.armFrame()`. Gravity uses the parent's angle (world horizontal) and
+the parent's acceleration (`MountCouplingTest`).
+
+**Boot offset**: `SimPlantOptions.bootPositionOffset` starts the plant away from the configured boot
+position. A rotor sensor still reads the configured value; a CANcoder pivot reads the truth
+(`PivotEncoderSimTest`).
 
 ### Profiles in sim
 
@@ -118,6 +158,6 @@ Gravity as an equivalent voltage is exact for a DC motor and lets the elevator m
 sagging voltage.
 
 !!! note "Not modelled"
-    Supply current limits, motor temperature, CAN latency, backlash and friction. The plants have
-    no friction, so in sim kS only adds voltage. The sim is only as good as the mass, inertia and reduction in the
-    config.
+    Motor temperature, CAN latency, backlash and the Talon's jerk. Friction and mismatch are off by
+    default (`SimPlantOptions.IDEAL`), so kS only adds voltage unless you add `SimFriction`. The
+    sim is only as good as the mass, inertia and reduction in the config.

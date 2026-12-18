@@ -125,11 +125,10 @@ From `ARCHITECTURE.md` and the team's rules (also in [page 14](14-for-ai-agents.
 - Tests use JUnit 5 and must not need WPILib native libraries.
 
 !!! note "Known exceptions"
-    Some per-loop code still allocates because WPILib geometry is immutable:
-    `PivotArm.poseAt` builds a `Transform3d` and `Rotation3d` each loop
-    (`mechanism/pivot/PivotArm.java:103`), `ElevatorPoses` builds a `Pose3d` per stage
-    (`mechanism/elevator/ElevatorPoses.java:47`), and the simulated profiles get a new `State`
-    every 1 ms step (`mechanism/sim/TrapezoidSetpoints.java:30`). See
+    WPILib geometry is immutable, so `ElevatorPoses` and `PivotPoses` build new `Pose3d`s on a
+    loop where the mechanism moved. They keep the old ones while it stands still (tests
+    `standingStillBuildsNoNewPoses`, `standingStillBuildsNoNewPose`). The simulated profiles are
+    allocation-free copies of WPILib's (`SetpointProfilesMatchWpilibTest`). See
     [page 16](16-open-questions.md).
 
 ## Tools architecture
