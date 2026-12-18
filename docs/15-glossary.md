@@ -8,6 +8,8 @@ Words used in the code and in this Book, in alphabetical order.
 | **Absolute encoder** | An encoder that knows its angle at power-on (duty-cycle, analog, CANcoder). `AbsoluteEncoderIO` |
 | **AdvantageKit (AKit)** | A logging library by team 6328. Logs every input so a match can be replayed. Starforge builds against 26.0.2 |
 | **AdvantageScope** | The app for viewing `.wpilog` files: graphs, 3D robot, mechanism component poses |
+| **Align assist** | The driver translates while the robot aims itself (`AlignAssist`); optionally snapped to a lane (`LaneSnap`) |
+| **Alliance flip** | Turning a blue-alliance pose into the red one through the field's symmetry (`FieldSymmetry`, `AllianceFlippedGoal`) |
 | **Ambiguity** | For a single AprilTag, how likely the pose solver picked the wrong one of two possible poses (0 to 1). `VisionTrust` rejects > 0.3 |
 | **AprilTag** | The square fiducial markers on the field that cameras use to find the robot's pose |
 | **Arbiter** | The one object that decides what an output shows, from many requests by priority (`LedStatus`, `RumbleStatus`) |
@@ -25,6 +27,7 @@ Words used in the code and in this Book, in alphabetical order.
 | **Continuous rigging** | Elevator rigging where the carriage climbs first and picks up stages in turn (`ContinuousStages`) |
 | **Debounce** | Ignoring a change until it has held for some loops (`LoopDebouncer`, `DistancePieceSettings.debounceLoops`) |
 | **Deterministic replay** | Running robot code on a log and getting exactly the same outputs. Needs all decisions to use logged inputs only |
+| **Drive to pose** | Driving the robot to a field pose under motion profiles (`DriveToPoseController`, [page 25](25-align-and-vision.md)) |
 | **DriveInput** | What any controller gives the drive commands: forward, left and counter-clockwise in [-1, 1] (`input/DriveInput.java`) |
 | **Duty-cycle encoder** | An absolute encoder that reports its angle as a PWM pulse width on one DIO (REV Through Bore, MA3, CTRE Mag) |
 | **Expo (Motion Magic Expo)** | A Motion Magic profile shaped by the kV/kA model instead of fixed velocity and acceleration (`ProfileShape.EXPONENTIAL`) |
@@ -43,6 +46,7 @@ Words used in the code and in this Book, in alphabetical order.
 | **kP** | Volts per unit of position error (or per unit/s of velocity error in velocity control) |
 | **kS** | Volts to overcome static friction, applied in the direction of motion |
 | **kV** | Volts per unit/s of velocity |
+| **Latency compensation** | Moving a camera frame's timestamp back to when the image was taken (`LatencyCompensation`) |
 | **LED segment** | A named index range of the one LED strip; each shows its own winning state (`LedSegment`) |
 | **LED state** | A name, priority and pattern the drivers can see (`LedState`) |
 | **maple-sim** | A community physics simulator for FRC: drivetrain, game pieces, intakes. Pinned to 0.4.0-beta ([page 12](12-decisions.md)) |
@@ -51,6 +55,7 @@ Words used in the code and in this Book, in alphabetical order.
 | **Module (swerve)** | One wheel with its drive motor, steer motor and absolute encoder (`swerve/Module.java`) |
 | **Motion Magic** | The Talon FX's built-in motion profile for position moves |
 | **Mount** | What a mechanism hangs from, for drawing poses (`MechanismMount`) |
+| **Multi-tag** | A pose solved from two or more tags at once; it has no single-tag ambiguity |
 | **Normally closed (NC)** | A switch whose contact is closed until pressed; a cut wire reads pressed, so it fails safe |
 | **Odometry** | Tracking the robot's position from wheel encoders and the heading |
 | **Overshoot** | How far a mechanism goes past its target |
@@ -63,6 +68,7 @@ Words used in the code and in this Book, in alphabetical order.
 | **Quadrature encoder** | A relative encoder with two phase-shifted signals (A, B) on two DIOs. `RelativeEncoderIOQuadrature` |
 | **Reach time** | Time until a step first comes within tolerance (Starforge step test) |
 | **Reflected inertia** | Inertia seen at the wheel: its own plus its share of the robot's mass at the tread, m/N · r² (`DriveMotorModel`) |
+| **Reject reason** | Why a vision pose was dropped, logged per pose (`RejectReason`) |
 | **Replay** | See deterministic replay |
 | **Rise time** | Time from 10% to 90% of a step (`starforge track`) |
 | **roboRIO** | The NI robot controller used through 2026 |
@@ -85,3 +91,4 @@ Words used in the code and in this Book, in alphabetical order.
 | **Tuner X / TunerConstants** | CTRE's tuning app and the swerve constants file it generates; `TunerSwerve` reads it |
 | **Twin check** | `starforge twin`: rolls a sim model forward from logged volts and finds where it misses the log |
 | **Vendordep** | A JSON file in a robot's `vendordeps/` folder telling GradleRIO where to get a library |
+| **Vision standard deviation** | How far off a vision pose might be; bigger means the estimator trusts it less. Starforge uses `b · d² / n` ([page 25](25-align-and-vision.md)) |

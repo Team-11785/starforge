@@ -16,4 +16,10 @@ public record PoseObservation(
     double ambiguity,
     int tagCount,
     double averageTagDistanceMeters,
-    PoseObservationType type) {}
+    PoseObservationType type) {
+
+  public PoseObservation withTimestampSeconds(double newTimestampSeconds) {
+    return new PoseObservation(
+        newTimestampSeconds, pose, ambiguity, tagCount, averageTagDistanceMeters, type);
+  }
+}

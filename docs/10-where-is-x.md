@@ -102,6 +102,12 @@ it holds.
 | Change the tuning tests T1, T3, T4 | `swerve/tuning/SteerStepTest.java`, `WheelRadiusTapeTest.java`, `TenSpinTest.java` |
 | Change SysId routines | `swerve/characterization/DriveSysId.java`, `SteerSysId.java`, `FeedforwardCharacterization.java` |
 | Change PathPlanner wiring | `swerve/pathplanner/PathPlannerSetup.java`, `PathPlannerSettings.java` |
+| Drive to a pose (auto-align) | [page 25](25-align-and-vision.md), `swerve/align/DriveToPoseController.java`, `swerve/align/command/DriveToPose.java` |
+| Choose the align goal (fixed, nearest, alliance flip) | `swerve/align/FixedGoal.java`, `NearestGoal.java`, `AllianceFlippedGoal.java`, `field/FieldSymmetry.java` |
+| Change align speed limits | `swerve/align/AlignConstraints.java`, `FixedAlignConstraints.java`, `SwitchedAlignConstraints.java` |
+| Aim while the driver drives, snap to a lane | `swerve/align/AlignAssistController.java`, `AimAtPoint.java`, `LaneSnap.java`, `swerve/align/command/AlignAssist.java` |
+| Reset odometry to a known pose | `swerve/command/ResetOdometry.java` |
+| Get the sim drive kV from the motor | `swerve/tuner/TunerSwerve.java` (`simDriveGains`), `swerve/sim/SimDriveGains.java` |
 | Let AdvantageKit log library `@AutoLogOutput`s | `diagnostics/StarforgeAutoLogOutputs.java` |
 
 ## Game pieces in sim
@@ -133,7 +139,14 @@ it holds.
 | Change where the heading comes from | `heading/HeadingSource.java`, `FallbackHeading.java`, `EncoderHeading.java` |
 | Change when a T265 reading is trusted | `heading/T265Trust.java` |
 | Change joystick deadband or curve | `input/JoystickShaping.java`, `ShapedDriveInput.java` |
-| Change how vision poses are trusted | `vision/trust/VisionTrust.java` |
+| Wire cameras into a robot | [page 25](25-align-and-vision.md), `vision/VisionFactory.java`, `CameraSetup.java`, `CameraConfig.java`, `swerve/vision/DriveVisionAdapter.java` |
+| Add or change a camera type | `vision/io/VisionIO.java`; `vision/limelight/VisionIOLimelight.java`; `vision/photon/VisionIOPhotonVision.java`, `VisionIOPhotonVisionSim.java`; `vision/sim/VisionIOTagSim.java` |
+| Add or change a vision rejection rule | `vision/reject/RejectionRule.java`, `StandardRejectionRules.java`, `RejectionLimits.java`, `RejectReason.java` |
+| Change how much vision poses are trusted | `vision/trust/DistanceSquaredStdDevModel.java`, `ObservationTrust.java`, `MeasurementUse.java` |
+| Change camera latency handling | `vision/LatencyCompensation.java` |
+| Change what vision logs | `vision/CameraResultsLog.java`, `vision/pipeline/CameraResults.java` |
+| Swap the pose estimator vision feeds | `vision/VisionMeasurementSink.java`, `swerve/odometry/SwerveOdometry.java` |
+| Change the older one-call vision trust | `vision/trust/VisionTrust.java` |
 | Change the vision standard deviations type | `vision/trust/MeasurementStdDevs.java` |
 | Parse Limelight botpose arrays | `vision/limelight/LimelightBotpose.java` |
 | Add a field to a vision observation | `vision/PoseObservation.java`, `PoseObservationType.java` |

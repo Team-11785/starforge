@@ -36,6 +36,10 @@ allprojects {
             name = "studica"
             url = "https://dev.studica.com/maven/release/2026/"
         }
+        maven {
+            name = "photonvision"
+            url = "https://maven.photonvision.org/repository/internal"
+        }
     }
 }
 

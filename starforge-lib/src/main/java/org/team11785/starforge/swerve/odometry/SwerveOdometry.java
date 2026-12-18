@@ -10,12 +10,13 @@ import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import org.team11785.starforge.heading.HeadingSource;
+import org.team11785.starforge.vision.VisionMeasurementSink;
 
 /**
  * Tracks where the robot is on the field from wheel samples and a heading source. Plain math with
  * no hardware, so it can be unit tested.
  */
-public class SwerveOdometry {
+public class SwerveOdometry implements VisionMeasurementSink {
   private final SwerveDriveKinematics kinematics;
   private final HeadingSource headingSource;
   private final SwerveDrivePoseEstimator poseEstimator;
@@ -49,6 +50,7 @@ public class SwerveOdometry {
     poseEstimator.resetPosition(rawHeading, positions, pose);
   }
 
+  @Override
   public void addVisionMeasurement(
       Pose2d visionPose, double timestampSeconds, Matrix<N3, N1> standardDeviations) {
     poseEstimator.addVisionMeasurement(visionPose, timestampSeconds, standardDeviations);

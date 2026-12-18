@@ -180,6 +180,31 @@ Logged by `Drive`, `Module`, `GyroHeading` and their helpers (`swerve/`). The th
 | `Tuning/WheelRadiusTape/OdometryDistanceMeters`, `MeasuredDistanceMeters`, `CurrentWheelRadiusMeters`, `CorrectedWheelRadiusMeters` | m (T3) |
 | `Tuning/TenSpin/TotalHeadingDegrees`, `TargetDegrees`, `HeadingErrorDegrees`, `EyeOffsetDegrees`, `CorrectionFactor` | °, ratio (T4) |
 
+## Vision (`VisionCamera`, `CameraResultsLog`, `Vision`)
+
+| Key | Kind | Unit |
+| --- | --- | --- |
+| `Vision/<camera>/Connected` | input | bool |
+| `Vision/<camera>/PoseObservations` | input | `PoseObservation[]`, every solve since the last loop |
+| `Vision/<camera>/TagIds` | input | `int[]` |
+| `Vision/<camera>/LatestTargetObservation` | input | `TargetObservation` |
+| `Vision/<camera>/Accepted`, `Rejected` | output | `Pose3d[]` |
+| `Vision/<camera>/RejectReason` | output | `String[]`, one `RejectReason` per rejected pose |
+| `Vision/<camera>/StdDevs` | output | `double[]`, `[x, y, θ]` per accepted pose (m, m, rad) |
+| `Vision/<camera>/TagPoses` | output | `Pose3d[]` |
+| `Vision/Summary/AcceptedTotal` | output | count since boot |
+
+## Align (`AlignLog`, `AlignAssist`)
+
+| Key | Kind | Unit |
+| --- | --- | --- |
+| `Align/Goal` | output | `Pose2d` |
+| `Align/Error/DistanceMeters`, `Align/Error/HeadingRadians` | output | m, rad (goal − robot, wrapped) |
+| `Align/AtGoal` | output | bool, after the debounce |
+| `Align/ProfileState/DistanceMeters`, `DistanceRateMetersPerSec` | output | distance-left setpoint, m and m/s (negative closes in) |
+| `Align/ProfileState/HeadingRadians`, `TurnRateRadPerSec` | output | heading setpoint (unwrapped), rad and rad/s |
+| `Align/Assist/HeadingErrorRadians` | output | rad |
+
 ## LEDs and rumble
 
 Recorded every loop by `AdvantageKitLedRecorder` (`feedback/led/AdvantageKitLedRecorder.java:31`)
@@ -203,3 +228,4 @@ one passed to the recorder (`Rumble/Driver` in [page 23](23-add-leds-and-feedbac
 | `Drive kS is 0 but the sim drive friction is ... V` (warning) | `DriveFeedforwardCheck.report()` |
 | `Disconnected <device> on module <N>.` (error) | `Module` |
 | `<name> gyro disconnected.` (error) | `GyroHeading` |
+| `Vision camera <name> is disconnected.` (warning) | `VisionCamera` |

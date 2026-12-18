@@ -1,49 +1,50 @@
 package org.team11785.starforge.vision.trust;
 
-import edu.wpi.first.math.geometry.Pose3d;
 import org.team11785.starforge.vision.PoseObservation;
-import org.team11785.starforge.vision.PoseObservationType;
+import org.team11785.starforge.vision.reject.RejectReason;
+import org.team11785.starforge.vision.reject.RejectionLimits;
+import org.team11785.starforge.vision.reject.RejectionPipeline;
+import org.team11785.starforge.vision.reject.StandardRejectionRules;
 
 /**
- * Decides whether a vision pose can be used, and how much to trust it. Follows the AdvantageKit
- * vision template: drop poses that can't be right, then trust the rest less the farther away the
- * tags are and more the more tags were seen.
+ * Decides whether a vision pose can be used, and how much to trust it, in one call. Follows the
+ * AdvantageKit vision template. It is {@link StandardRejectionRules#geometry} plus {@link
+ * DistanceSquaredStdDevModel#withDefaults()}; use those (through {@code VisionPipeline}) for
+ * distance, yaw-rate and age checks or different trust.
  */
 public final class VisionTrust {
   /** One tag can look the same from two places; above this, the pose may be the wrong one. */
-  public static final double MAX_SINGLE_TAG_AMBIGUITY = 0.3;
+  public static final double MAX_SINGLE_TAG_AMBIGUITY =
+      RejectionLimits.defaults().maxSingleTagAmbiguity();
 
   /** The robot drives on the floor, so a pose this far above or below it is a bad solve. */
-  public static final double MAX_HEIGHT_ERROR_METERS = 0.75;
+  public static final double MAX_HEIGHT_ERROR_METERS =
+      RejectionLimits.defaults().maxHeightErrorMeters();
 
-  /** Position std dev for one tag seen from 1 m away. */
-  public static final double LINEAR_STD_DEV_BASELINE_METERS = 0.02;
+  public static final double LINEAR_STD_DEV_BASELINE_METERS =
+      DistanceSquaredStdDevModel.DEFAULT_LINEAR_BASELINE_METERS;
 
-  /** Heading std dev for one tag seen from 1 m away. */
-  public static final double ANGULAR_STD_DEV_BASELINE_RADIANS = 0.06;
+  public static final double ANGULAR_STD_DEV_BASELINE_RADIANS =
+      DistanceSquaredStdDevModel.DEFAULT_ANGULAR_BASELINE_RADIANS;
 
-  /** MegaTag2 is steadier than a full 3D solve because it is handed the heading. */
-  public static final double MEGATAG_2_LINEAR_FACTOR = 0.5;
+  public static final double MEGATAG_2_LINEAR_FACTOR =
+      DistanceSquaredStdDevModel.DEFAULT_MEGATAG_2_LINEAR_FACTOR;
 
-  /** MegaTag2 was given the heading, so it measures nothing about it. */
-  public static final double MEGATAG_2_ANGULAR_STD_DEV_RADIANS = Double.POSITIVE_INFINITY;
+  public static final double MEGATAG_2_ANGULAR_STD_DEV_RADIANS =
+      DistanceSquaredStdDevModel.MEGATAG_2_ANGULAR_FACTOR;
 
-  private static final int SINGLE_TAG = 1;
-  private static final double FIELD_EDGE_METERS = 0.0;
-
-  private final double fieldLengthMeters;
-  private final double fieldWidthMeters;
+  private final RejectionPipeline rejection;
+  private final StdDevModel stdDevModel = DistanceSquaredStdDevModel.withDefaults();
+  private final VisionStdDevs scratch = new VisionStdDevs();
 
   public VisionTrust(double fieldLengthMeters, double fieldWidthMeters) {
-    this.fieldLengthMeters = fieldLengthMeters;
-    this.fieldWidthMeters = fieldWidthMeters;
+    rejection =
+        StandardRejectionRules.geometry(
+            RejectionLimits.defaults(), fieldLengthMeters, fieldWidthMeters);
   }
 
   public boolean isAccepted(PoseObservation observation) {
-    return observation.tagCount() > 0
-        && !isAmbiguousSingleTag(observation)
-        && isOnTheFloor(observation.pose())
-        && isOnTheField(observation.pose());
+    return rejection.firstRejection(observation) == RejectReason.NONE;
   }
 
   /**
@@ -51,35 +52,7 @@ public final class VisionTrust {
    */
   public MeasurementStdDevs standardDeviations(
       PoseObservation observation, double cameraStdDevFactor) {
-    double scale = distanceAndTagScale(observation) * cameraStdDevFactor;
-    double linearMeters = LINEAR_STD_DEV_BASELINE_METERS * scale;
-    if (observation.type() == PoseObservationType.MEGATAG_2) {
-      return new MeasurementStdDevs(
-          linearMeters * MEGATAG_2_LINEAR_FACTOR, MEGATAG_2_ANGULAR_STD_DEV_RADIANS);
-    }
-    return new MeasurementStdDevs(linearMeters, ANGULAR_STD_DEV_BASELINE_RADIANS * scale);
-  }
-
-  /** Error grows with the square of the distance and shrinks with every extra tag. */
-  private static double distanceAndTagScale(PoseObservation observation) {
-    double distanceMeters = observation.averageTagDistanceMeters();
-    return distanceMeters * distanceMeters / observation.tagCount();
-  }
-
-  private static boolean isAmbiguousSingleTag(PoseObservation observation) {
-    return observation.tagCount() == SINGLE_TAG
-        && observation.ambiguity() > MAX_SINGLE_TAG_AMBIGUITY;
-  }
-
-  private static boolean isOnTheFloor(Pose3d pose) {
-    return Math.abs(pose.getZ()) <= MAX_HEIGHT_ERROR_METERS;
-  }
-
-  private boolean isOnTheField(Pose3d pose) {
-    return isBetween(pose.getX(), fieldLengthMeters) && isBetween(pose.getY(), fieldWidthMeters);
-  }
-
-  private static boolean isBetween(double valueMeters, double maxMeters) {
-    return valueMeters >= FIELD_EDGE_METERS && valueMeters <= maxMeters;
+    stdDevModel.estimate(observation, cameraStdDevFactor, scratch);
+    return new MeasurementStdDevs(scratch.linearMeters(), scratch.angularRadians());
   }
 }

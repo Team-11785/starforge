@@ -105,10 +105,21 @@ least 1 (`heading/T265Trust.java:9-12`).
 
 ## Vision trust
 
-`VisionTrust.isAccepted` (`vision/trust/VisionTrust.java:42`) drops poses with no tags, an
-ambiguous single tag (> 0.3), a height more than 0.75 m off the floor, or a position off the
-field. `standardDeviations` scales the baseline by distance² / tag count (`:66`); MegaTag2 gets half
-the linear std dev and an infinite heading std dev. Tests: `VisionTrustTest`.
+Each camera's logged frames go through `LatencyCompensation`, then a `VisionPipeline`
+(`vision/pipeline/VisionPipeline.java:26`): a `RejectionPipeline` of one-reason rules
+(`vision/reject/RejectionPipeline.java:17`), a `StdDevModel` (`DistanceSquaredStdDevModel`,
+distance² / tag count with per-solve trust) and a `MeasurementUse` (full, translation-only,
+heading-only). Accepted poses go to a `VisionMeasurementSink`, which the swerve odometry
+implements, so the estimator is swappable. `VisionTrust` is the older one-call form of the same
+geometry rules and model. Rules and math: [page 25](25-align-and-vision.md). Tests:
+`RejectionRulesTest`, `DistanceSquaredStdDevModelTest`, `CameraProcessorTest`, `VisionTrustTest`.
+
+## Auto-align
+
+`swerve/align/DriveToPoseController.java` drives to a pose with a trapezoid profile on the
+distance left and a profiled heading loop, both started from the robot's measured speed; goals,
+limits, heading targets and translation assists are strategies. Commands are in
+`swerve/align/command`. Test: `DriveToPoseControllerTest` (closed loop against a holonomic plant).
 
 ## Rules
 

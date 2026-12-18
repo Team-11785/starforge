@@ -73,6 +73,26 @@ missing, and what would answer it. When one is answered, move the answer to the 
 - **`PhoenixRetry` alerts stay up.** An alert raised at boot stays set for the whole run even if a
   later retry succeeds. Probably right for setup calls; not decided.
 
+## Vision and align
+
+- **Nothing here has run on hardware.** The Limelight and PhotonVision IOs, the rejection rules,
+  the std-dev model and `DriveToPose` are tested in JUnit (`RejectionRulesTest`,
+  `DistanceSquaredStdDevModelTest`, `CameraProcessorTest`, `DriveToPoseControllerTest`) and the
+  IOs are copied from Orion and Manta, whose vision ran in sim only. Would answer it: a practice
+  field session with one camera ([page 25](25-align-and-vision.md#tuning-trust)).
+- **The std-dev baselines and limits are the AdvantageKit template's**, not measured on our
+  cameras: 0.02 m and 0.06 rad at 1 m, ambiguity 0.3, 6 m distance, 2π rad/s yaw rate, 0.5 s age.
+  Would answer it: parked logs at 1, 2 and 4 m.
+- **Camera extra latency is unmeasured** (`CameraConfig.extraLatencySeconds` defaults to 0).
+  Would answer it: the slow-spin test on page 25.
+- **Drive-to-pose gains on a real drive.** kP 3 / 4 and the 2 cm / 10 cm feedforward fade are
+  Manta's sim values; the closed-loop test plant has a 50 ms lag and 8 m/s² cap *(inferred from
+  sim, not measured)*. Wheel slip, module flip time and carpet are not modeled.
+- **Moving aim targets.** `HeadingProfile` takes the aim heading as a goal with zero velocity, so
+  aiming while driving past a target lags a little. Feeding the target's angular rate is open.
+- **Perpendicular speed at hand-off.** `DriveToPose` picks up the driver's speed toward the goal;
+  the sideways part is dropped at once *(inferred: fine at driver speeds)*.
+
 ## Design
 
 - **Kotlin trial.** Not decided whether to try Kotlin for the library. Would answer it: measure
