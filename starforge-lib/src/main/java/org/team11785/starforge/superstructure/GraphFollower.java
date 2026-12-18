@@ -101,6 +101,10 @@ public class GraphFollower {
     return phase;
   }
 
+  public boolean isMoving() {
+    return phase == FollowerPhase.MOVING;
+  }
+
   public SuperstructureState current() {
     return graph.state(currentNode);
   }
