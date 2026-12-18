@@ -1,0 +1,91 @@
+site_name: The Book of Starforge
+site_description: How FRC team 11785 Orion's Starforge robot-code suite is used and built.
+site_url: https://team-11785.github.io/starforge/
+repo_url: https://github.com/Team-11785/starforge
+repo_name: Team-11785/starforge
+docs_dir: docs
+site_dir: site
+use_directory_urls: false
+exclude_docs: |
+  build-site.sh
+  requirements.txt
+
+theme:
+  name: material
+  features:
+    - navigation.tracking
+    - navigation.top
+    - navigation.sections
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+markdown_extensions:
+  - tables
+  - admonition
+  - attr_list
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_div_format
+
+extra_javascript:
+  - assets/mermaid.min.js
+  - assets/book-init.js
+
+plugins:
+  - search
+
+nav:
+  - Home: index.md
+  - "Part 1: Using Starforge":
+      - 1. Getting started: 01-getting-started.md
+      - 2. Concepts: 02-concepts.md
+      - 3. Add a mechanism: 03-add-a-mechanism.md
+      - 4. Tune a mechanism: 04-tune-a-mechanism.md
+      - 5. Use the tools: 05-use-the-tools.md
+      - 6. Add an IO implementation: 06-add-an-io-implementation.md
+      - 7. Write a test: 07-write-a-test.md
+  - "Part 2: Inside Starforge":
+      - 8. Architecture: 08-architecture.md
+      - 9. Code map: 09-code-map.md
+      - 10. Where is X?: 10-where-is-x.md
+      - 11. Phoenix and sim internals: 11-phoenix-and-sim-internals.md
+      - 12. Decisions: 12-decisions.md
+      - 13. Java API: 13-java-api.md
+      - 14. For AI agents: 14-for-ai-agents.md
+  - Reference:
+      - 15. Glossary: 15-glossary.md
+      - 16. Open questions: 16-open-questions.md
+  - Appendices:
+      - A. Config records: 17-appendix-config-records.md
+      - B. Logged keys: 18-appendix-logged-keys.md
+      - C. CLI flags: 19-appendix-cli-flags.md
+      - D. Motor catalog: 20-appendix-motor-catalog.md
