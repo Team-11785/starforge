@@ -30,9 +30,10 @@ Purpose is the first sentence of the package's `package-info.java`.
 | Package | Purpose | Files | Tests | Types |
 | --- | --- | --- | --- | --- |
 | `(root)` | Starforge: robot-independent building blocks from FRC team 11785 Orion. | 0 | 0 |  |
-| `diagnostics` | Loop timing without allocation. | 6 | 1 | `AdvantageKitStageRecorder`, `FpgaClock`, `LoopStageTimer`, `MicrosecondClock`, `StageDurationRecorder`, `TimedStage` |
-| `hardware.phoenix` | Talon FX plumbing shared by every mechanism IO. | 14 | 0 | `FollowerMotor`, `MotionMagicExpoRequest`, `MotionMagicRequest`, `MotionMagicRequests`, `MotionMagicTrapezoidRequest`, `NoFollower`, `PhoenixContext`, `PhoenixRetry`, `PhoenixSettings`, `PhoenixSignalGroup` +4 |
-| `heading` | Where the robot heading comes from. | 4 | 2 | `EncoderHeading`, `FallbackHeading`, `HeadingSource`, `T265Trust` |
+| `diagnostics` | Loop timing without allocation. | 7 | 1 | `AdvantageKitStageRecorder`, `FpgaClock`, `LoopStageTimer`, `MicrosecondClock`, `StageDurationRecorder`, `StarforgeAutoLogOutputs`, `TimedStage` |
+| `field` | Field-level facts every robot needs, such as which alliance the robot is on. | 1 | 0 | `AllianceFlip` |
+| `hardware.phoenix` | Talon FX plumbing shared by every mechanism IO. | 16 | 0 | `FollowerMotor`, `MotionMagicExpoRequest`, `MotionMagicRequest`, `MotionMagicRequests`, `MotionMagicTrapezoidRequest`, `NoFollower`, `PhoenixContext`, `PhoenixOdometryThread`, `PhoenixRetry`, `PhoenixSettings` +6 |
+| `heading` | Where the robot heading comes from. | 5 | 3 | `EncoderHeading`, `FallbackHeading`, `HeadingChain`, `HeadingSource`, `T265Trust` |
 | `input` | Driver input shaping. | 1 | 1 | `JoystickShaping` |
 | `mechanism` | Generic mechanisms: elevator, pivot, roller and flywheel. | 0 | 0 |  |
 | `mechanism.command` | Ready-made commands for the generic mechanisms: `MoveToHeight`, `MoveToAngle`, `RunRollerUntilPiece` and `SpinUpFlywheel`. | 4 | 0 | `MoveToAngle`, `MoveToHeight`, `RunRollerUntilPiece`, `SpinUpFlywheel` |
@@ -49,8 +50,22 @@ Purpose is the first sentence of the package's `package-info.java`.
 | `mechanism.roller.io` | The roller's hardware layer: `RollerIO` and its logged inputs, with Talon FX, Sim and None (replay) implementations. | 5 | 0 | `RollerIO`, `RollerIOInputs`, `RollerIONone`, `RollerIOSim`, `RollerIOTalonFX` |
 | `mechanism.sim` | A simulated motor controller. | 24 | 0 | `ArmPlant`, `BatteryVoltage`, `ElevatorPlant`, `ExponentialSetpoints`, `FlywheelPlant`, `LinearDynamics`, `NeutralControl`, `NominalBattery`, `ProfiledPositionControl`, `RobotControllerBattery` +14 |
 | `mechanism.steptest` | The scored step test. | 6 | 1 | `HoldStepStart`, `MeasureStepResponse`, `MechanismStepTest`, `StepTestCriteria`, `StepTestReport`, `StepTestable` |
+| `swerve` | The swerve drive: `Drive` (the facade commands talk to), `Module`, `DriveConfig`, and `SwerveDriveFactory`, which assembles them from IO objects. | 6 | 0 | `Drive`, `DriveConfig`, `Module`, `ModuleCorner`, `NamedGyro`, `SwerveDriveFactory` |
+| `swerve.characterization` | Characterization routines for any `Drive`: drive and steer SysId, the drive feedforward ramp and the wheel-radius spin. | 10 | 0 | `DriveCharacterizationVoltage`, `DriveSysId`, `FeedforwardCharacterization`, `FeedforwardRamp`, `SteerCharacterizationVoltage`, `SteerSysId`, `SteerSysIdLogger`, `SysIdStateLogger`, `WheelRadiusSpinCharacterization`, `WheelRadiusSpinMeasurement` |
+| `swerve.command` | Driver commands for any `Drive`: joystick driving, snap to angle, X-lock, re-zero. | 6 | 0 | `DriveAtAngle`, `JoystickDrive`, `PointModules`, `ResetHeading`, `SpinInPlace`, `StopWithX` |
+| `swerve.heading` | Heading sources that read a swerve gyro; chain them with `heading.HeadingChain`. | 1 | 0 | `GyroHeading` |
+| `swerve.io` | The swerve IO layer: `ModuleIO` and `GyroIO` with their `@AutoLog` inputs, and the empty implementations replay uses. | 6 | 0 | `GyroIO`, `GyroIOInputs`, `GyroIONone`, `ModuleIO`, `ModuleIOInputs`, `ModuleIONone` |
+| `swerve.io.navx` | The Studica NavX gyro. | 2 | 0 | `GyroIONavX`, `NavXYaw` |
+| `swerve.io.phoenix` | Phoenix 6 swerve hardware: Talon FX + CANcoder and Talon FXS + CANdi modules, and the Pigeon 2. | 4 | 0 | `GyroIOPigeon2`, `GyroMountPose`, `ModuleIOTalonFX`, `ModuleIOTalonFXS` |
+| `swerve.io.t265` | The Intel T265 tracking camera as a gyro, read from the t265-bridge's NetworkTables topics. | 1 | 0 | `GyroIOT265` |
+| `swerve.odometry` | Pose estimation from high-rate wheel samples and a heading source; plain, unit-tested math. | 1 | 1 | `SwerveOdometry` |
+| `swerve.pathplanner` | Optional PathPlanner glue: `PathPlannerSetup.configure` wires `AutoBuilder` to the drive with one small named class per callback, and installs the replayable AD* pathfinder. | 11 | 0 | `ADStarInputs`, `ActivePathLogger`, `DrivePoseReset`, `DrivePoseSupplier`, `DriveSpeedsOutput`, `DriveSpeedsSupplier`, `LocalADStarAK`, `PathPlannerSettings`, `PathPlannerSetup`, `RedAllianceCheck` +1 |
+| `swerve.sim` | maple-sim physics for the swerve drive: the drivetrain body (`MapleDrivetrainFactory`), the field it drives on (`SimulatedField`, arena passed in), and module and gyro IOs that run the real robot's steer control at every physics sub-tick. | 13 | 2 | `ChassisPhysics`, `GyroIOSim`, `MapleDrivetrainFactory`, `MapleDrivetrainSpec`, `ModuleIOSim`, `SimDriveGains`, `SimOdometryTimestamps`, `SimulatedField`, `SimulatedRobotPose`, `SteerMotorModel` +3 |
+| `swerve.steer` | Steer control shared by the Talon module IOs and the sim: the Motion Magic Expo constants and the Slot0 gains converted to per radian. | 4 | 1 | `SteerControlSpec`, `SteerExpoConstants`, `SteerExpoLimits`, `SteerGains` |
+| `swerve.tuner` | The Phoenix Tuner X adapter: `TunerSwerve` turns a generated `TunerConstants` into the library's drive, sim and steer configs, and creates the Talon FX module IOs and the Pigeon 2. | 1 | 1 | `TunerSwerve` |
+| `swerve.tuning` | Scored tuning tests run from the auto chooser: T1 `SteerStepTest`, T3 `WheelRadiusTapeTest` and T4 `TenSpinTest`, with their sub-commands. | 8 | 0 | `DriveStraightDistance`, `ReportSpinCorrection`, `ReportWheelRadiusCorrection`, `SpinUntilTurned`, `SteerStep`, `SteerStepTest`, `TenSpinTest`, `WheelRadiusTapeTest` |
 | `tuning` | Characterization math with no hardware: step response grading (`StepResponseTracker`), wheel radius and spin corrections, turn counting and a kS/kV line fit. | 13 | 7 | `DistanceFromStart`, `FeedforwardFit`, `FeedforwardGains`, `LinearError`, `SpinCorrection`, `SpinWheelRadius`, `SteerStepResult`, `StepErrorMeasure`, `StepResponse`, `StepResponseTracker` +3 |
-| `vision` | Vision data shared by every camera: `PoseObservation` and `PoseObservationType`. | 2 | 0 | `PoseObservation`, `PoseObservationType` |
+| `vision` | Vision data shared by every camera: `PoseObservation` and `PoseObservationType`. | 3 | 0 | `PoseObservation`, `PoseObservationType`, `RobotPoseSource` |
 | `vision.limelight` | Limelight parsing. | 1 | 2 | `LimelightBotpose` |
 | `vision.trust` | Whether a vision pose can be used and how much to trust it. | 2 | 1 | `MeasurementStdDevs`, `VisionTrust` |
 

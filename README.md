@@ -50,9 +50,39 @@ dependencies {
 }
 ```
 
-The robot also needs the WPILibNewCommands, AdvantageKit and Phoenix 6 vendordeps: Starforge uses
-them as `compileOnly`, so the robot's versions run. Wiring a mechanism:
+WPILib (including the command library), AdvantageKit and Phoenix 6 are `compileOnly`, so the
+robot's own versions run; the swerve sim also needs maple-sim 0.4.0-beta, `swerve.pathplanner`
+needs PathPlannerLib, and the NavX IO needs Studica. Wiring a mechanism:
 [page 3 of the Book](docs/03-add-a-mechanism.md).
+
+## Wiring a swerve drive
+
+Generate `TunerConstants` with Phoenix Tuner X, then in the robot's composition root:
+
+```java
+TunerSwerve swerve = new TunerSwerve(TunerConstants.kCANBus, TunerConstants.DrivetrainConstants,
+    TunerConstants.kSpeedAt12Volts.in(MetersPerSecond), List.of(TunerConstants.FrontLeft,
+        TunerConstants.FrontRight, TunerConstants.BackLeft, TunerConstants.BackRight));
+Lock odometryLock = new ReentrantLock();
+PhoenixContext phoenix = new PhoenixContext(new PhoenixSettings(false, 50.0, 10.0), signals,
+    new PhoenixOdometryThread(swerve.canBus().isNetworkFD(), 250.0, odometryLock));
+ModuleIO[] modules = swerve.talonFXModuleIOs(phoenix);
+List<NamedGyro> gyros =
+    List.of(new NamedGyro(swerve.pigeon2(GyroMountPose.FLAT_FACING_FORWARD, phoenix), "Pigeon2"));
+phoenix.odometryThread().start();
+Drive drive = SwerveDriveFactory.create(modules, gyros, swerve.driveConfig(), odometryLock);
+drive.setDefaultCommand(new JoystickDrive(drive, controller));
+PathPlannerSetup.configure(drive, swerve.driveConfig(), PATH_PLANNER_SETTINGS);
+```
+
+In the `Robot` constructor call `StarforgeAutoLogOutputs.allow()` so AdvantageKit logs the drive's
+`@AutoLogOutput`s (`Odometry/Robot`, `SwerveStates/Measured`). For sim, build the body with
+`MapleDrivetrainFactory.create(new MapleDrivetrainSpec(swerve.driveConfig(),
+swerve.moduleSimSpec(motor, motor), swerve.steerControlSpec(), chassis, steerKa, COTS.ofPigeon2()),
+startPose)`, put it on `new SimulatedField(new Arena2026Rebuilt(), drivetrain)`, and use
+`ModuleIOSim`/`GyroIOSim`; for replay use `ModuleIONone`/`GyroIONone`. The Orion robot's
+`di/` package is a complete example of all three.
+
 
 ## Build the Book
 
