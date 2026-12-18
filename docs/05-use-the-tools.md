@@ -191,6 +191,36 @@ nothing written: some names are unmatched or ambiguous (fix them, or add --allow
 
 Add `--allow-partial` to write the matched values anyway (the exit code stays 1).
 
+## starforge graph
+
+Shows what a superstructure did in a match: the states it visited and how long each edge took
+([page 24](24-add-a-superstructure.md)). It reads the string keys `Superstructure/Current` and
+`Superstructure/Edge`; a slow edge (a long `max s`) is the first place to look for a mechanism that
+settles badly or a rule that blocks.
+
+```bash
+starforge graph match1.wpilog                 # path, one row per edge run, summary per edge
+starforge graph match1.wpilog --show-graph    # also the logged graph, as Mermaid
+```
+
+Output on the test log in `tools/tests/test_graph_command.py`:
+
+```text
+path: Stow (0.000) -> L4 (1.500) -> Stow (4.000)
+
+start s  edge          seconds  outcome
+-------  ------------  -------  -------
+0.500    Stow->L4      1.000    done
+3.000    L4->Stow      1.000    done
+5.000    Stow->Intake  0.000    open
+
+edge          runs  total s  max s
+------------  ----  -------  -----
+Stow->L4      1     1.000    1.000
+L4->Stow      1     1.000    1.000
+Stow->Intake  1     0.000    0.000
+```
+
 ## Older scripts
 
 Python 3 only, no packages:

@@ -97,8 +97,19 @@ missing, and what would answer it. When one is answered, move the answer to the 
 
 - **Kotlin trial.** Not decided whether to try Kotlin for the library. Would answer it: measure
   startup time and loop time of a Kotlin build on a roboRIO.
-- **Superstructure.** Not decided: our own state graph now, or WPILib Commands v3 later
-  ([page 12](12-decisions.md), D10).
+- **Superstructure on a robot.** Decided (D18) and tested in plain Java with the elevator and pivot
+  sims (`MantaLikeSuperstructureTest`), but `Superstructure`, its commands and the joint adapters
+  need HAL, so they have not run in robot sim or on a robot. Would answer it: switch Manta to it
+  ([page 24](24-add-a-superstructure.md#what-manta-changes-to-use-it)) and check a match log with
+  `starforge graph`.
+- **Superstructure rules are checked once per command.** A `SafetyConstraint` is checked before a
+  joint is commanded, not again while it moves; two joints in one parallel step rely on each
+  other's last goal. Not known: whether a continuous check (hold a joint mid-move) is needed on
+  real hardware with slower or lagging mechanisms.
+- **Per-edge timeouts and settle times.** `TransitionTiming` is one setting for every edge. A slow
+  climb edge may want its own timeout; not decided.
+- **Commands v3 API.** The move plan on [page 24](24-add-a-superstructure.md) assumes v3 keeps
+  mechanisms, command bodies and triggers *(inferred)*; check when WPILib publishes it.
 - **SysId helper.** Starforge has no SysId command; robots write their own
   ([page 4](04-tune-a-mechanism.md)).
 - **Remove `SteerStepResult`.** It is now a deprecated adapter over `StepResponse`; the library's

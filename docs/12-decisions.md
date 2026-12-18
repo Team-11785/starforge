@@ -92,6 +92,7 @@ replaces them.
 - **Why:** a state graph we own keeps elevator and wrist moves safe today; Commands v3 can replace
   it once it is stable *(inferred: Commands v3's status for 2026 was not checked)*.
 - **Consequences:** Starforge has no superstructure code yet. See [page 16](16-open-questions.md).
+  Replaced by D18.
 
 ## D11. The swerve drive lives in the library
 
@@ -184,3 +185,19 @@ replaces them.
   ([page 25](25-align-and-vision.md)). `VisionTrust` stays as a one-call adapter. The Limelight IO
   needs no vendor library; the PhotonVision classes need the photonlib vendordep. The 2027
   PhotonLib alpha is not taken.
+
+## D18. Our own superstructure state graph now, Commands v3 later
+
+- **Date:** 2026-12-19
+- **Decision:** Starforge has its own superstructure: states, a state graph with precomputed
+  shortest paths, per-edge joint order, safety rules, timeouts and homing
+  (`superstructure/`, [page 24](24-add-a-superstructure.md)), built on the 2026 WPILib command
+  library. It replaces D10. When WPILib Commands v3 is stable, only the thin command layer moves.
+- **Why:** an elevator with a wrist on its carriage needs safe ordering now, for the 2027 season,
+  and Commands v3 was not stable to build on *(inferred: its status was not checked)*. Keeping the
+  logic in a plain class (`GraphFollower`) makes it testable without HAL and independent of the
+  command library, so the later move costs only `Superstructure`, four commands and one trigger.
+- **Consequences:** robots define states and edges as data instead of composing
+  `MoveToHeight`/`MoveToAngle` groups; homing on first enable is part of the superstructure, so an
+  auto no longer schedules its own homing. Mechanism commands must not drive the same mechanisms
+  while the superstructure is in use.

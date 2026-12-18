@@ -30,6 +30,7 @@ Words used in the code and in this Book, in alphabetical order.
 | **Drive to pose** | Driving the robot to a field pose under motion profiles (`DriveToPoseController`, [page 25](25-align-and-vision.md)) |
 | **DriveInput** | What any controller gives the drive commands: forward, left and counter-clockwise in [-1, 1] (`input/DriveInput.java`) |
 | **Duty-cycle encoder** | An absolute encoder that reports its angle as a PWM pulse width on one DIO (REV Through Bore, MA3, CTRE Mag) |
+| **Edge (superstructure)** | A transition the superstructure may make between two states, with the order joints move in (`EdgePlan`) |
 | **Expo (Motion Magic Expo)** | A Motion Magic profile shaped by the kV/kA model instead of fixed velocity and acceleration (`ProfileShape.EXPONENTIAL`) |
 | **Feedback** | Voltage computed from the error between setpoint and measurement (kP, kD) |
 | **Feedback request** | What a subsystem holds to ask for an LED or rumble state: `setActive`, `activateFor`, `clear` (`FeedbackRequest`) |
@@ -38,8 +39,10 @@ Words used in the code and in this Book, in alphabetical order.
 | **FPGA time** | The roboRIO's microsecond clock. `FpgaClock` |
 | **Hardware limit** | A limit switch read by the Talon FX itself; it cuts output toward the switch in the Talon's own loop (`HardwareLimits`) |
 | **Held-piece sensor** | A simulated beam break or LaserCAN: says whether the sim holder has a piece (`HeldPieceSensor`) |
+| **Homing** | Driving a mechanism slowly into its hard stop and zeroing the encoder there (`HardStopHoming`). The superstructure homes on the first enable |
 | **Hysteresis** | A gap between the on and off thresholds so a reading near one does not flicker |
 | **IO layer** | The interface between a subsystem and its hardware (`ElevatorIO`). Has Real, Sim and None implementations |
+| **Joint (superstructure)** | One mechanism as the superstructure drives it: a goal, at-goal, position, hold (`SuperstructureJoint`) |
 | **kA** | Volts per unit/s² of acceleration |
 | **kD** | Volts per unit/s of velocity error |
 | **kG** | Volts to hold the mechanism against gravity (at horizontal for an arm) |
@@ -68,6 +71,7 @@ Words used in the code and in this Book, in alphabetical order.
 | **Quadrature encoder** | A relative encoder with two phase-shifted signals (A, B) on two DIOs. `RelativeEncoderIOQuadrature` |
 | **Reach time** | Time until a step first comes within tolerance (Starforge step test) |
 | **Reflected inertia** | Inertia seen at the wheel: its own plus its share of the robot's mass at the tread, m/N · r² (`DriveMotorModel`) |
+| **Re-plan** | What the superstructure does when the goal changes mid-edge: finish the edge, or go back along it if that is closer; never jump |
 | **Reject reason** | Why a vision pose was dropped, logged per pose (`RejectReason`) |
 | **Replay** | See deterministic replay |
 | **Rise time** | Time from 10% to 90% of a step (`starforge track`) |
@@ -81,6 +85,10 @@ Words used in the code and in this Book, in alphabetical order.
 | **Slip current** | The drive stator current at which the wheels start to slip; Tuner X uses it as the drive current limit |
 | **Soft limit** | A position the controller will not drive past (`SoftLimits`) |
 | **Stator current** | Current through the motor windings; sets torque. Limited per motor (`CurrentLimits`) |
+| **Safety constraint** | A rule checked before a superstructure joint moves, such as "the pivot is stowed below 0.4 m" (`SafetyConstraint`) |
+| **State graph** | The superstructure's states (nodes) and allowed transitions (edges); requests follow its shortest path (`StateGraph`) |
+| **Superstructure** | The mechanisms above the drivetrain moved together as one (`superstructure/Superstructure.java`, [page 24](24-add-a-superstructure.md)) |
+| **Superstructure state** | A named pose with one goal per joint, such as Stow or L4 (`SuperstructureState`) |
 | **Supply current** | Current drawn from the battery |
 | **Swerve drive** | A drivetrain whose wheels each steer, so the robot moves in any direction while turning (`swerve/Drive.java`, [page 21](21-add-a-swerve-drive.md)) |
 | **SysId** | WPILib's system identification: run voltage ramps and steps, then fit kS, kV, kA (kG) |

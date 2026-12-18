@@ -9,7 +9,7 @@ the ideas one at a time), mentors who review code and tune mechanisms, and AI co
 14 holds their rules, the same text as `CLAUDE.md`).
 
 **How to read it.** New to Starforge: read pages 1, 2 and 3 in order (page 21 for a swerve drive),
-then the page for your task.
+then the page for your task (page 24 to move several mechanisms together).
 Looking for code: start at the [code map](09-code-map.md) (page 9, generated from the source).
 Every page is a reference with evidence inline: a file and line (`Elevator.java:32`, library paths
 are relative to `starforge-lib/src/main/java/org/team11785/starforge/`) or a test name
@@ -22,7 +22,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 
 ## Contents
 
-### Part 1: Using Starforge (pages 1-7, 21, 22, 23 and 25)
+### Part 1: Using Starforge (pages 1-7 and 21-25)
 
 | # | Page | Covers |
 | --- | --- | --- |
@@ -32,6 +32,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | 21 | [Add a swerve drive](21-add-a-swerve-drive.md) | TunerSwerve wiring, the gyro list, maple-sim, tuning tests T1/T3/T4, SysId, PathPlanner, `StarforgeAutoLogOutputs.allow()` |
 | 22 | [Add a sensor](22-add-a-sensor.md) | Distance sensors, absolute and relative encoders, limit switches; seed and check vs roboRIO-side control; piece detection from distance |
 | 23 | [Add LEDs and driver feedback](23-add-leds-and-feedback.md) | LED strip, CANdle or Blinkin through a priority arbiter; built-in robot status states; controller rumble; AdvantageScope keys; allocation and timing |
+| 24 | [Add a superstructure](24-add-a-superstructure.md) | States, a state graph and safety rules that move an elevator, pivot and roller together; boot homing, re-home, `starforge graph` |
 | 25 | [Align and vision](25-align-and-vision.md) | Cameras, vision rejection and std-dev rules with the math, tuning trust, drive-to-pose and align assist wiring, AdvantageScope layout |
 | 4 | [Tune a mechanism](04-tune-a-mechanism.md) | The tuning loop: model gains, step test, SysId, `starforge fit`, `saveback`, `track` |
 | 5 | [Use the tools](05-use-the-tools.md) | Every `starforge` command with a real run and its output; the older log scripts |
@@ -46,7 +47,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | 9 | [Code map](09-code-map.md) | Generated: every package with its purpose, files and tests; "start here by topic" |
 | 10 | [Where is X?](10-where-is-x.md) | Task to file, for every package and tool |
 | 11 | [Phoenix and sim internals](11-phoenix-and-sim-internals.md) | Talon FX configuration and signals; the simulated motor controller, limits, plants and profiles |
-| 12 | [Decisions](12-decisions.md) | Decision log: name, scope, Java, Maven, licensing, tools, maple-sim, heading, steer gains, superstructure, swerve in the library, Tuner X adapter, optional vendordeps, LED and rumble arbiter, seed and check, hardware limits, vision and align in the library |
+| 12 | [Decisions](12-decisions.md) | Decision log: name, scope, Java, Maven, licensing, tools, maple-sim, heading, steer gains, superstructure (D10, replaced by D18), swerve in the library, Tuner X adapter, optional vendordeps, superstructure state graph (D18), LED and rumble arbiter, seed and check, hardware limits, vision and align in the library |
 | 13 | [Java API](13-java-api.md) | The generated Javadoc reference and how it is built |
 | 14 | [For AI agents](14-for-ai-agents.md) | The `CLAUDE.md` rules: commands, coding rules, traps, how to verify, commit style |
 
@@ -63,7 +64,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | --- | --- | --- |
 | 17 | [A. Config records](17-appendix-config-records.md) | Every config record, every field, its unit |
 | 18 | [B. Logged keys](18-appendix-logged-keys.md) | Every key each mechanism, the step test and the swerve drive log |
-| 19 | [C. CLI flags](19-appendix-cli-flags.md) | Every flag of `fit`, `track`, `saveback`, `keys`, defaults and exit codes |
+| 19 | [C. CLI flags](19-appendix-cli-flags.md) | Every flag of `fit`, `track`, `saveback`, `keys`, `graph`, defaults and exit codes |
 | 20 | [D. Motor catalog](20-appendix-motor-catalog.md) | The motors `starforge fit --motor` knows, and how the library models motors |
 
 ## Keep the Book true

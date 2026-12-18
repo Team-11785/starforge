@@ -256,7 +256,8 @@ small class in the robot that implements `PieceSensorIO` (see its Javadoc).
 | A CANcoder on the pivot | `PivotEncoder.fusedCANcoder(id, magnetOffset, clockwisePositive)` as the config's 11th field |
 | Supply lower limit | `new CurrentLimits(stator, 80, 40, 1.5)` |
 | Torque-current FOC (Phoenix Pro) | `ControlOutput.TORQUE_CURRENT_FOC` as `MotorGroupConfig`'s 6th field; gains in amps |
-| Home against a hard stop | `new HomeToHardStop(elevator, new HomingSettings(-1.5, 20, 0.01, 5, 0))` |
+| Home against a hard stop | `new HomeToHardStop(elevator, new HomingSettings(-1.5, 20, 0.01, 5, 0), 2.0)` (the timeout is optional; it raises an alert) |
+| Move an elevator and a wrist together safely | a superstructure, [page 24](24-add-a-superstructure.md) |
 | Slow profile while holding a piece | `new UseMotionConstraints(elevator, SLOW_MOTION)`; switch back with the config's `motion()` |
 | Live tuning | `new Elevator(config, io, poses, new DriverStationEnableState(), MechanismTuning.live("Elevator", config.gains(), config.motion(), new LoggedTunableNumbers()))` |
 | Realistic sim | `new ElevatorIOSim(config, env, SimPlantOptions.withFriction(new SimFriction(0.2, 0.05)).withMismatch(new PlantMismatch(1.2, 1.1)))` |

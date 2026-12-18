@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repo. People read the same rul
 Starforge (`docs/`, page 14).
 
 **Start here:** `docs/09-code-map.md` (generated) to find files, then read only what you need. The
-Book home is `docs/index.md`; how-tos are pages 3-7, 21 (swerve) 23 (LEDs) and 25 (align and vision), internals page 11, open questions page 16.
+Book home is `docs/index.md`; how-tos are pages 3-7, 21 (swerve), 22 (sensors), 23 (LEDs), 24 (superstructure) and 25 (align and vision), internals page 11, open questions page 16.
 
 ## What this repo is
 
@@ -12,7 +12,7 @@ Starforge is FRC team 11785 Orion's robot-code suite. `starforge-lib/` is a pure
 robot-independent building blocks (generic elevator, pivot, roller and flywheel with Talon FX / Sim
 / None IO, a 1 kHz simulated motor controller, feedforward from the motor model, step tests, loop
 timing, heading fallback, AprilTag vision with rejection and trust strategies, drive-to-pose). `tools/` is a Python package with the
-`starforge` command (`fit`, `track`, `saveback`, `keys`) plus two older dependency-free scripts. The first
+`starforge` command (`fit`, `track`, `saveback`, `keys`, `graph`) plus two older dependency-free scripts. The first
 user is the Orion swerve robot; the repo is private for now.
 
 ## Build and test
@@ -65,6 +65,7 @@ comments, docstrings only for non-obvious constraints; layers depend downward on
 | `starforge-lib/src/main/java/org/team11785/starforge/mechanism/` | `elevator`, `pivot`, `roller`, `flywheel` (+ `io`), `config`, `model`, `sim`, `mount`, `command`, `steptest` |
 | `.../starforge/hardware/phoenix/` | `TalonFXMotorGroup`, `TalonFXConfigFactory`, `PhoenixSignals` |
 | `.../starforge/{diagnostics,heading,input,tuning,vision}/` | loop timing, heading sources, `DriveInput` and joystick shaping, characterization math, vision |
+| `.../starforge/superstructure/` | states, state graph, safety rules, homing gate, `Superstructure` subsystem and commands |
 | `.../starforge/swerve/` | the swerve drive: `Drive`, `SwerveDriveFactory`, `tuner.TunerSwerve`, IOs, maple-sim, tuning tests, PathPlanner |
 | `.../starforge/feedback/` | LEDs (`led`: arbiter, patterns, AddressableLED / CANdle / Blinkin IO, built-in status states) and controller `rumble`, all through `FeedbackRequest`s |
 | `.../starforge/simulation/gamepiece/` | season-free maple-sim game pieces: intake zone, holder, launcher |

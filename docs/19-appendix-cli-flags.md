@@ -76,6 +76,18 @@ Paths are Java files or folders.
 Exit code: 0 when every name matched exactly once, 1 when any is unmatched or ambiguous, 2 on bad
 input.
 
+## `starforge graph LOG`
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--prefix KEY` | `RealOutputs/Superstructure` | where the `Current`, `Edge` and `Graph` keys are |
+| `--show-graph` | off | also print the logged `Graph` text (Mermaid) |
+
+Prints the visited path (`State (time s) -> ...`), one row per edge run (`start s`, `edge`,
+`seconds`, `outcome`: `done` when `Current` became the edge's end, `stopped` when it did not, `open`
+when the log ended on the edge) and a summary per edge (`runs`, `total s`, `max s`). Exit code: 0,
+or 2 when the keys are missing.
+
 ## Older scripts
 
 | Script | Arguments | Exit code |
