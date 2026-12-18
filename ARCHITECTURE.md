@@ -2,32 +2,37 @@
 
 ## What belongs here
 
-Only code that is true for any robot: math, trust rules, parsing, timing and strategy interfaces.
-Anything that knows about a specific drivetrain, motor controller, CAN id, `Constants` or a
-robot's IO classes stays in the robot repo. When a class mixes both, the library keeps the
-interface and the robot keeps the implementation (for example, `GyroHeading` stays in the robot
-and implements `HeadingSource`).
+Only code that is true for any robot: math, trust rules, parsing, timing, strategy interfaces, and
+whole subsystems that every robot of a kind needs (the swerve drive, generic mechanisms). Anything
+that knows a specific robot's CAN ids, gear ratios, gains, `Constants` or generated `TunerConstants`
+stays in the robot repo and is passed in through config records and constructors. When a choice is
+robot-specific (which gyros are fitted, which motors, which season's field), the library takes it as
+a parameter: a `NamedGyro` list, a `DCMotor`, a `SimulatedArena`.
 
 ## Package layout
 
 ```
 org.team11785.starforge
-├── diagnostics          loop timing
+├── diagnostics          loop timing; StarforgeAutoLogOutputs lets AdvantageKit read library @AutoLogOutputs
 │   ├── TimedStage               interface: a stage with a log key (robots use an enum)
 │   ├── StageDurationRecorder    strategy: where durations go
 │   ├── AdvantageKitStageRecorder   records to AdvantageKit outputs
 │   ├── LoopStageTimer           times stages with no allocation per loop
 │   ├── MicrosecondClock         strategy: time source
 │   └── FpgaClock                roboRIO FPGA time
-├── hardware.phoenix     Talon FX plumbing shared by every mechanism IO
+├── field                AllianceFlip: are we red?
+├── hardware.phoenix     Phoenix plumbing shared by every mechanism and the swerve drive
 │   ├── PhoenixSignals, PhoenixSignalGroup   one refreshAll per CAN bus per loop
-│   ├── PhoenixSettings, PhoenixContext      FOC and signal rates, handed to IO constructors
+│   ├── PhoenixSettings, PhoenixContext      FOC, signal rates and the odometry thread, one context
+│   ├── PhoenixOdometryThread, QueueDrain    high-rate samples into queues, drained once per loop
+│   ├── PhoenixRetry             config/position calls retried while the bus boots; a
+│   │                            RetryFailureAlarm (AlertRetryFailureAlarm) when they all fail
 │   ├── TalonFXMotorGroup        leader + FollowerMotor (TalonFXFollower / NoFollower)
 │   ├── TalonFXConfigFactory     config records -> TalonFXConfiguration in mechanism rotations
 │   ├── TalonFXLiveConfig        non-blocking slot / Motion Magic applies for live tuning
 │   ├── MotionMagicRequest       strategy: trapezoid or Expo, voltage or torque current, per slot
 │   ├── VelocityRequest          strategy: VelocityVoltage or VelocityTorqueCurrentFOC
-│   └── SensorConfigRetry        CANcoder / CANrange config retries
+│   └── PhoenixAttempt           one retried call: TalonFX / CANcoder / CANrange configuration
 ├── mechanism
 │   ├── config           records: CanMotorIds, Gearbox, CurrentLimits, MotorGroupConfig,
 │   │                    MechanismGains, MotionConstraints, ProfileShape, SoftLimits, MechanismUnits;
@@ -62,16 +67,46 @@ org.team11785.starforge
 │   ├── HeadingSource            strategy interface
 │   ├── EncoderHeading           wheel-only heading
 │   ├── FallbackHeading          primary with jump-free fallback
+│   ├── HeadingChain             [a, b] + last resort -> nested FallbackHeadings
 │   └── T265Trust                when a T265 reading can be used
 ├── input
-│   └── JoystickShaping          round deadband + squared response
+│   ├── DriveInput               strategy: forward, left, counter-clockwise in [-1, 1]
+│   ├── XboxDriveInput           an Xbox pad as a DriveInput
+│   ├── ShapedDriveInput         round deadband + squared response, allocation-free
+│   └── JoystickShaping          the same shaping on raw values
+├── simulation.gamepiece season-free maple-sim game pieces (arena and piece type passed in)
+│   ├── IntakeZone               strategy: BumperIntakeZone (maple-sim intake on a bumper side)
+│   ├── IntakeToHolderFeed       zone -> PieceTravel -> PieceHolder (a HeldPieceSensor)
+│   └── PieceLauncher            LaunchKinematics + ProjectileFactory -> maple-sim projectile
 ├── tuning               characterization math (no hardware)
 │   ├── StepResponseTracker, StepResponse (SteerStepResult: deprecated adapter)
 │   ├── StepErrorMeasure         strategy: WrappedDegreesError, LinearError
 │   ├── WheelRadiusCorrection, SpinWheelRadius, DistanceFromStart
 │   ├── TurnCounter, SpinCorrection
 │   └── FeedforwardFit, FeedforwardGains
+├── swerve               the swerve drive (see "Swerve" below)
+│   ├── Drive                    facade commands talk to; Module; DriveConfig; ModuleCorner
+│   ├── SwerveDriveFactory       IOs + NamedGyro list -> Modules, heading chain, odometry, Drive
+│   ├── odometry                 SwerveOdometry (pose estimator over high-rate samples)
+│   ├── heading                  GyroHeading: a GyroIO as a HeadingSource, logged as Drive/Gyro/<name>
+│   ├── io                       ModuleIO, GyroIO, @AutoLog inputs, None (replay)
+│   │   ├── phoenix              ModuleIOTalonFX, ModuleIOTalonFXS, GyroIOPigeon2, GyroMountPose
+│   │   ├── t265                 GyroIOT265 (t265-bridge over NetworkTables)
+│   │   └── navx                 GyroIONavX (Studica)
+│   ├── steer                    SteerGains, SteerExpoLimits, SteerExpoConstants, SteerControlSpec
+│   ├── sim                      maple-sim: MapleDrivetrainFactory, SimulatedField, ModuleIOSim,
+│   │                            GyroIOSim, SubTickSteerController, WrappedExponentialSetpoint,
+│   │                            SteerMotorModel, DriveMotorModel, ChassisPhysics, SimDriveGains,
+│   │                            SimOdometryTimestamps, LoopVoltageAverage, AveragingMotorController
+│   ├── tuner                    TunerSwerve: Tuner X TunerConstants -> every config above;
+│   │                            DriveFeedforwardCheck (startup gain sanity check)
+│   ├── command                  JoystickDrive, DriveAtAngle, StopWithX, PointModules, ResetHeading
+│   ├── characterization         DriveSysId, SteerSysId, FeedforwardCharacterization,
+│   │                            WheelRadiusSpinCharacterization and their loggers
+│   ├── tuning                   T1 SteerStepTest, T3 WheelRadiusTapeTest, T4 TenSpinTest
+│   └── pathplanner              PathPlannerSetup + one class per AutoBuilder callback, LocalADStarAK
 └── vision
+    ├── RobotPoseSource          where the robot really is (the sim's true pose)
     ├── PoseObservation, PoseObservationType
     ├── trust
     │   ├── VisionTrust          accept/reject + std devs (AdvantageKit template rules)
@@ -95,6 +130,27 @@ gravity load (tilted mast, an arm's real center of mass, the parent mechanism's 
 acceleration), optional friction and model mismatch. Brake and coast are simulated.
 SparkMax IO is not written yet; the IO interfaces and config records hold nothing Phoenix-specific.
 
+## Swerve
+
+`Drive` is the only class commands see. `SwerveDriveFactory.create(moduleIOs, gyros, config, lock)`
+builds it the same way for real, sim and replay, so replay stays faithful: only the IO objects
+differ. Heading comes from the first connected gyro in the `NamedGyro` list and from the wheels
+when none are (`HeadingChain` over `FallbackHeading`). Log keys are fixed by the library:
+`Drive/Module<N>`, `Drive/Gyro/<name>`, `SwerveStates/*`, `SwerveChassisSpeeds/*`, `Odometry/Robot`.
+
+A robot plugs its Tuner X `TunerConstants` in through `tuner.TunerSwerve`, which gives the
+`DriveConfig`, the Talon FX module IOs, the Pigeon 2, the sim module spec and the steer control the
+sim copies. Nothing in the library reads `TunerConstants` itself. The sim steer loop runs the real
+Slot0 gains and Motion Magic Expo profile on every 1 kHz physics sub-tick, so steer tuning done in
+sim carries over. `SimulatedField` is the only place that touches maple-sim's static arena. The sim
+logs each module's applied volts as the time-weighted average over the loop's sub-ticks
+(`LoopVoltageAverage`); the real Talon logs one sampled `MotorVoltage`.
+
+Driver commands read a `DriveInput`, so any controller works; `XboxDriveInput` adapts an Xbox pad.
+
+`Drive` uses `@AutoLogOutput`, which AdvantageKit only reads in allowed packages: the robot calls
+`StarforgeAutoLogOutputs.allow()` in its `Robot` constructor.
+
 ## Rules
 
 - Pure Java 17. No lambdas or method references unless an external API forces it.
@@ -107,8 +163,9 @@ SparkMax IO is not written yet; the IO interfaces and config records hold nothin
   (`MicrosecondClock`, `StageDurationRecorder`, `HeadingSource`), not into branches.
 - Code that runs every loop must not allocate per call. Where a convenience method allocates, an
   allocation-free form sits next to it (`LimelightBotpose.fillOrientation`).
-- WPILib, the WPILib command library, AdvantageKit and Phoenix 6 are `compileOnly`; the robot
-  supplies them.
+- WPILib, the WPILib command library, AdvantageKit, Phoenix 6, maple-sim, PathPlannerLib and
+  Studica are `compileOnly`; the robot supplies them through its vendordeps.
+- New packages get a `package-info.java` saying what they hold.
 - Tests use JUnit 5 and must not need WPILib native libraries.
 
 # Tools architecture

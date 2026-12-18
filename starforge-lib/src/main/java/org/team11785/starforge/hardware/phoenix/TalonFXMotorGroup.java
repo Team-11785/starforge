@@ -28,8 +28,10 @@ import org.team11785.starforge.mechanism.config.ProfileShape;
 public class TalonFXMotorGroup {
   private static final double DISCONNECT_DEBOUNCE_SECONDS = 0.5;
   private static final int FIRST_SLOT = 0;
+  private static final String LEADER_KIND = "Talon FX";
 
   private final TalonFX leader;
+  private final PhoenixRetry retry;
   private final FollowerMotor follower;
   private final StatusSignal<Angle> position;
   private final StatusSignal<AngularVelocity> velocity;
@@ -62,7 +64,8 @@ public class TalonFXMotorGroup {
     CanMotorIds ids = motors.ids();
     boolean useFoc = phoenix.settings().useFoc();
     leader = new TalonFX(ids.leaderId(), new CANBus(ids.busName()));
-    PhoenixRetry.applyConfiguration(leader, configuration);
+    retry = PhoenixRetry.forDevice(LEADER_KIND, ids.leaderId(), ids.busName());
+    retry.applyConfiguration(leader, configuration);
     follower = createFollower(motors, phoenix);
     voltageRequest = new VoltageOut(0.0).withEnableFOC(useFoc);
     homingVoltageRequest = new VoltageOut(0.0).withEnableFOC(useFoc).withIgnoreSoftwareLimits(true);
@@ -115,7 +118,7 @@ public class TalonFXMotorGroup {
   }
 
   public void resetPosition(double mechanismRotations) {
-    PhoenixRetry.setPosition(leader, mechanismRotations);
+    retry.setPosition(leader, mechanismRotations);
   }
 
   public boolean leaderConnected() {

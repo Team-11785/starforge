@@ -25,8 +25,13 @@ missing, and what would answer it. When one is answered, move the answer to the 
   `compileOnly` like Phoenix.
 - **SparkMax and other controllers.** Only Talon FX IOs exist ([page 6](06-add-an-io-implementation.md)).
   Whether Orion will use REV motors is open.
-- **Phoenix setup failures are silent.** `PhoenixRetry` gives up after 5 tries without reporting
-  (`PhoenixRetry.java:8`). Missing: an alert or log entry when a configuration was never applied.
+- **Orion's drive kV units.** Known: the library sets the drive `SensorToMechanismRatio` to the
+  drive ratio, so drive Slot0 is per wheel rotation, and the startup check prints an expected kV of
+  0.879 V/(rot/s) for Orion's Kraken X60 at 7.36:1 while `TunerConstants` has 0.124 (a per-rotor
+  figure). Missing: which one the real Talons need. Would answer it: drive SysId on the robot, then
+  `starforge fit`.
+- **Drive wheel inertia.** The robot passes 0.025 kg·m² (the AdvantageKit template's figure) to
+  `DriveMotorModel`; nobody has measured it. The robot mass dominates the expected kA anyway.
 
 ## Simulation
 
@@ -40,6 +45,21 @@ missing, and what would answer it. When one is answered, move the answer to the 
 - **maple-sim pin.** Robots stay on 0.4.0-beta because the newer published URL points at a missing
   jar ([page 12](12-decisions.md), D7). Would answer it: check each new maple-sim release.
 
+- **Mechanism sim volts are the last sub-step.** The swerve sim now logs loop-average volts
+  (`LoopVoltageAverage`), but the mechanism sims still log the last 1 ms sub-step's volts
+  (`SimMotorDriver.appliedVolts`, [appendix B](18-appendix-logged-keys.md)). The twin check on an
+  elevator or pivot sim may see the same steer-like misfit.
+- **Drive twin misses by about 13 rad/s.** With the steer volts fixed the steer twin fits
+  (R² 0.94-0.996), but `starforge twin --swerve` still misses the drive by ~13 rad/s rms with a
+  +30% speed bias, with either the old params or the `DriveMotorModel` gains. Known: a
+  single-wheel model ignores maple-sim's chassis dynamics, wheel slip and wall contacts. Missing: a
+  drive twin model that shares one body between the four wheels.
+- **Game-piece bridge untried on a robot.** `simulation.gamepiece` is unit-tested but no robot uses
+  it yet; Manta still has its own `CoralSimulation`. Season scoring targets go in a custom
+  `ProjectileFactory` *(inferred: not tried with `ReefscapeCoralOnFly`)*.
+- **`PhoenixRetry` alerts stay up.** An alert raised at boot stays set for the whole run even if a
+  later retry succeeds. Probably right for setup calls; not decided.
+
 ## Design
 
 - **Kotlin trial.** Not decided whether to try Kotlin for the library. Would answer it: measure
@@ -48,14 +68,16 @@ missing, and what would answer it. When one is answered, move the answer to the 
   ([page 12](12-decisions.md), D10).
 - **SysId helper.** Starforge has no SysId command; robots write their own
   ([page 4](04-tune-a-mechanism.md)).
-- **Remove `SteerStepResult`.** It is now a deprecated adapter over `StepResponse`, kept so the
-  robot's steer step test still compiles. Delete it once the robot calls `response()`.
+- **Remove `SteerStepResult`.** It is now a deprecated adapter over `StepResponse`; the library's
+  `SteerStep` uses `response()`. It stays only for robot code that still calls
+  `StepResponseTracker.result()`. Delete both once no robot does.
 - **Two feedforward fits.** `tuning/FeedforwardFit` (kS, kV per rad/s, on the robot) and
-  `starforge fit` (kS, kV, kA, kG, in the log's units) overlap.
-- **`FallbackHeading` starts at zero.** It begins with `usingPrimary = false`
-  (`heading/FallbackHeading.java:13`), so the first sample with the primary connected re-seeds and
-  the output starts at 0 instead of the primary's raw heading. `HeadingSource` asks for a raw heading.
-  Probably fine because odometry zeroes the heading, but not documented as intended.
+  `starforge fit` (kS, kV, kA, kG, in the log's units) overlap. When to use which is written down
+  on [page 5](05-use-the-tools.md); merging them is still open.
+- **`PieceSensorIO` and the game-piece bridge.** `mechanism.roller.io.PieceSensorIO` reads a real
+  or simulated sensor for a roller; the sim game-piece bridge exposes its own `HeldPieceSensor` so
+  the two do not depend on each other. An adapter that sets a `PieceSensorIOSim` from a
+  `HeldPieceSensor` is still to write.
 - **Subsystem behaviour is not unit tested.** Hold-on-enable, the NaN goal after
   `Flywheel.runVoltage`, homing and live tuning are tested through their logic classes and the IO
   sims, but `Elevator`, `PivotArm`, `Roller`, `Flywheel` and the commands need HAL and the command
@@ -63,9 +85,4 @@ missing, and what would answer it. When one is answered, move the answer to the 
 
 ## Tools
 
-- **`check_health.py` only knows drive motors.** It reads temperatures from
-  `Drive/ModuleN/(Drive|Turn)TempCelsius` (`tools/logcheck/check_health.py:29`). Starforge mechanisms
-  log `<Name>/TemperatureCelsius`, which it does not check.
-- **`saveback --write` with failures.** It writes the matched values even when other names are
-  unmatched or ambiguous (`tools/starforge_tools/cli/saveback_command.py:77`).
 - **NIS and shot maps** are planned tools ([page 12](12-decisions.md), D6) with no design yet.

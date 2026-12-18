@@ -1,0 +1,54 @@
+package org.team11785.starforge.hardware.phoenix;
+
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.util.Units;
+import java.util.Queue;
+
+/**
+ * Empties an odometry-thread queue into an array. Takes only the samples present when it starts, so
+ * a sample the thread adds meanwhile waits for the next loop instead of being lost.
+ */
+public final class QueueDrain {
+  private QueueDrain() {}
+
+  public static double[] toDoubles(Queue<Double> queue) {
+    double[] values = new double[queue.size()];
+    for (int i = 0; i < values.length; i++) {
+      values[i] = queue.poll();
+    }
+    return values;
+  }
+
+  public static double[] rotationsToRadians(Queue<Double> rotationsQueue) {
+    double[] radians = new double[rotationsQueue.size()];
+    for (int i = 0; i < radians.length; i++) {
+      radians[i] = Units.rotationsToRadians(rotationsQueue.poll());
+    }
+    return radians;
+  }
+
+  public static Rotation2d[] rotationsToRotation2d(Queue<Double> rotationsQueue) {
+    Rotation2d[] angles = new Rotation2d[rotationsQueue.size()];
+    for (int i = 0; i < angles.length; i++) {
+      angles[i] = Rotation2d.fromRotations(rotationsQueue.poll());
+    }
+    return angles;
+  }
+
+  public static Rotation2d[] degreesToRotation2d(Queue<Double> degreesQueue) {
+    Rotation2d[] angles = new Rotation2d[degreesQueue.size()];
+    for (int i = 0; i < angles.length; i++) {
+      angles[i] = Rotation2d.fromDegrees(degreesQueue.poll());
+    }
+    return angles;
+  }
+
+  /** For gyros like the NavX whose yaw grows clockwise: each sample is negated. */
+  public static Rotation2d[] clockwiseDegreesToRotation2d(Queue<Double> degreesQueue) {
+    Rotation2d[] angles = new Rotation2d[degreesQueue.size()];
+    for (int i = 0; i < angles.length; i++) {
+      angles[i] = Rotation2d.fromDegrees(-degreesQueue.poll());
+    }
+    return angles;
+  }
+}

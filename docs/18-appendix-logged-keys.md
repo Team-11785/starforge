@@ -91,3 +91,80 @@ Logged by any `StepTestable` mechanism under `<Name>/StepTest/` (`MeasureStepRes
 Each `TimedStage` is recorded by `AdvantageKitStageRecorder` under its own `logKey()` in
 milliseconds, for example `LoopTime/CommandsMs` (`diagnostics/TimedStage.java`).
 `tools/logcheck/check_health.py` looks for `RealOutputs/LoopTime/<Name>Ms` and a `Total` stage.
+
+## Swerve drive
+
+Logged by `Drive`, `Module`, `GyroHeading` and their helpers (`swerve/`). The three
+`@AutoLogOutput` keys marked *auto* only appear when the robot calls
+`StarforgeAutoLogOutputs.allow()` ([page 21](21-add-a-swerve-drive.md#step-1-let-advantagekit-log-the-library)).
+
+### Module inputs (`ModuleIOInputs`, `Drive/Module<N>/`, N = 0 to 3)
+
+| Key | Unit | Notes |
+| --- | --- | --- |
+| `Drive/Module<N>/DriveConnected`, `TurnConnected`, `TurnEncoderConnected` | bool | a disconnected device raises an error alert |
+| `Drive/Module<N>/DrivePositionRad` | rad of the wheel | |
+| `Drive/Module<N>/DriveVelocityRadPerSec` | rad/s of the wheel | |
+| `Drive/Module<N>/DriveAppliedVolts` | V | sim: average over the loop's sub-ticks; real: one sampled `MotorVoltage` |
+| `Drive/Module<N>/DriveCurrentAmps`, `TurnCurrentAmps` | A, stator | |
+| `Drive/Module<N>/DriveTempCelsius`, `TurnTempCelsius` | °C | not set in sim |
+| `Drive/Module<N>/TurnAbsolutePosition`, `TurnPosition` | `Rotation2d` | |
+| `Drive/Module<N>/TurnVelocityRadPerSec` | rad/s of the module | |
+| `Drive/Module<N>/TurnAppliedVolts` | V | sim: average over the loop's sub-ticks; real: one sampled `MotorVoltage` |
+| `Drive/Module<N>/OdometryTimestamps` | s, `double[]` | one per high-rate sample this loop |
+| `Drive/Module<N>/OdometryDrivePositionsRad` | rad, `double[]` | |
+| `Drive/Module<N>/OdometryTurnPositions` | `Rotation2d[]` | |
+
+### Gyro inputs (`GyroIOInputs`, `Drive/Gyro/<name>/`)
+
+| Key | Unit |
+| --- | --- |
+| `Drive/Gyro/<name>/Connected` | bool; false raises an error alert |
+| `Drive/Gyro/<name>/YawPosition` | `Rotation2d` |
+| `Drive/Gyro/<name>/YawVelocityRadPerSec` | rad/s |
+| `Drive/Gyro/<name>/OdometryYawTimestamps` | s, `double[]` |
+| `Drive/Gyro/<name>/OdometryYawPositions` | `Rotation2d[]` |
+
+### Drive outputs
+
+| Key | Kind | Unit |
+| --- | --- | --- |
+| `Odometry/Robot` | output, *auto* | `Pose2d` |
+| `SwerveStates/Measured` | output, *auto* | `SwerveModuleState[]` |
+| `SwerveChassisSpeeds/Measured` | output, *auto* | `ChassisSpeeds`, robot-relative |
+| `SwerveStates/Setpoints` | output | `SwerveModuleState[]`, empty when stopped |
+| `SwerveStates/SetpointsOptimized` | output | `SwerveModuleState[]` after optimizing |
+| `SwerveChassisSpeeds/Setpoints` | output | `ChassisSpeeds`, discretized |
+| `Odometry/Trajectory`, `Odometry/TrajectorySetpoint` | output | PathPlanner's active path and target pose |
+| `FieldSimulation/RobotPosition` | output, sim only | the maple-sim body's true `Pose2d` |
+
+### Drive model check (`DriveFeedforwardCheck`, logged once at startup)
+
+| Key | Unit |
+| --- | --- |
+| `Drive/Model/ExpectedKvVoltsPerRotPerSec` | V per wheel rot/s, from the motor |
+| `Drive/Model/ExpectedKaVoltsPerRotPerSecSq` | V per wheel rot/s², from the motor and the robot mass |
+| `Drive/Model/ReflectedInertiaKgMetersSquared` | kg·m² per wheel |
+| `Drive/Model/ConfiguredKsVolts`, `ConfiguredKvVoltsPerRotPerSec`, `ConfiguredKaVoltsPerRotPerSecSq` | the drive Slot0 gains |
+| `Drive/Model/SimFrictionVolts` | V, Tuner X `DriveFrictionVoltage` |
+| `Drive/Model/FrictionMissingFromGains` | bool; true also raises a warning alert |
+
+### Characterization and tuning tests
+
+| Key | Unit |
+| --- | --- |
+| `Drive/SysIdState`, `Drive/SteerSysIdState` | SysId routine state string |
+| `Drive/SteerSysId/Module<N>/PositionRotations`, `VelocityRotationsPerSec`, `AppliedVolts` | mechanism rot, rot/s, V |
+| `Tuning/SteerStep/SetpointDegrees` | ° (T1) |
+| `Tuning/SteerStep/Module<N>/ActualDegrees`, `ReachSeconds`, `SettleSeconds`, `OvershootDegrees`, `Pass` | °, s, s, °, bool |
+| `Tuning/WheelRadiusTape/OdometryDistanceMeters`, `MeasuredDistanceMeters`, `CurrentWheelRadiusMeters`, `CorrectedWheelRadiusMeters` | m (T3) |
+| `Tuning/TenSpin/TotalHeadingDegrees`, `TargetDegrees`, `HeadingErrorDegrees`, `EyeOffsetDegrees`, `CorrectionFactor` | °, ratio (T4) |
+
+## Alerts
+
+| Text | From |
+| --- | --- |
+| `<device>: <call> failed after 5 tries (<status>)` (error) | `AlertRetryFailureAlarm`, when `PhoenixRetry` gives up on a configuration or position call; also printed to the Driver Station console |
+| `Drive kS is 0 but the sim drive friction is ... V` (warning) | `DriveFeedforwardCheck.report()` |
+| `Disconnected <device> on module <N>.` (error) | `Module` |
+| `<name> gyro disconnected.` (error) | `GyroHeading` |

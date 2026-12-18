@@ -6,7 +6,8 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
-import org.team11785.starforge.hardware.phoenix.SensorConfigRetry;
+import org.team11785.starforge.hardware.phoenix.CANcoderConfigurationAttempt;
+import org.team11785.starforge.hardware.phoenix.PhoenixRetry;
 import org.team11785.starforge.mechanism.pivot.PivotConfig;
 import org.team11785.starforge.mechanism.pivot.PivotEncoder;
 
@@ -16,12 +17,19 @@ import org.team11785.starforge.mechanism.pivot.PivotEncoder;
  * between the rotor and the CANcoder for fusing.
  */
 final class PivotCANcoderFeedback {
+  private static final String ENCODER_KIND = "Pivot CANcoder";
+  private static final String APPLY_CONFIGURATION = "applying the configuration";
+
   private PivotCANcoderFeedback() {}
 
   static void attach(TalonFXConfiguration configuration, PivotConfig config) {
     PivotEncoder encoder = config.encoder();
-    CANcoder cancoder = new CANcoder(encoder.canId(), new CANBus(config.motors().ids().busName()));
-    SensorConfigRetry.apply(cancoder, cancoderConfiguration(encoder));
+    String busName = config.motors().ids().busName();
+    CANcoder cancoder = new CANcoder(encoder.canId(), new CANBus(busName));
+    PhoenixRetry.forDevice(ENCODER_KIND, encoder.canId(), busName)
+        .retry(
+            APPLY_CONFIGURATION,
+            new CANcoderConfigurationAttempt(cancoder, cancoderConfiguration(encoder)));
     configuration.Feedback.FeedbackRemoteSensorID = encoder.canId();
     configuration.Feedback.FeedbackSensorSource = sensorSource(encoder);
     configuration.Feedback.SensorToMechanismRatio = encoder.sensorToMechanismRatio();

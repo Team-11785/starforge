@@ -16,6 +16,27 @@ top level and outputs under `RealOutputs/` *(AdvantageKit convention)*. A leadin
 Add `[index]` to pick one number from an array or struct: `RealOutputs/SwerveStates/SetpointsOptimized[1]`
 is the second number of that record (module 0's angle) (`tools/starforge_tools/io/key_selector.py`).
 
+## starforge keys
+
+Lists the numeric keys in a log, with how many samples each has and the time span they cover, so
+you know what to give `--pair`, `--voltage` or `--velocity`. `--grep` filters by regular expression
+(case-insensitive).
+
+```bash
+starforge keys match1.wpilog --grep "elevator/.*(volts|meters)"
+```
+
+```
+key                      samples  first s  last s  width
+-----------------------  -------  -------  ------  -----
+Elevator/AppliedVolts    3        0.500    1.500   1
+Elevator/PositionMeters  4        0.000    1.500   1
+```
+
+`width` is how many numbers one sample holds: above 1 means an array or struct, and you pick one
+with `[index]` (`Drive/States[1]`). A key with few samples, or a short span, is a value that was
+logged on change only or for part of the match.
+
 ## starforge fit
 
 Fits `V = kS·sign(v) + kV·v + kA·a (+ kG, or kG·cos θ for an arm)` by least squares.
@@ -62,6 +83,15 @@ How to read it:
     AdvantageKit inputs log the voltage already applied during the loop that just ended, which is
     the default `--voltage-sample end`. Use `start` for logs of commanded volts. If kA comes out
     negative, the tool warns you to try the other one.
+
+!!! note "`starforge fit` or `FeedforwardFit`?"
+    Both estimate kS and kV by a line fit, for different jobs. Use `starforge fit` on a log, off the
+    robot: it also gives kA and gravity, reports error bars, and works in the log's units (radians,
+    meters). Use `tuning/FeedforwardFit` from robot code, in a characterization command, when the
+    robot must find kS and kV itself while it drives; its kV is volts per unit/s of whatever
+    velocity you feed it. Feed rad/s (or m/s) to match the rest of Starforge and `fit`; a Phoenix
+    slot that works per rotation needs kV × 2π. For gains you will save back into Java, prefer
+    `fit`.
 
 ## starforge track
 
@@ -151,8 +181,15 @@ unmatched (not changed): SHOOTER_KP
 dry run: nothing written (add --write)
 ```
 
-!!! warning "--write writes the matched values even when some names failed"
-    `saveback_command.py:77` writes before the exit code is decided. Read the summary.
+`--write` is all or nothing: if any name is unmatched or ambiguous, no file is touched, the list is
+printed and the exit code is 1:
+
+```
+unmatched (not changed): SHOOTER_KP
+nothing written: some names are unmatched or ambiguous (fix them, or add --allow-partial)
+```
+
+Add `--allow-partial` to write the matched values anyway (the exit code stays 1).
 
 ## Older scripts
 
@@ -164,9 +201,62 @@ python3 -I tools/replay/compare_replay.py LOG_sim.wpilog
 ```
 
 `check_health.py` reports loop overruns, `LoopTime/` stage times, brownouts, battery, CAN use and
-motor temperatures, and exits 1 when a threshold is broken. On the synthetic shooter log every
-section says `no data` and it ends with `PASS: all within thresholds`.
+motor temperatures, and exits 1 when a threshold is broken. Temperatures are every key ending in
+`TempCelsius` or `TemperatureCelsius`: Starforge mechanisms (`<Name>/TemperatureCelsius`,
+`<Name>/FollowerTemperatureCelsius`) and swerve modules (`Drive/ModuleN/DriveTempCelsius`). Each is
+listed with its maximum, and one over 80 °C is a breach. A key that is always 0 was never set and is
+left out, as is the roboRIO's `SystemStats/CPUTempCelsius`. Loop overruns and stage times are shown
+for the whole log and for enabled time (`DriverStation/Enabled`); only enabled time decides the
+verdict, because a slow loop while disabled matters less. On the synthetic shooter log every section says `no data` and it ends with
+`PASS: all within thresholds`.
 
 `compare_replay.py` checks that every `ReplayOutputs/` value equals the `RealOutputs/` value at the
 same time. On a log without replay it prints `FAIL: no ReplayOutputs in the log - did replay run?`
 and exits 1.
+
+## `starforge twin`: does the sim model match the robot?
+
+Rolls the model `a = (V − kS·sign(v) − kV·v − kG·g(θ)) / kA` forward from the logged applied
+volts, with the same DC-motor plant, gravity loads and stator/battery clamps as the Java sim
+(`mechanism/sim`, `FeedforwardFromModel`), and compares it with the measured position and velocity:
+
+- **How big:** the model restarts from the measured state every `--horizon` (0.5 s) and is
+  integrated with RK4 (more substeps when kA/kV is short). Position/velocity RMS and max per window,
+  and the speed bias (positive: the sim runs fast).
+- **Where:** every sample is also predicted one loop ahead, and that local error is binned by
+  speed, height or arm angle, direction, accelerating/cruising/braking, voltage, reversals and
+  stalls. The regions that carry the mismatch are listed with a hint, e.g. `sim too fast at high
+  speed → kV too low or friction missing`, `error grows with height → kG/stage mass wrong`.
+- **Fix:** `starforge fit` on the same samples, the model-vs-fitted gains, and the twin error with
+  the fitted gains.
+
+Only enabled samples count (`DriverStation/Enabled`). Outputs: a table, `--json`, `--markdown`,
+and with matplotlib (`pip install -e '.[plot]'`) `--plot DIR` PNGs of measured vs predicted.
+
+```bash
+starforge twin match.wpilog --swerve --params steer=steer.toml --params drive=drive_fit.json --plot plots
+starforge twin match.wpilog --mechanism "elevator=Elevator/AppliedVolts,Elevator/PositionMeters,Elevator/VelocityMetersPerSec" \
+    --params elevator=elevator.toml --markdown elevator_twin.md
+```
+
+`--swerve` checks `steerN`/`driveN` from `Drive/ModuleN/TurnAppliedVolts`, `TurnPosition` (wrapped
+at ±π), `TurnVelocityRadPerSec`, `DriveAppliedVolts`, `DrivePositionRad` and
+`DriveVelocityRadPerSec`. `--params NAME=PATH` picks a file per mechanism (`steer=` covers every
+`steerN`; a bare path covers the rest). A params file is `starforge fit --json` output or JSON/TOML
+config; kV/kA may come from the motor and inertia instead, like `FeedforwardFromModel`:
+
+```toml
+kS = 0.1
+kV = 1.91                 # per `units`
+kA = 0.0                  # 0 = not tuned: derived from inertia below
+units = "rotation"        # radian | meter | rotation | motor_rotation (Phoenix rotor units)
+gravity = "none"          # none | elevator | arm (0 rad = horizontal)
+motor = "krakenx60"
+gear_ratio = 15.43
+inertia = 0.004           # kg·m², or moving mass in kg with radius_m
+stator_limit_amps = 60    # per motor: adds the Java sim's stator current clamp
+```
+
+Code: `tools/starforge_tools/analysis/twin/` (`rollout.py` integrates, `regions/` bins,
+`hints/` explains, `correction.py` refits), `io/twin/` (keys, swerve preset, params files) and
+`cli/twin_command.py`.

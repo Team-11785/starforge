@@ -2,10 +2,12 @@ import argparse
 import sys
 
 from starforge_tools.cli.fit_command import FitCommand
+from starforge_tools.cli.keys_command import KeysCommand
 from starforge_tools.cli.saveback_command import SavebackCommand
 from starforge_tools.cli.track_command import TrackCommand
+from starforge_tools.cli.twin_command import TwinCommand
 
-COMMANDS = (FitCommand(), TrackCommand(), SavebackCommand())
+COMMANDS = (FitCommand(), TrackCommand(), TwinCommand(), SavebackCommand(), KeysCommand())
 USAGE_ERROR_EXIT = 2
 
 

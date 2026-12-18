@@ -24,6 +24,18 @@ allprojects {
             name = "advantageKit"
             url = "https://frcmaven.wpi.edu/artifactory/littletonrobotics-mvn-release/"
         }
+        maven {
+            name = "mapleSim"
+            url = "https://shenzhen-robotics-alliance.github.io/maple-sim/vendordep/repos/releases"
+        }
+        maven {
+            name = "pathplanner"
+            url = "https://3015rangerrobotics.github.io/pathplannerlib/repo"
+        }
+        maven {
+            name = "studica"
+            url = "https://dev.studica.com/maven/release/2026/"
+        }
     }
 }
 

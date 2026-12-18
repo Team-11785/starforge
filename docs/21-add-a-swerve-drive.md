@@ -1,0 +1,251 @@
+# 21. Add a swerve drive
+
+This page wires the library's swerve drive into a robot project, from a Phoenix Tuner X
+`TunerConstants` file to driving in sim, tuning, SysId and PathPlanner. The code is taken from the
+Orion swerve robot (`orion-swerve-akit`, branch `phase1`), which builds and passes its replay check
+against this library. Library paths are relative to
+`starforge-lib/src/main/java/org/team11785/starforge/`.
+
+You need: the library in the robot's `build.gradle` ([page 1](01-getting-started.md)), the
+AdvantageKit, Phoenix 6 and WPILib command vendordeps, and the ideas from
+[page 2](02-concepts.md). maple-sim, PathPlannerLib and Studica are optional: add their vendordeps
+only if you use the sim, PathPlanner or a NavX ([page 12](12-decisions.md), D13).
+
+## What the library gives you
+
+| Piece | Class | Where |
+| --- | --- | --- |
+| The subsystem commands talk to | `Drive` | `swerve/Drive.java` |
+| Assembly from IO objects | `SwerveDriveFactory.create` | `swerve/SwerveDriveFactory.java:27` |
+| Tuner X adapter | `TunerSwerve` | `swerve/tuner/TunerSwerve.java:47` |
+| Real modules and gyros | `ModuleIOTalonFX`, `ModuleIOTalonFXS`, `GyroIOPigeon2`, `GyroIOT265`, `GyroIONavX` | `swerve/io/...` |
+| Physics sim | `MapleDrivetrainFactory`, `SimulatedField`, `ModuleIOSim`, `GyroIOSim` | `swerve/sim/` |
+| Driver commands | `JoystickDrive`, `DriveAtAngle`, `StopWithX`, `ResetHeading` | `swerve/command/` |
+| Tuning tests | T1 `SteerStepTest`, T3 `WheelRadiusTapeTest`, T4 `TenSpinTest` | `swerve/tuning/` |
+| SysId | `DriveSysId`, `SteerSysId`, `FeedforwardCharacterization`, `WheelRadiusSpinCharacterization` | `swerve/characterization/` |
+| PathPlanner | `PathPlannerSetup.configure` | `swerve/pathplanner/PathPlannerSetup.java:23` |
+
+The robot keeps only what is about that robot: `TunerConstants`, which gyros it carries, the
+motors, the mass and the field.
+
+## Step 1: let AdvantageKit log the library
+
+!!! warning "Call `StarforgeAutoLogOutputs.allow()` first"
+    `Drive` logs `Odometry/Robot`, `SwerveStates/Measured` and `SwerveChassisSpeeds/Measured` with
+    `@AutoLogOutput`. AdvantageKit only reads those annotations in the robot's own packages, so
+    without this call the keys **silently stop logging**: no error, no warning, just an empty
+    odometry pose in AdvantageScope. Call it in the `Robot` constructor, before `Logger.start()` and
+    before the `RobotContainer` is built (`diagnostics/StarforgeAutoLogOutputs.java:15`).
+
+```java
+public Robot() {
+  StarforgeAutoLogOutputs.allow();
+  // ... data receivers, Logger.start(), then new RobotContainer()
+}
+```
+
+Call `PhoenixSignals.refreshAll()` once per loop at the top of `robotPeriodic`, before the
+scheduler, as for any Phoenix mechanism ([page 11](11-phoenix-and-sim-internals.md)).
+
+## Step 2: read TunerConstants in one place
+
+Generate `TunerConstants.java` with Phoenix Tuner X as usual. Then build one `TunerSwerve` from it;
+nothing else in the robot reads the generated file, so regenerating it cannot leak further.
+
+```java
+final class TunerModules {
+  static TunerSwerve swerve() {
+    return new TunerSwerve(
+        TunerConstants.kCANBus,
+        TunerConstants.DrivetrainConstants,
+        TunerConstants.kSpeedAt12Volts.in(MetersPerSecond),
+        List.of(
+            TunerConstants.FrontLeft,
+            TunerConstants.FrontRight,
+            TunerConstants.BackLeft,
+            TunerConstants.BackRight));
+  }
+}
+```
+
+The module order must be front left, front right, back left, back right (`ModuleCorner`).
+`TunerSwerve` assumes every module is built the same: the first module's gains, ratios and limits
+stand for all of them.
+
+| You need | `TunerSwerve` method | Line |
+| --- | --- | --- |
+| `DriveConfig` (positions, wheel radius, ratio, slip current, top speed) | `driveConfig()` | `TunerSwerve.java:72` |
+| Talon FX + CANcoder module IOs | `talonFXModuleIO(index, phoenix)` | `TunerSwerve.java:83` |
+| Pigeon 2 with its mount pose | `pigeon2(mountPose, phoenix)` | `TunerSwerve.java:97` |
+| The steer gains and Expo profile for the sim | `steerControlSpec()` | `TunerSwerve.java:115` |
+| The module as maple-sim builds it | `moduleSimSpec(driveMotor, steerMotor)` | `TunerSwerve.java:127` |
+| The drive motor model and the startup gain check | `driveMotorModel(...)`, `driveFeedforwardCheck(...)` | `TunerSwerve.java:148`, `:164` |
+
+## Step 3: list the gyros
+
+Heading comes from the first **connected** gyro in a priority list, and from the wheel encoders
+when none is (`SwerveDriveFactory.java:27`, `HeadingChain`). An empty list drives on encoders
+alone. Each gyro is a `NamedGyro(io, name)`, logged under `Drive/Gyro/<name>`.
+
+```java
+public static final List<GyroType> GYROS = List.of(GyroType.PIGEON_2, GyroType.T265);
+```
+
+```java
+List<NamedGyro> gyros = List.of(
+    new NamedGyro(swerve.pigeon2(PIGEON_MOUNT_POSE, phoenix), "Pigeon2"),
+    new NamedGyro(new GyroIOT265(NetworkTableInstance.getDefault()), "T265"));
+Drive drive = SwerveDriveFactory.create(moduleIOs, gyros, swerve.driveConfig(), odometryLock);
+```
+
+| Gyro | IO class | Needs |
+| --- | --- | --- |
+| Pigeon 2 | `GyroIOPigeon2` (via `TunerSwerve.pigeon2`) | Phoenix 6 |
+| T265 over the t265-bridge | `GyroIOT265` | NetworkTables only |
+| NavX | `GyroIONavX` | the Studica vendordep |
+| maple-sim gyro | `GyroIOSim` | maple-sim |
+| replay / not fitted | `GyroIONone` | nothing |
+
+Switching gyros never makes the heading jump: `FallbackHeading` re-seeds the new source from the
+last output. At boot it starts on whichever source is connected, with that source's own heading
+(`heading/FallbackHeading.java:39`, `FallbackHeadingTest.startupWithPrimaryConnectedReportsThePrimaryRawHeading`).
+
+Build the same graph for real, sim and replay, and change only the IO objects. The Orion robot does
+it with one `RobotHardware` interface and `RealHardware`, `SimHardware` and `ReplayHardware`
+implementations; replay uses `ModuleIONone` and `GyroIONone` and AdvantageKit fills their inputs
+from the log.
+
+## Step 4: drive it
+
+The driver commands take a `DriveInput` (forward, left and counter-clockwise, each in [-1, 1]), so
+any controller works. `XboxDriveInput` adapts an Xbox pad; write another small class for a
+joystick or a custom panel.
+
+```java
+private final CommandXboxController controller = new CommandXboxController(0);
+private final DriveInput driverSticks = new XboxDriveInput(controller);
+
+drive.setDefaultCommand(new JoystickDrive(drive, driverSticks));
+controller.a().whileTrue(new DriveAtAngle(drive, driverSticks, Rotation2d.kZero));
+controller.x().onTrue(new StopWithX(drive));
+controller.b().onTrue(new ResetHeading(drive));
+```
+
+`JoystickDrive` applies a round deadband, squares the stick, slew-limits it, scales it to the real
+top speed and drives field-relative, flipped on the red alliance (`swerve/command/JoystickDrive.java:28`,
+`input/ShapedDriveInput.java`).
+
+## Step 5: simulate it with maple-sim
+
+The sim puts the robot body on a maple-sim field with wheel grip, slip and wall collisions. The
+steer loop runs the real Slot0 gains and Motion Magic Expo profile on every 1 kHz physics sub-tick
+(`swerve/sim/SubTickSteerController.java`), so steer tuning done in sim carries over.
+
+```java
+SwerveModuleSimSpec moduleSpec = swerve.moduleSimSpec(KRAKEN_X60, KRAKEN_X60);
+SteerControlSpec steer = swerve.steerControlSpec();
+SwerveDriveSimulation drivetrain = MapleDrivetrainFactory.create(
+    new MapleDrivetrainSpec(swerve.driveConfig(), moduleSpec, steer, CHASSIS_PHYSICS,
+        STEER_KA_VOLTS_PER_ROT_PER_SEC_SQ, COTS.ofPigeon2()),
+    SIM_START_POSE);
+SimulatedField field = new SimulatedField(new Arena2026Rebuilt(), drivetrain);
+
+ModuleIO module = new ModuleIOSim(drivetrain.getModules()[i], moduleSpec, SIM_DRIVE_GAINS, steer);
+GyroIO gyro = new GyroIOSim(drivetrain.getGyroSimulation());
+```
+
+Call `field.step()` from `simulationPeriodic`, after the scheduler. `ChassisPhysics` is the body:
+mass, bumper size, tread grip and the steer inertia; a measured steer kA replaces that inertia
+through `SteerMotorModel` (`MapleDrivetrainFactory.java:23`). The season is only the arena you
+pass in. For game pieces moving through the robot (intake, holder, launcher), see
+`simulation.gamepiece` on [page 10](10-where-is-x.md#game-pieces-in-sim).
+
+!!! note "Applied volts in sim and on the robot"
+    The sim logs `TurnAppliedVolts` and `DriveAppliedVolts` as the time-weighted average over the
+    loop's physics sub-ticks (`LoopVoltageAverage`), so `starforge twin` can check a steer model
+    from them. The real Talon logs Phoenix `MotorVoltage`, one sample from the latest status frame,
+    which is not an average (`swerve/io/ModuleIOInputs.java`).
+
+## Step 6: check the drive feedforward at startup
+
+`TunerSwerve.driveFeedforwardCheck` compares the drive Slot0 gains with the motor model and the
+robot's mass, logs both under `Drive/Model/`, prints them, and raises a warning alert when drive kS
+is 0 while the sim models drive friction (Tuner X's default `DriveFrictionVoltage` is 0.2 V).
+
+```java
+swerve.driveFeedforwardCheck(
+        swerve.driveMotorModel(DCMotor.getKrakenX60(1), ROBOT_MASS_KG, WHEEL_INERTIA_KG_M2))
+    .report();
+```
+
+The expected kA includes each wheel's share of the robot mass at the tread, `m/N · r²`, not only
+the wheel's inertia; with the wheel alone the twin check found kA about 2.4× too small
+(`DriveMotorModelTest.wheelOnlyKaIsAboutTheShortfallTheTwinFound`). Gains are per wheel rotation,
+the units of the library's drive Slot0 (`SensorToMechanismRatio` is the drive ratio).
+
+## Step 7: run the tuning tests
+
+Add the tests to the auto chooser and run them from the Driver Station. Each grades or reports its
+result in the log.
+
+```java
+autoChooser.addOption("Tuning T1: Steer Step Test", new SteerStepTest(drive));
+autoChooser.addOption("Tuning T3: Wheel Radius Tape Test", new WheelRadiusTapeTest(drive));
+autoChooser.addOption("Tuning T4: Ten Spin Test", new TenSpinTest(drive));
+```
+
+| Test | What it does | Read the result |
+| --- | --- | --- |
+| T1 steer step | Points every module to 0°, then steps to 90°; pass is settle ≤ 0.120 s and overshoot ≤ 2°. The robot does not move | `Tuning/SteerStep/...` per module |
+| T3 wheel radius by tape | Drives straight slowly for a target distance; you tape the real distance and type it into `Tuning/WheelRadiusTape/MeasuredDistanceMeters` | `Tuning/WheelRadiusTape/CorrectedWheelRadiusMeters` |
+| T4 ten spins | Spins until the heading source counts 3600°; you type the eye offset into `Tuning/TenSpin/EyeOffsetDegrees` | `Tuning/TenSpin/CorrectionFactor` |
+
+T4 checks the wheel radius and module geometry with encoder heading, and the gyro's yaw scale with
+a gyro.
+
+## Step 8: SysId
+
+`DriveSysId` and `SteerSysId` give quasistatic and dynamic commands in each direction;
+`FeedforwardCharacterization` runs a slow ramp and fits drive kS and kV; `WheelRadiusSpinCharacterization`
+measures the wheel radius by spinning with the gyro.
+
+```java
+DriveSysId driveSysId = new DriveSysId(drive);
+autoChooser.addOption("Drive SysId (Quasistatic Forward)",
+    driveSysId.quasistatic(SysIdRoutine.Direction.kForward));
+SteerSysId steerSysId = new SteerSysId(drive);
+autoChooser.addOption("Steer SysId (Dynamic Forward)",
+    steerSysId.dynamic(SysIdRoutine.Direction.kForward));
+```
+
+The routine state is logged under `Drive/SysIdState` and `Drive/SteerSysIdState`; the steer test
+also logs `Drive/SteerSysId/Module<N>/...` position, velocity and volts. Fit the log with
+`starforge fit` ([page 5](05-use-the-tools.md)), put the gains into `TunerConstants`, and give the
+steer kA to the sim so its steer inertia matches.
+
+## Step 9: PathPlanner
+
+`PathPlannerSetup.configure(drive, driveConfig, settings)` wires `AutoBuilder` to the drive and
+installs the replayable AD* pathfinder (`LocalADStarAK`). Call it before building the auto chooser.
+
+```java
+PathPlannerSetup.configure(drive, driveContainer.getConfig(), new PathPlannerSettings(
+    ROBOT_MASS_KG, MOMENT_OF_INERTIA_KG_M2, WHEEL_COF, DCMotor.getKrakenX60Foc(1),
+    TRANSLATION_KP, ROTATION_KP));
+autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
+```
+
+The active path and target pose are logged as `Odometry/Trajectory` and
+`Odometry/TrajectorySetpoint`.
+
+## Check it
+
+1. Run the sim and drive: `Odometry/Robot` moves in AdvantageScope. If it is empty, Step 1 is
+   missing.
+2. Run the robot's replay check (`tools/replay/check_replay.sh` in the Orion robot repo): it must
+   print `PASS: replay matches the original`.
+3. Run T1 in sim, then on the robot, and compare with `starforge twin LOG --swerve`
+   ([page 5](05-use-the-tools.md)).
+
+Every key the drive logs is in [appendix B](18-appendix-logged-keys.md#swerve-drive), and every
+config record in [appendix A](17-appendix-config-records.md#swerve-records).

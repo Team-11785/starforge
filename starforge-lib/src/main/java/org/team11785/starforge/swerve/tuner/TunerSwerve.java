@@ -1,0 +1,184 @@
+package org.team11785.starforge.swerve.tuner;
+
+import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.configs.CANcoderConfiguration;
+import com.ctre.phoenix6.configs.Pigeon2Configuration;
+import com.ctre.phoenix6.configs.Slot0Configs;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
+import com.ctre.phoenix6.swerve.SwerveModuleConstants;
+import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.system.plant.DCMotor;
+import java.util.List;
+import org.team11785.starforge.hardware.phoenix.PhoenixContext;
+import org.team11785.starforge.swerve.DriveConfig;
+import org.team11785.starforge.swerve.io.ModuleIO;
+import org.team11785.starforge.swerve.io.phoenix.GyroIOPigeon2;
+import org.team11785.starforge.swerve.io.phoenix.GyroMountPose;
+import org.team11785.starforge.swerve.io.phoenix.ModuleIOTalonFX;
+import org.team11785.starforge.swerve.sim.DriveMotorModel;
+import org.team11785.starforge.swerve.sim.SwerveModuleSimSpec;
+import org.team11785.starforge.swerve.steer.SteerControlSpec;
+import org.team11785.starforge.swerve.steer.SteerExpoConstants;
+import org.team11785.starforge.swerve.steer.SteerGains;
+
+/**
+ * A Phoenix Tuner X generated swerve ({@code TunerConstants}) seen through the library's configs.
+ * Any team's generated file plugs in with one constructor call; nothing else reads it.
+ *
+ * <p>Every module is assumed to be built the same, so the first module's gains, ratios and limits
+ * stand for all of them. Per-module values (CAN IDs, encoder offsets, positions) come from each
+ * module's own constants.
+ */
+public class TunerSwerve {
+  private final CANBus canBus;
+  private final SwerveDrivetrainConstants drivetrain;
+  private final double speedAt12VoltsMetersPerSec;
+  private final List<
+          SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>>
+      modules;
+
+  /**
+   * @param canBus {@code TunerConstants.kCANBus}
+   * @param drivetrain {@code TunerConstants.DrivetrainConstants}
+   * @param speedAt12VoltsMetersPerSec {@code TunerConstants.kSpeedAt12Volts.in(MetersPerSecond)}
+   * @param modules front left, front right, back left, back right
+   */
+  public TunerSwerve(
+      CANBus canBus,
+      SwerveDrivetrainConstants drivetrain,
+      double speedAt12VoltsMetersPerSec,
+      List<SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>>
+          modules) {
+    this.canBus = canBus;
+    this.drivetrain = drivetrain;
+    this.speedAt12VoltsMetersPerSec = speedAt12VoltsMetersPerSec;
+    this.modules = modules;
+  }
+
+  public CANBus canBus() {
+    return canBus;
+  }
+
+  public int moduleCount() {
+    return modules.size();
+  }
+
+  public SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
+      module(int index) {
+    return modules.get(index);
+  }
+
+  public DriveConfig driveConfig() {
+    SwerveModuleConstants<?, ?, ?> first = firstModule();
+    return new DriveConfig(
+        moduleTranslations(),
+        first.WheelRadius,
+        first.DriveMotorGearRatio,
+        first.SlipCurrent,
+        speedAt12VoltsMetersPerSec);
+  }
+
+  /** A Talon FX + CANcoder module IO for one module. */
+  public ModuleIO talonFXModuleIO(int index, PhoenixContext phoenix) {
+    return new ModuleIOTalonFX(module(index), canBus, phoenix);
+  }
+
+  /** A Talon FX + CANcoder module IO for every module, in the order the modules were given. */
+  public ModuleIO[] talonFXModuleIOs(PhoenixContext phoenix) {
+    ModuleIO[] moduleIOs = new ModuleIO[modules.size()];
+    for (int i = 0; i < moduleIOs.length; i++) {
+      moduleIOs[i] = talonFXModuleIO(i, phoenix);
+    }
+    return moduleIOs;
+  }
+
+  /** The Pigeon 2 Tuner X set up, with the mount pose measured on the robot. */
+  public GyroIOPigeon2 pigeon2(GyroMountPose mountPose, PhoenixContext phoenix) {
+    return new GyroIOPigeon2(drivetrain.Pigeon2Id, canBus, pigeonConfiguration(mountPose), phoenix);
+  }
+
+  public int pigeon2Id() {
+    return drivetrain.Pigeon2Id;
+  }
+
+  /**
+   * The Pigeon 2 settings Tuner X generated (a fresh default when it made none), with the mount.
+   */
+  public Pigeon2Configuration pigeonConfiguration(GyroMountPose mountPose) {
+    Pigeon2Configuration generated = drivetrain.Pigeon2Configs;
+    Pigeon2Configuration configuration = generated != null ? generated : new Pigeon2Configuration();
+    return configuration.withMountPose(mountPose.toMountPoseConfigs());
+  }
+
+  /** The steer gains and Expo profile the real Talons run, for the sim. */
+  public SteerControlSpec steerControlSpec() {
+    Slot0Configs gains = firstModule().SteerMotorGains;
+    return new SteerControlSpec(
+        SteerGains.fromPhoenixPerRotation(gains.kP, gains.kD, gains.kS, gains.kV, gains.kA),
+        SteerExpoConstants.limitsPerRadian(firstModule().SteerMotorGearRatio),
+        gains.kV);
+  }
+
+  /**
+   * The module as maple-sim builds it. Tuner X does not say which motors are fitted, so the robot
+   * names them.
+   */
+  public SwerveModuleSimSpec moduleSimSpec(DCMotor driveMotor, DCMotor steerMotor) {
+    SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> first =
+        firstModule();
+    return new SwerveModuleSimSpec(
+        driveMotor,
+        steerMotor,
+        first.DriveMotorGearRatio,
+        first.SteerMotorGearRatio,
+        first.DriveFrictionVoltage,
+        first.SteerFrictionVoltage,
+        first.WheelRadius,
+        first.SlipCurrent,
+        first.SteerMotorInitialConfigs.CurrentLimits.StatorCurrentLimit);
+  }
+
+  /**
+   * The drive motor model with the robot's mass shared over the modules. Tuner X does not say which
+   * motor is fitted or what the robot weighs, so the robot passes them.
+   *
+   * @param wheelInertiaKgMetersSquared the wheel, gears and rotor seen at the wheel
+   */
+  public DriveMotorModel driveMotorModel(
+      DCMotor driveMotor, double robotMassKilograms, double wheelInertiaKgMetersSquared) {
+    SwerveModuleConstants<?, ?, ?> first = firstModule();
+    return DriveMotorModel.forRobot(
+        driveMotor,
+        first.DriveMotorGearRatio,
+        first.WheelRadius,
+        robotMassKilograms,
+        modules.size(),
+        wheelInertiaKgMetersSquared);
+  }
+
+  /**
+   * The drive Slot0 gains and the sim drive friction next to the motor model. Call {@link
+   * DriveFeedforwardCheck#report()} once at startup.
+   */
+  public DriveFeedforwardCheck driveFeedforwardCheck(DriveMotorModel model) {
+    SwerveModuleConstants<?, ?, ?> first = firstModule();
+    Slot0Configs gains = first.DriveMotorGains;
+    return new DriveFeedforwardCheck(
+        gains.kS, gains.kV, gains.kA, first.DriveFrictionVoltage, model);
+  }
+
+  private SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
+      firstModule() {
+    return modules.get(0);
+  }
+
+  private Translation2d[] moduleTranslations() {
+    Translation2d[] translations = new Translation2d[modules.size()];
+    for (int i = 0; i < translations.length; i++) {
+      SwerveModuleConstants<?, ?, ?> constants = modules.get(i);
+      translations[i] = new Translation2d(constants.LocationX, constants.LocationY);
+    }
+    return translations;
+  }
+}

@@ -27,8 +27,10 @@ gets only motor output and current limits (`follower(...)`).
 `TalonFXMotorGroup` (`hardware/phoenix/TalonFXMotorGroup.java`) owns the leader and an optional
 follower:
 
-1. Applies the configuration with up to 5 tries of 0.25 s each (`PhoenixRetry.java:8`). If all fail
-   it gives up silently.
+1. Applies the configuration with up to 5 tries of 0.25 s each (`PhoenixRetry`). If all fail it
+   raises an alert naming the device (`AlertRetryFailureAlarm`). A pivot CANcoder and a CANrange
+   piece sensor are configured the same way (`CANcoderConfigurationAttempt`,
+   `CANrangeConfigurationAttempt`).
 2. Creates a `TalonFXFollower` (follows the leader with `MotorAlignmentValue.Aligned` or `Opposed`,
    `TalonFXFollower.java:31`) or a `NoFollower` that always reports connected.
 3. Builds the `VoltageOut`, `VelocityVoltage`, `NeutralOut` and Motion Magic requests once. Each

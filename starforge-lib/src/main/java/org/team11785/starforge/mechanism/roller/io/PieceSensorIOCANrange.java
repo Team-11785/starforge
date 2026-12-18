@@ -8,8 +8,9 @@ import com.ctre.phoenix6.hardware.CANrange;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.filter.Debouncer.DebounceType;
+import org.team11785.starforge.hardware.phoenix.CANrangeConfigurationAttempt;
 import org.team11785.starforge.hardware.phoenix.PhoenixContext;
-import org.team11785.starforge.hardware.phoenix.SensorConfigRetry;
+import org.team11785.starforge.hardware.phoenix.PhoenixRetry;
 
 /**
  * A CANrange (Phoenix 6) used as a piece sensor through its proximity detection. Its signal joins
@@ -17,6 +18,8 @@ import org.team11785.starforge.hardware.phoenix.SensorConfigRetry;
  */
 public class PieceSensorIOCANrange implements PieceSensorIO {
   private static final double DISCONNECT_DEBOUNCE_SECONDS = 0.5;
+  private static final String SENSOR_KIND = "Piece CANrange";
+  private static final String APPLY_CONFIGURATION = "applying the configuration";
 
   private final StatusSignal<Boolean> detected;
   private final Debouncer connectedDebounce =
@@ -24,7 +27,9 @@ public class PieceSensorIOCANrange implements PieceSensorIO {
 
   public PieceSensorIOCANrange(CANrangeConfig config, PhoenixContext phoenix) {
     CANrange sensor = new CANrange(config.canId(), new CANBus(config.busName()));
-    SensorConfigRetry.apply(sensor, configuration(config));
+    PhoenixRetry.forDevice(SENSOR_KIND, config.canId(), config.busName())
+        .retry(
+            APPLY_CONFIGURATION, new CANrangeConfigurationAttempt(sensor, configuration(config)));
     detected = sensor.getIsDetected();
     BaseStatusSignal.setUpdateFrequencyForAll(phoenix.settings().controlSignalHz(), detected);
     ParentDevice.optimizeBusUtilizationForAll(sensor);

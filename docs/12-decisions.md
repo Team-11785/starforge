@@ -92,3 +92,34 @@ replaces them.
 - **Why:** a state graph we own keeps elevator and wrist moves safe today; Commands v3 can replace
   it once it is stable *(inferred: Commands v3's status for 2026 was not checked)*.
 - **Consequences:** Starforge has no superstructure code yet. See [page 16](16-open-questions.md).
+
+## D11. The swerve drive lives in the library
+
+- **Date:** 2026-12-18
+- **Decision:** the swerve drive (`Drive`, modules, gyro IOs, odometry, maple-sim, driver commands,
+  tuning tests, SysId, PathPlanner glue) is in `starforge-lib` under `swerve.*`, not in each robot.
+- **Why:** every Orion robot is a swerve; one tested copy beats a copy per robot that drifts.
+- **Consequences:** robots keep only `TunerConstants`, the gyro list, the motors, the mass and the
+  field ([page 21](21-add-a-swerve-drive.md)). Log keys are fixed by the library.
+
+## D12. Tuner X is read through one adapter
+
+- **Date:** 2026-12-18
+- **Decision:** `swerve.tuner.TunerSwerve` is the only class that reads a generated
+  `TunerConstants`; it turns it into `DriveConfig`, module IOs, the Pigeon 2, the sim specs and the
+  steer control.
+- **Why:** regenerating `TunerConstants` in Tuner X must not ripple through the robot; any team's
+  file plugs in with one constructor call.
+- **Consequences:** every module is assumed built the same (the first module's gains and ratios
+  stand for all). Tuner X does not say which motors are fitted or what the robot weighs, so the
+  robot passes `DCMotor`s and the mass.
+
+## D13. The vendordep only requires AdvantageKit, Phoenix 6 and WPILib commands
+
+- **Date:** 2026-12-18
+- **Decision:** `vendordeps/Starforge.json` `requires` lists only AdvantageKit, Phoenix 6 and the
+  WPILib command library. maple-sim, PathPlannerLib and Studica are `compileOnly` and optional.
+- **Why:** a robot without a NavX, PathPlanner or maple-sim sim should not have to install them.
+- **Consequences:** classes that name those libraries (`swerve.sim`, `swerve.pathplanner`,
+  `swerve.io.navx`, `simulation.gamepiece`) fail with `NoClassDefFoundError` at runtime if the
+  robot uses them without the vendordep. Their `package-info.java` says which vendordep they need.

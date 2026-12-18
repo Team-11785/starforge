@@ -4,6 +4,15 @@ Every flag of every `starforge` subcommand, from the argparse definitions in
 `tools/starforge_tools/cli/`. Run `starforge <command> --help` for the same list. Errors in input
 (bad key, missing file) exit with code 2.
 
+## `starforge keys LOG`
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--grep PATTERN` | all keys | only keys matching this regular expression (case-insensitive) |
+
+Prints `key`, `samples`, `first s`, `last s` and `width` for every numeric key. Exit code: 0, or 2
+on bad input (including a bad pattern).
+
 ## `starforge fit LOG`
 
 | Flag | Default | Meaning |
@@ -60,7 +69,8 @@ Paths are Java files or folders.
 | `--rename OLD=NEW` | none | map a value name or log key to a constant `NAME` or `locator.method`; repeatable |
 | `--name-prefix P` | none | prefix for names not renamed, upper-cased with it (`kS` → `DRIVE_KS`) |
 | `--digits N` | 6 | significant digits written |
-| `--write` | off | actually change the files |
+| `--write` | off | actually change the files; all or nothing unless `--allow-partial` |
+| `--allow-partial` | off | with `--write`, write the matched values even when other names are unmatched or ambiguous |
 | `--json PATH` | none | the plan as JSON |
 
 Exit code: 0 when every name matched exactly once, 1 when any is unmatched or ambiguous, 2 on bad
@@ -74,4 +84,6 @@ input.
 | `tools/replay/compare_replay.py` | `LOG_sim.wpilog` | 1 when replay differs or is missing |
 
 Thresholds in `check_health.py`: overruns ≤ 2% of loops over 20 ms, total loop p95 ≤ 15 ms, battery ≥
-7 V, CAN utilization ≤ 80%, motor temperature ≤ 80 °C.
+7 V, CAN utilization ≤ 80%, motor temperature ≤ 80 °C. Temperatures cover every key ending in
+`TempCelsius` or `TemperatureCelsius`. Overruns and loop p95 are judged on enabled time
+(`DriverStation/Enabled`) when the log has it, otherwise on the whole log; both are printed.

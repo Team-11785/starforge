@@ -143,6 +143,6 @@ flowchart TB
   SRC --> IO
 ```
 
-Strategies: `Command` (fit, track, saveback), `DerivativeEstimator`, `GravityModel`,
+Strategies: `Command` (fit, track, saveback, keys), `DerivativeEstimator`, `GravityModel`,
 `DifferenceRule`, `TunedValueSource`, `SourcePatcher`, `TableRenderer` (`ARCHITECTURE.md`, "Tools
 architecture").

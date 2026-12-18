@@ -16,6 +16,11 @@ def inertia_from_ka(ka, drive):
     return ka * drive.total_torque_constant / (drive.motor.resistance_ohm * length_scale(drive))
 
 
+def ka_from_inertia(inertia, drive):
+    """The inverse of inertia_from_ka: the kA a known inertia (or moving mass) gives."""
+    return inertia * drive.motor.resistance_ohm * length_scale(drive) / drive.total_torque_constant
+
+
 def theoretical_kv(drive):
     """Back-EMF: V = ω_motor / Kv = G·ω / Kv, and ω = v / r in linear units."""
     return drive.gear_ratio / (drive.motor.velocity_constant_rad_per_s_per_volt * length_scale(drive))

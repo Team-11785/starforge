@@ -10,6 +10,7 @@ from starforge_tools.source.tuned_value_naming import apply_naming
 from starforge_tools.source.unified_diff import diff_of
 
 INCOMPLETE_EXIT = 1
+REFUSED_PARTIAL_LINE = "nothing written: some names are unmatched or ambiguous (fix them, or add --allow-partial)"
 
 
 def parse_renames(texts):
@@ -42,12 +43,22 @@ def diff_text(source_files, plan):
     return "".join(diff_of(path, originals[path], text) for path, text in plan.patched_texts.items())
 
 
-def summary_lines(plan, wrote):
+def blocks_write(plan, args):
+    return args.write and not plan.is_complete and not args.allow_partial
+
+
+def outcome_line(plan, args):
+    if blocks_write(plan, args):
+        return REFUSED_PARTIAL_LINE
+    return "files written" if args.write else "dry run: nothing written (add --write)"
+
+
+def summary_lines(plan, args):
     lines = [f"{change.name}: {change.path}:{change.line_number} {change.old_literal} -> {change.new_literal}"
              for change in plan.changes]
     lines += [f"unmatched (not changed): {name}" for name in plan.unmatched]
     lines += [f"ambiguous (not changed): {match.name} at {', '.join(match.locations)}" for match in plan.ambiguous]
-    lines.append("files written" if wrote else "dry run: nothing written (add --write)")
+    lines.append(outcome_line(plan, args))
     return lines
 
 
@@ -67,15 +78,17 @@ class SavebackCommand(Command):
         parser.add_argument("--name-prefix", default="", help="prefix for names not renamed, e.g. DRIVE_")
         parser.add_argument("--digits", type=int, default=DEFAULT_SIGNIFICANT_DIGITS, help="significant digits")
         parser.add_argument("--write", action="store_true", help="actually change the files")
+        parser.add_argument("--allow-partial", action="store_true",
+                            help="with --write, still write the matched values when other names fail")
         parser.add_argument("--json", metavar="PATH", help="write the plan as JSON ('-' for stdout)")
 
     def run(self, args):
         source_files = read_source_files(args.paths)
         plan = plan_patches(source_files, tuned_values_from(args), args.digits)
         print(diff_text(source_files, plan), end="")
-        if args.write:
+        if args.write and not blocks_write(plan, args):
             write_texts(plan.patched_texts)
-        print("\n".join(summary_lines(plan, args.write)))
+        print("\n".join(summary_lines(plan, args)))
         if args.json:
             write_json(args.json, plan.to_dict())
         return 0 if plan.is_complete else INCOMPLETE_EXIT
