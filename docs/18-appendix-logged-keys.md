@@ -180,6 +180,21 @@ Logged by `Drive`, `Module`, `GyroHeading` and their helpers (`swerve/`). The th
 | `Tuning/WheelRadiusTape/OdometryDistanceMeters`, `MeasuredDistanceMeters`, `CurrentWheelRadiusMeters`, `CorrectedWheelRadiusMeters` | m (T3) |
 | `Tuning/TenSpin/TotalHeadingDegrees`, `TargetDegrees`, `HeadingErrorDegrees`, `EyeOffsetDegrees`, `CorrectionFactor` | °, ratio (T4) |
 
+## LEDs and rumble
+
+Recorded every loop by `AdvantageKitLedRecorder` (`feedback/led/AdvantageKitLedRecorder.java:31`)
+and `AdvantageKitRumbleRecorder`. `<segment>` is the `LedSegment` name; the rumble prefix is the
+one passed to the recorder (`Rumble/Driver` in [page 23](23-add-leds-and-feedback.md)).
+
+| Key | Unit / meaning |
+| --- | --- |
+| `LEDs/<segment>/State` | name of the state the segment shows |
+| `LEDs/<segment>/Priority` | that state's priority |
+| `LEDs/<segment>/Pixels` | int array, one packed `0xRRGGBB` color per LED of the segment |
+| `<prefix>/State` | rumble state name, or `None` |
+| `<prefix>/Priority` | its priority, or -1 |
+| `<prefix>/Strength` | 0 to 1, sent to both rumble motors |
+
 ## Alerts
 
 | Text | From |

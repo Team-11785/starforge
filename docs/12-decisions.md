@@ -124,7 +124,23 @@ replaces them.
   `swerve.io.navx`, `simulation.gamepiece`) fail with `NoClassDefFoundError` at runtime if the
   robot uses them without the vendordep. Their `package-info.java` says which vendordep they need.
 
-## D14. Seed and check is the default for external encoders
+## D14. LEDs and rumble go through a priority arbiter
+
+- **Date:** 2026-12-19
+- **Decision:** subsystems never touch LEDs or rumble. They hold a `FeedbackRequest` for a state;
+  `LedStatus` (per segment) and `RumbleStatus` (per controller) pick the highest-priority active
+  request each loop. Device differences sit behind `LedIO` (AddressableLED, CANdle, Blinkin, Sim,
+  None) and `RumbleOutput`.
+- **Why:** with direct access the last writer wins by accident, and an error or brownout can be
+  hidden by an intake color. One arbiter also gives one place to log what the drivers saw
+  (`LEDs/<segment>/State`).
+- **Consequences:** a new state is a new `LedState` with a priority, not a new `if`. Robot code
+  adds a small `FeedbackSource` that maps mechanism state to requests
+  ([page 23](23-add-leds-and-feedback.md)). Starforge's own patterns replace WPILib's
+  `LEDPattern` so they run in plain JUnit without allocation; `WpilibLedPattern` adapts WPILib's
+  when wanted.
+
+## D15. Seed and check is the default for external encoders
 
 - **Date:** 2026-12-19
 - **Decision:** a roboRIO-wired encoder (duty-cycle, analog, potentiometer, a DIO switch) never
@@ -140,7 +156,7 @@ replaces them.
   A disconnected encoder never reseeds. Mechanisms take a `PositionSeed` strategy
   (`NoPositionSeed` by default). See [page 22](22-add-a-sensor.md).
 
-## D15. Talon hardware limits with auto-set are preferred for end of travel
+## D16. Talon hardware limits with auto-set are preferred for end of travel
 
 - **Date:** 2026-12-19
 - **Decision:** an end-of-travel switch is wired to the Talon FX (its pin or a CANdi, CANcoder or
