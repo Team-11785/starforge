@@ -1,42 +1,66 @@
 package org.team11785.starforge.mechanism.command;
 
+import edu.wpi.first.wpilibj.Alert;
+import edu.wpi.first.wpilibj.Alert.AlertType;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
-import org.team11785.starforge.mechanism.homing.HardStopHoming;
 import org.team11785.starforge.mechanism.homing.Homeable;
+import org.team11785.starforge.mechanism.homing.HomingProgress;
 import org.team11785.starforge.mechanism.homing.HomingSettings;
+import org.team11785.starforge.mechanism.homing.TimedHoming;
 
 /**
  * Homes an elevator or pivot: drives slowly into its hard stop with the soft limits ignored until
  * it stalls for the set number of loops, then zeroes there and holds. Interrupted, it only stops.
- * Add {@code withTimeout} so a missing stop cannot drive forever.
+ * With a timeout it gives up after that many seconds, stops, and raises an error {@link Alert} that
+ * stays up until a later run reaches the stop.
  */
 public class HomeToHardStop extends Command {
-  private final HardStopHoming homing;
-  private boolean atStop = false;
+  private static final double NO_TIMEOUT = Double.POSITIVE_INFINITY;
+  private static final String TIMEOUT_TEXT_FORMAT = "%s: homing timed out after %.1f s";
+
+  private final TimedHoming homing;
+  private final Alert timeoutAlert;
+  private HomingProgress progress = HomingProgress.RUNNING;
 
   public HomeToHardStop(Homeable mechanism, HomingSettings settings) {
-    homing = new HardStopHoming(mechanism, settings);
+    this(mechanism, settings, NO_TIMEOUT);
+  }
+
+  public HomeToHardStop(Homeable mechanism, HomingSettings settings, double timeoutSeconds) {
+    homing = new TimedHoming(mechanism, settings, timeoutSeconds);
+    timeoutAlert =
+        new Alert(
+            String.format(TIMEOUT_TEXT_FORMAT, mechanism.getName(), timeoutSeconds),
+            AlertType.kError);
     addRequirements(mechanism);
   }
 
   @Override
   public void initialize() {
-    atStop = false;
-    homing.start();
+    progress = HomingProgress.RUNNING;
+    homing.start(Timer.getFPGATimestamp());
   }
 
   @Override
   public void execute() {
-    atStop = homing.update();
+    progress = homing.update(Timer.getFPGATimestamp());
   }
 
   @Override
   public boolean isFinished() {
-    return atStop;
+    return progress != HomingProgress.RUNNING;
   }
 
   @Override
   public void end(boolean interrupted) {
     homing.finish();
+    showTimeoutUnlessInterrupted();
+  }
+
+  private void showTimeoutUnlessInterrupted() {
+    if (progress != HomingProgress.RUNNING) {
+      timeoutAlert.set(progress == HomingProgress.TIMED_OUT);
+    }
   }
 }
