@@ -129,6 +129,21 @@ it holds.
 | Parse Limelight botpose arrays | `vision/limelight/LimelightBotpose.java` |
 | Add a field to a vision observation | `vision/PoseObservation.java`, `PoseObservationType.java` |
 
+## LEDs and driver feedback
+
+| I want to... | Go to |
+| --- | --- |
+| Ask for an LED or rumble state from a subsystem | `feedback/FeedbackRequest.java`, `CombinedFeedbackRequest.java` |
+| Change how a winner is picked | `feedback/RequestArbitration.java`, `PriorityRequest.java` (`beats`), `feedback/led/SegmentRequests.java` |
+| Set up the LED strip and segments | `feedback/led/LedStatus.java`, `LedSegment.java`, `LedState.java`, `LedPriority.java` |
+| Change a built-in state's color or priority | `feedback/led/status/DefaultLedStates.java`, `feedback/led/LedPriority.java` |
+| Change when error, battery, endgame or disabled states show | `feedback/led/status/ErrorAlertStatus.java`, `BatteryStatus.java`, `EndgameStatus.java`, `DisabledStatus.java`, `RobotStatusLeds.java` |
+| Add a pattern | `feedback/led/pattern/LedPattern.java`, `LedPatternVisitor.java`, an existing pattern such as `BlinkPattern.java` |
+| Use a WPILib `LEDPattern` | `feedback/led/pattern/WpilibLedPattern.java` |
+| Drive a strip, CANdle or Blinkin | `feedback/led/io/LedIOAddressable.java`, `LedIOCandle.java`, `CandleSegmentWriter.java`, `LedIOBlinkin.java`, `BlinkinPattern.java` |
+| Change what is logged for LEDs | `feedback/led/AdvantageKitLedRecorder.java` |
+| Rumble the controller | `feedback/rumble/RumbleStatus.java`, `DefaultRumbleStates.java`, `PulseRumble.java`, `GenericHidRumbleOutput.java` |
+
 ## Tools (Python)
 
 | I want to... | Go to |

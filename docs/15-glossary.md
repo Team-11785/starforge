@@ -8,17 +8,21 @@ Words used in the code and in this Book, in alphabetical order.
 | **AdvantageScope** | The app for viewing `.wpilog` files: graphs, 3D robot, mechanism component poses |
 | **Ambiguity** | For a single AprilTag, how likely the pose solver picked the wrong one of two possible poses (0 to 1). `VisionTrust` rejects > 0.3 |
 | **AprilTag** | The square fiducial markers on the field that cameras use to find the robot's pose |
+| **Arbiter** | The one object that decides what an output shows, from many requests by priority (`LedStatus`, `RumbleStatus`) |
 | **`@AutoLog`** | AdvantageKit annotation. It generates `<Name>AutoLogged`, which writes each field of an inputs class to the log |
 | **`@AutoLogOutput`** | AdvantageKit annotation that logs a method's return value each loop. Only read in allowed packages: robots call `StarforgeAutoLogOutputs.allow()` for the library's |
 | **Back-EMF** | The voltage a spinning motor makes, proportional to its speed. kV is mostly back-EMF |
+| **Blinkin** | REV's LED driver that takes a PWM value and runs a built-in pattern (`BlinkinPattern`) |
 | **Bumper side** | Which side of the robot an intake zone sits on (`IntakeZoneSpec.side`: front, back, left, right) |
 | **CAN / CAN FD** | The wiring bus motor controllers and sensors talk on. CAN FD is the faster version a CANivore supports |
+| **CANdle** | CTRE's CAN LED controller with 8 onboard LEDs and on-device animations; in Phoenix 6 since 2026 |
 | **CANivore** | CTRE's USB-to-CAN FD adapter: a second, faster CAN bus with its own name (the `busName` in `CanMotorIds`) |
 | **Cascade rigging** | Elevator rigging where all stages move together at fixed fractions (`CascadeStages`) |
 | **Continuous rigging** | Elevator rigging where the carriage climbs first and picks up stages in turn (`ContinuousStages`) |
 | **DriveInput** | What any controller gives the drive commands: forward, left and counter-clockwise in [-1, 1] (`input/DriveInput.java`) |
 | **Deterministic replay** | Running robot code on a log and getting exactly the same outputs. Needs all decisions to use logged inputs only |
 | **Expo (Motion Magic Expo)** | A Motion Magic profile shaped by the kV/kA model instead of fixed velocity and acceleration (`ProfileShape.EXPONENTIAL`) |
+| **Feedback request** | What a subsystem holds to ask for an LED or rumble state: `setActive`, `activateFor`, `clear` (`FeedbackRequest`) |
 | **Feedforward** | Voltage computed from physics (kS, kG, kV, kA) before any error exists |
 | **Feedback** | Voltage computed from the error between setpoint and measurement (kP, kD) |
 | **FOC** | Field-oriented control: a Talon FX mode (Phoenix Pro license) that gives more torque. `PhoenixSettings.useFoc` |
@@ -31,6 +35,8 @@ Words used in the code and in this Book, in alphabetical order.
 | **kP** | Volts per unit of position error (or per unit/s of velocity error in velocity control) |
 | **kS** | Volts to overcome static friction, applied in the direction of motion |
 | **kV** | Volts per unit/s of velocity |
+| **LED segment** | A named index range of the one LED strip; each shows its own winning state (`LedSegment`) |
+| **LED state** | A name, priority and pattern the drivers can see (`LedState`) |
 | **maple-sim** | A community physics simulator for FRC: drivetrain, game pieces, intakes. Pinned to 0.4.0-beta ([page 12](12-decisions.md)) |
 | **Mechanism rotation** | A Talon FX's position unit after `SensorToMechanismRatio`. One meter for Starforge elevators, one output turn for rotary mechanisms |
 | **MegaTag2** | A Limelight pose solve that is given the robot's heading, so it measures only x and y (`PoseObservationType.MEGATAG_2`) |

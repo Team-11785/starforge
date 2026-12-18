@@ -33,6 +33,19 @@ missing, and what would answer it. When one is answered, move the answer to the 
 - **Drive wheel inertia.** The robot passes 0.025 kg·m² (the AdvantageKit template's figure) to
   `DriveMotorModel`; nobody has measured it. The robot mass dominates the expected kA anyway.
 
+- **LEDs and rumble have not run on hardware.** Known: the arbiter, patterns, Blinkin table and
+  CANdle translation are unit tested with fakes (`feedback` tests); `LedIOAddressable`,
+  `PhoenixCandleOutput`, `SparkBlinkinSignal` and `GenericHidRumbleOutput` are thin and untested.
+  Missing: a strip, a CANdle and a Blinkin on a robot. Would answer it: run
+  [page 23](23-add-leds-and-feedback.md)'s example on each and compare with `LEDs/<segment>/Pixels`.
+- **CANdle on Phoenix 6.** Known: Phoenix 6 26.1.2 has `CANdle` with `SolidColor`, strobe, fade,
+  Larson and other animations in 8 slots, so no Phoenix 5 vendordep is needed. Missing: whether
+  one-shot (0 Hz) animation requests survive a CANdle reboot, whether the fade frame rate gives the
+  breathe period Starforge asks for (200 frames per period is *(inferred)* from "1 % per frame"),
+  and how many CAN frames per loop a rendered pattern can send before it hurts the bus.
+- **Blinkin values.** The PWM table is copied from the REV Blinkin manual and not checked on a
+  Blinkin.
+
 ## Simulation
 
 - **Jerk and the Expo cruise cap are not simulated** (`MotionConstraints.java:9`,

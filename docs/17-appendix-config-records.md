@@ -365,6 +365,52 @@ wheelRadiusMeters, robotMassKilograms, moduleCount, wheelInertiaKgMetersSquared)
 | `translationKp` | m/s per m of path error |
 | `rotationKp` | rad/s per rad of heading error |
 
+## Feedback records
+
+### `LedSegment` (`feedback/led/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `name` | log name: keys go under `LEDs/<name>/` |
+| `firstIndex` | index of the segment's first LED on the strip (0-based) |
+| `length` | LEDs in the segment; segments must not overlap or leave the strip (`SegmentLayoutCheck`) |
+
+### `LedState` (`feedback/led/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `name` | logged as `LEDs/<segment>/State` |
+| `priority` | higher wins; defaults in `LedPriority` (0 idle to 90 brownout) |
+| `pattern` | an `LedPattern`: solid, blink, breathe, chase, progress bar or a WPILib `LEDPattern` |
+
+### `CandleConfig` (`feedback/led/io/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `canId` | CAN id of the CANdle |
+| `canBus` | Phoenix 6 `CANBus` |
+| `stripType` | `StripTypeValue`, for example `GRB` (most WS2812 strips) |
+| `brightnessScalar` | 0 to 1, applied by the CANdle |
+| `firstStripLed` | CANdle index of strip LED 0: 8 for an external strip (`ONBOARD_LED_COUNT`) |
+
+### `RobotStatusInputs` (`feedback/led/status/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `alerts` | `AlertCounts`: `NetworkTablesAlertCounts` or `RegisteredAlertCounts` |
+| `battery` | `BatteryMonitor`: `RobotControllerBatteryMonitor` |
+| `match` | `MatchState`: `DriverStationMatchState` |
+| `endgame` | `EndgameCountdown(match, endgameSeconds)`; default 20 s |
+| `lowRestingVolts` | V; low battery below this while disabled (default 12.3) |
+
+### `RumbleState` (`feedback/rumble/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `name` | logged as `Rumble/<controller>/State` |
+| `priority` | higher wins |
+| `pattern` | `SteadyRumble(strength)` or `PulseRumble(strength, onSeconds, offSeconds, pulseCount)`; strength 0 to 1 |
+
 ## Simulation records
 
 ### `IntakeZoneSpec` (`simulation/gamepiece/`)
