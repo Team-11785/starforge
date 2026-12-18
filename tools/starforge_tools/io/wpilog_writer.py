@@ -49,6 +49,12 @@ class WpilogWriter:
             timestamp_us = round(time_s * MICROSECONDS_PER_SECOND)
             self.records.append(record(entry, timestamp_us, struct.pack("<d", value)))
 
+    def append_strings(self, name, times_s, values):
+        entry = self.entry_ids.get(name) or self.start_entry(name, "string")
+        for time_s, value in zip(times_s, values):
+            timestamp_us = round(time_s * MICROSECONDS_PER_SECOND)
+            self.records.append(record(entry, timestamp_us, value.encode()))
+
     def file_bytes(self):
         header = WPILOG_MAGIC + struct.pack("<H", WPILOG_VERSION) + length_prefixed("")
         return header + b"".join(self.records)
