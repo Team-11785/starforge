@@ -17,12 +17,8 @@ public class PieceSensorIODigital implements PieceSensorIO {
   }
 
   @Override
-  public boolean tripped() {
-    return input.get() != trippedWhenLow;
-  }
-
-  @Override
-  public boolean connected() {
-    return true;
+  public void updateInputs(PieceSensorIOInputs inputs) {
+    inputs.tripped = input.get() != trippedWhenLow;
+    inputs.connected = true;
   }
 }

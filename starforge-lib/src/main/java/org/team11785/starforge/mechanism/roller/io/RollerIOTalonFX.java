@@ -20,6 +20,7 @@ public class RollerIOTalonFX implements RollerIO {
   private final TalonFXMotorGroup motors;
   private final TalonFXLiveConfig liveConfig;
   private final PieceSensorIO pieceSensor;
+  private final PieceSensorIOInputs pieceInputs = new PieceSensorIOInputs();
 
   public RollerIOTalonFX(RollerConfig config, PhoenixContext phoenix) {
     this(config, phoenix, new PieceSensorIONone());
@@ -49,8 +50,9 @@ public class RollerIOTalonFX implements RollerIO {
     inputs.followerStatorCurrentAmps = motors.followerStatorCurrentAmps();
     inputs.temperatureCelsius = motors.temperatureCelsius();
     inputs.followerTemperatureCelsius = motors.followerTemperatureCelsius();
-    inputs.pieceSensorTripped = pieceSensor.tripped();
-    inputs.pieceSensorConnected = pieceSensor.connected();
+    pieceSensor.updateInputs(pieceInputs);
+    inputs.pieceSensorTripped = pieceInputs.tripped;
+    inputs.pieceSensorConnected = pieceInputs.connected;
   }
 
   @Override
