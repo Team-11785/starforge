@@ -10,3 +10,5 @@ __pycache__/
 *.swp
 .venv/
 *.egg-info/
+.docs-venv/
+site/
