@@ -19,6 +19,30 @@ org.team11785.starforge
 │   ├── LoopStageTimer           times stages with no allocation per loop
 │   ├── MicrosecondClock         strategy: time source
 │   └── FpgaClock                roboRIO FPGA time
+├── hardware.phoenix     Talon FX plumbing shared by every mechanism IO
+│   ├── PhoenixSignals, PhoenixSignalGroup   one refreshAll per CAN bus per loop
+│   ├── PhoenixSettings, PhoenixContext      FOC and signal rates, handed to IO constructors
+│   ├── TalonFXMotorGroup        leader + FollowerMotor (TalonFXFollower / NoFollower)
+│   ├── TalonFXConfigFactory     config records -> TalonFXConfiguration in mechanism rotations
+│   └── MotionMagicRequest       strategy: trapezoid or Expo request
+├── mechanism
+│   ├── config           records: CanMotorIds, Gearbox, CurrentLimits, MotorGroupConfig,
+│   │                    MechanismGains, MotionConstraints, ProfileShape, SoftLimits, MechanismUnits
+│   ├── model            FeedforwardFromModel -> ModelFeedforward; GravityLoad strategies;
+│   │                    MechanismFeedforward (Talon-style kS + kG + kV + kA)
+│   ├── sim              SimMotorDriver runs a SimControl (Neutral/Voltage/Velocity/
+│   │                    ProfiledPosition) at 1 kHz over a SimPlant (Elevator/Arm/Flywheel/Roller)
+│   ├── mount            MechanismMount: pose a mechanism hangs from (FixedMount, Elevator, PivotArm)
+│   ├── elevator         Elevator, ElevatorConfig, ElevatorPoses, StageKinematics
+│   │   └── io           ElevatorIO, ElevatorIOInputs (@AutoLog), TalonFX / Sim / None
+│   ├── pivot            PivotArm, PivotConfig, PivotVisualization
+│   │   └── io           PivotIO, PivotIOInputs, TalonFX / Sim / None
+│   ├── roller           Roller, RollerConfig, PieceDetector (current / sensor)
+│   │   └── io           RollerIO, RollerIOInputs, TalonFX / Sim / None
+│   ├── flywheel         Flywheel, FlywheelConfig
+│   │   └── io           FlywheelIO, FlywheelIOInputs, TalonFX / Sim / None
+│   ├── command          MoveToHeight, MoveToAngle, RunRollerUntilPiece, SpinUpFlywheel
+│   └── steptest         MechanismStepTest = HoldStepStart + MeasureStepResponse (PASS/FAIL)
 ├── heading              where the robot heading comes from
 │   ├── HeadingSource            strategy interface
 │   ├── EncoderHeading           wheel-only heading
@@ -27,7 +51,8 @@ org.team11785.starforge
 ├── input
 │   └── JoystickShaping          round deadband + squared response
 ├── tuning               characterization math (no hardware)
-│   ├── StepResponseTracker, SteerStepResult
+│   ├── StepResponseTracker, SteerStepResult, StepResponse
+│   ├── StepErrorMeasure         strategy: WrappedDegreesError, LinearError
 │   ├── WheelRadiusCorrection, SpinWheelRadius, DistanceFromStart
 │   ├── TurnCounter, SpinCorrection
 │   └── FeedforwardFit, FeedforwardGains
@@ -39,6 +64,20 @@ org.team11785.starforge
     └── limelight
         └── LimelightBotpose     botpose array parsing
 ```
+
+## Mechanisms
+
+Each mechanism type has an IO interface whose inputs are a top-level `@AutoLog` class, and three
+IO strategies: Talon FX (Phoenix 6), Sim and None (replay). Units are SI at the mechanism: meters
+for an elevator, radians (0 horizontal) for a pivot, radians per second for flywheels and rollers.
+Gains use the same units; `MechanismUnits` converts them to Talon "mechanism rotations" (for an
+elevator the sensor-to-mechanism ratio makes one rotation one meter).
+
+The Sim IO runs the same control math as the Talon FX at 1 kHz (`SimStepping`): Motion Magic
+trapezoid or Expo, kP on position error, kD on velocity error, Talon-style feedforward, soft limits,
+stator current limit and battery clamp. Gravity is fed to the WPILib plant as its equivalent motor
+voltage from `FeedforwardFromModel`, which handles a tilted mast and an arm's real center of mass.
+SparkMax IO is not written yet; the IO interfaces and config records hold nothing Phoenix-specific.
 
 ## Rules
 
@@ -52,5 +91,6 @@ org.team11785.starforge
   (`MicrosecondClock`, `StageDurationRecorder`, `HeadingSource`), not into branches.
 - Code that runs every loop must not allocate per call. Where a convenience method allocates, an
   allocation-free form sits next to it (`LimelightBotpose.fillOrientation`).
-- WPILib and AdvantageKit are `compileOnly`; the robot supplies them.
+- WPILib, the WPILib command library, AdvantageKit and Phoenix 6 are `compileOnly`; the robot
+  supplies them.
 - Tests use JUnit 5 and must not need WPILib native libraries.

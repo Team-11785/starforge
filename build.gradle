@@ -17,6 +17,10 @@ allprojects {
             url = "https://frcmaven.wpi.edu/artifactory/release/"
         }
         maven {
+            name = "ctre"
+            url = "https://maven.ctr-electronics.com/release/"
+        }
+        maven {
             name = "advantageKit"
             url = "https://frcmaven.wpi.edu/artifactory/littletonrobotics-mvn-release/"
         }
