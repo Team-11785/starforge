@@ -9,7 +9,7 @@ import unittest
 
 from starforge_tools.cli.main import main
 from starforge_tools.io.wpilog_writer import WpilogWriter
-from tests.sample_java import SAMPLE_JAVA
+from tests.sample_java import OTHER_JAVA, SAMPLE_JAVA
 from tests.synthetic_signals import first_order_step, simulate_mechanism
 
 TOOLS_DIRECTORY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -80,6 +80,43 @@ class CliTest(unittest.TestCase):
         exit_code, output = run_cli("saveback", java_path, "--set", "MISSING_KP=3")
         self.assertEqual(exit_code, 1)
         self.assertIn("unmatched (not changed): MISSING_KP", output)
+
+    def write_sample_java(self):
+        java_path = self.path("DriveConstants.java")
+        with open(java_path, "w") as java_file:
+            java_file.write(SAMPLE_JAVA)
+        return java_path
+
+    def test_saveback_write_is_all_or_nothing_by_default(self):
+        java_path = self.write_sample_java()
+        exit_code, output = run_cli("saveback", java_path, "--set", "DRIVE_KS=0.5", "--set", "MISSING_KP=3",
+                                    "--write")
+        self.assertEqual(exit_code, 1)
+        self.assertIn("unmatched (not changed): MISSING_KP", output)
+        self.assertIn("nothing written", output)
+        with open(java_path) as java_file:
+            self.assertEqual(java_file.read(), SAMPLE_JAVA)
+
+    def test_saveback_ambiguous_name_blocks_write(self):
+        java_path = self.write_sample_java()
+        other_path = self.path("Other.java")
+        with open(other_path, "w") as other_file:
+            other_file.write(OTHER_JAVA)
+        exit_code, output = run_cli("saveback", java_path, other_path, "--set", "DRIVE_KS=0.5",
+                                    "--set", "DUPLICATED=9", "--write")
+        self.assertEqual(exit_code, 1)
+        self.assertIn("ambiguous (not changed): DUPLICATED", output)
+        with open(java_path) as java_file:
+            self.assertEqual(java_file.read(), SAMPLE_JAVA)
+
+    def test_saveback_allow_partial_writes_the_matched_values(self):
+        java_path = self.write_sample_java()
+        exit_code, output = run_cli("saveback", java_path, "--set", "DRIVE_KS=0.5", "--set", "MISSING_KP=3",
+                                    "--write", "--allow-partial")
+        self.assertEqual(exit_code, 1)
+        self.assertIn("files written", output)
+        with open(java_path) as java_file:
+            self.assertIn("DRIVE_KS = 0.5;", java_file.read())
 
     def test_track_flags_a_slower_latest_log(self):
         for name, time_constant_s in (("a.wpilog", 0.2), ("b.wpilog", 0.2), ("c.wpilog", 0.5)):

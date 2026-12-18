@@ -20,7 +20,7 @@ STALE_EXIT = 1
 
 TOOLS_PURPOSES = {
     "starforge_tools": "Package root; `__main__` runs the CLI.",
-    "starforge_tools/cli": "argparse and printing: one `Command` per subcommand (fit, track, saveback), table renderers.",
+    "starforge_tools/cli": "argparse and printing: one `Command` per subcommand (fit, track, saveback, keys), table renderers.",
     "starforge_tools/analysis": "Pure math on numpy arrays: resampling, time windows, statistics.",
     "starforge_tools/analysis/derivatives": "Strategy `DerivativeEstimator`: Savitzky-Golay, central difference.",
     "starforge_tools/analysis/fit": "Feedforward least-squares fit: sample preparation, then the fitter.",
@@ -84,6 +84,7 @@ TOPICS = (
       ("tools/starforge_tools/analysis/fit/feedforward_fitter.py", "the least squares"),
       ("tools/starforge_tools/cli/track_command.py", "track flags"),
       ("tools/starforge_tools/cli/saveback_command.py", "saveback flags"),
+      ("tools/starforge_tools/cli/keys_command.py", "keys: find what to pass to --pair and --voltage"),
       ("tools/starforge_tools/source/patch_planning.py", "exactly-one-match rule")),
      "5, 19"),
 )

@@ -16,6 +16,27 @@ top level and outputs under `RealOutputs/` *(AdvantageKit convention)*. A leadin
 Add `[index]` to pick one number from an array or struct: `RealOutputs/SwerveStates/SetpointsOptimized[1]`
 is the second number of that record (module 0's angle) (`tools/starforge_tools/io/key_selector.py`).
 
+## starforge keys
+
+Lists the numeric keys in a log, with how many samples each has and the time span they cover, so
+you know what to give `--pair`, `--voltage` or `--velocity`. `--grep` filters by regular expression
+(case-insensitive).
+
+```bash
+starforge keys match1.wpilog --grep "elevator/.*(volts|meters)"
+```
+
+```
+key                      samples  first s  last s  width
+-----------------------  -------  -------  ------  -----
+Elevator/AppliedVolts    3        0.500    1.500   1
+Elevator/PositionMeters  4        0.000    1.500   1
+```
+
+`width` is how many numbers one sample holds: above 1 means an array or struct, and you pick one
+with `[index]` (`Drive/States[1]`). A key with few samples, or a short span, is a value that was
+logged on change only or for part of the match.
+
 ## starforge fit
 
 Fits `V = kS·sign(v) + kV·v + kA·a (+ kG, or kG·cos θ for an arm)` by least squares.
@@ -62,6 +83,14 @@ How to read it:
     AdvantageKit inputs log the voltage already applied during the loop that just ended, which is
     the default `--voltage-sample end`. Use `start` for logs of commanded volts. If kA comes out
     negative, the tool warns you to try the other one.
+
+!!! note "`starforge fit` or `FeedforwardFit`?"
+    Both estimate kS and kV by a line fit, for different jobs. Use `starforge fit` on a log, off the
+    robot: it also gives kA and gravity, reports error bars, and works in the log's units (radians,
+    meters). Use `tuning/FeedforwardFit` from robot code, in a characterization command, when the
+    robot must find kS and kV itself while it drives; it works in volts per rotation per second
+    (`FeedforwardGains`), so convert before comparing with `fit`. For gains you will save back into
+    Java, prefer `fit`.
 
 ## starforge track
 
@@ -151,8 +180,15 @@ unmatched (not changed): SHOOTER_KP
 dry run: nothing written (add --write)
 ```
 
-!!! warning "--write writes the matched values even when some names failed"
-    `saveback_command.py:77` writes before the exit code is decided. Read the summary.
+`--write` is all or nothing: if any name is unmatched or ambiguous, no file is touched, the list is
+printed and the exit code is 1:
+
+```
+unmatched (not changed): SHOOTER_KP
+nothing written: some names are unmatched or ambiguous (fix them, or add --allow-partial)
+```
+
+Add `--allow-partial` to write the matched values anyway (the exit code stays 1).
 
 ## Older scripts
 
@@ -164,8 +200,14 @@ python3 -I tools/replay/compare_replay.py LOG_sim.wpilog
 ```
 
 `check_health.py` reports loop overruns, `LoopTime/` stage times, brownouts, battery, CAN use and
-motor temperatures, and exits 1 when a threshold is broken. On the synthetic shooter log every
-section says `no data` and it ends with `PASS: all within thresholds`.
+motor temperatures, and exits 1 when a threshold is broken. Temperatures are every key ending in
+`TempCelsius` or `TemperatureCelsius`: Starforge mechanisms (`<Name>/TemperatureCelsius`,
+`<Name>/FollowerTemperatureCelsius`) and swerve modules (`Drive/ModuleN/DriveTempCelsius`). Each is
+listed with its maximum, and one over 80 °C is a breach. A key that is always 0 was never set and is
+left out, as is the roboRIO's `SystemStats/CPUTempCelsius`. Loop overruns and stage times are shown
+for the whole log and for enabled time (`DriverStation/Enabled`); only enabled time decides the
+verdict, because a slow loop while disabled matters less. On the synthetic shooter log every section says `no data` and it ends with
+`PASS: all within thresholds`.
 
 `compare_replay.py` checks that every `ReplayOutputs/` value equals the `RealOutputs/` value at the
 same time. On a log without replay it prints `FAIL: no ReplayOutputs in the log - did replay run?`

@@ -3,8 +3,13 @@
 CAN bus utilization and motor temperatures.
 
 Usage: check_health.py LOG.wpilog [LOG.wpilog ...]
+Motor temperatures are every key ending in TempCelsius or TemperatureCelsius (Starforge mechanisms
+log `<Name>/TemperatureCelsius`, swerve modules `Drive/ModuleN/DriveTempCelsius`). Loop times are
+reported for the whole log and for enabled time only (`DriverStation/Enabled`); the enabled numbers
+decide the breach, because overruns while disabled matter less.
 Exit code 1 when any threshold below is breached, 0 otherwise. Needs nothing but Python 3.
 """
+import bisect
 import math
 import os
 import re
@@ -26,11 +31,35 @@ TOTAL_STAGE = "Total"
 BROWNOUT_KEY = "SystemStats/BrownedOut"
 BATTERY_KEY = "SystemStats/BatteryVoltage"
 CAN_UTILIZATION_KEY = "SystemStats/CANBus/Utilization"
-MOTOR_TEMP_PATTERN = re.compile(r"^Drive/(Module\d+)/(Drive|Turn)TempCelsius$")
+ENABLED_KEY = "DriverStation/Enabled"
+ENABLED_THRESHOLD = 0.5
+TEMPERATURE_KEY_PATTERN = re.compile(r"(Temp|Temperature)Celsius$")
+UNSET_TEMPERATURE_CELSIUS = 0.0
+NON_MOTOR_TEMPERATURE_PREFIX = "SystemStats/"
 
 
 def values_of(log, name):
     return [value for _, value in numeric_series(log, name)]
+
+
+class EnabledGate:
+    """Keeps only the samples taken while the robot was enabled."""
+
+    def __init__(self, enabled_samples):
+        self.times_us = [time_us for time_us, _ in enabled_samples]
+        self.states = [value > ENABLED_THRESHOLD for _, value in enabled_samples]
+
+    def is_enabled_at(self, time_us):
+        index = bisect.bisect_right(self.times_us, time_us) - 1
+        return self.states[max(index, 0)]
+
+    def keep(self, samples):
+        return [value for time_us, value in samples if self.is_enabled_at(time_us)]
+
+
+def enabled_gate_of(log):
+    samples = numeric_series(log, ENABLED_KEY)
+    return EnabledGate(samples) if samples else None
 
 
 def percentile(sorted_values, fraction):
@@ -46,32 +75,67 @@ def describe_stage(name, values):
     )
 
 
-def check_overruns(log, problems):
-    cycles = values_of(log, FULL_CYCLE_KEY)
+def all_values(samples):
+    return [value for _, value in samples]
+
+
+def scopes_of(gate):
+    """(label, filter) pairs: the whole log, then enabled time when the log has an enabled signal."""
+    scopes = [("all", all_values)]
+    if gate is not None:
+        scopes.append(("enabled", gate.keep))
+    return scopes
+
+
+def judged_values(gate, samples):
+    """The values that decide a breach: enabled time when known, else the whole log."""
+    return scopes_of(gate)[-1][1](samples)
+
+
+def judged_label(gate):
+    return scopes_of(gate)[-1][0]
+
+
+def overrun_line(label, cycles):
     if not cycles:
+        return f"loop overruns ({label}): no samples"
+    overruns = [cycle for cycle in cycles if cycle > LOOP_PERIOD_MS]
+    return (f"loop overruns ({label}): {len(overruns)} of {len(cycles)} cycles over {LOOP_PERIOD_MS:g} ms, "
+            f"worst {max(cycles):.2f} ms")
+
+
+def check_overruns(log, gate, problems):
+    samples = numeric_series(log, FULL_CYCLE_KEY)
+    if not samples:
         print("loop overruns: no data")
         return
-    overruns = [cycle for cycle in cycles if cycle > LOOP_PERIOD_MS]
-    worst = max(cycles)
-    print(f"loop overruns: {len(overruns)} of {len(cycles)} cycles over {LOOP_PERIOD_MS:g} ms, worst {worst:.2f} ms")
-    if len(overruns) > MAX_OVERRUN_FRACTION * len(cycles):
-        problems.append(f"more than {MAX_OVERRUN_FRACTION:.0%} of loops overran")
+    for label, keep in scopes_of(gate):
+        print(overrun_line(label, keep(samples)))
+    judged = judged_values(gate, samples)
+    overruns = [cycle for cycle in judged if cycle > LOOP_PERIOD_MS]
+    if overruns and len(overruns) > MAX_OVERRUN_FRACTION * len(judged):
+        problems.append(f"more than {MAX_OVERRUN_FRACTION:.0%} of loops overran ({judged_label(gate)})")
 
 
-def check_stage_times(log, problems):
-    print("loop stage times:")
-    found = False
-    for name in sorted(log):
-        match = LOOP_STAGE_PATTERN.match(name)
-        values = values_of(log, name) if match else []
-        if not values:
-            continue
-        found = True
-        print(describe_stage(match.group(1), values))
-        if match.group(1) == TOTAL_STAGE and percentile(sorted(values), 0.95) > MAX_TOTAL_LOOP_P95_MS:
-            problems.append(f"total loop p95 above {MAX_TOTAL_LOOP_P95_MS:g} ms")
-    if not found:
-        print("  no LoopTime/ data")
+def stage_samples(log):
+    matches = [(LOOP_STAGE_PATTERN.match(name), name) for name in sorted(log)]
+    stages = {match.group(1): numeric_series(log, name) for match, name in matches if match}
+    return {stage: samples for stage, samples in stages.items() if samples}
+
+
+def check_stage_times(log, gate, problems):
+    stages = stage_samples(log)
+    if not stages:
+        print("loop stage times:\n  no LoopTime/ data")
+        return
+    for label, keep in scopes_of(gate):
+        print(f"loop stage times ({label}):")
+        for stage, samples in stages.items():
+            values = keep(samples)
+            print(describe_stage(stage, values) if values else f"  {stage:<16} no samples")
+    judged = judged_values(gate, stages.get(TOTAL_STAGE, []))
+    if judged and percentile(sorted(judged), 0.95) > MAX_TOTAL_LOOP_P95_MS:
+        problems.append(f"total loop p95 above {MAX_TOTAL_LOOP_P95_MS:g} ms ({judged_label(gate)})")
 
 
 def check_brownouts(log, problems):
@@ -102,29 +166,35 @@ def check_can(log, problems):
         problems.append(f"CAN utilization above {MAX_CAN_UTILIZATION_FRACTION:.0%}")
 
 
+def temperature_maxima(log):
+    """{key: hottest reading} for every temperature key that was ever set; 0 means never set."""
+    maxima = {name: max(values_of(log, name), default=UNSET_TEMPERATURE_CELSIUS)
+              for name in sorted(log)
+              if TEMPERATURE_KEY_PATTERN.search(name) and not name.startswith(NON_MOTOR_TEMPERATURE_PREFIX)}
+    return {name: hottest for name, hottest in maxima.items() if hottest != UNSET_TEMPERATURE_CELSIUS}
+
+
 def check_temperatures(log, problems):
+    maxima = temperature_maxima(log)
+    if not maxima:
+        print("motor temperature max (C):\n  no data")
+        return
     print("motor temperature max (C):")
-    found = False
-    for name in sorted(log):
-        match = MOTOR_TEMP_PATTERN.match(name)
-        values = values_of(log, name) if match else []
-        if not values:
-            continue
-        found = True
-        hottest = max(values)
-        print(f"  {match.group(1)} {match.group(2).lower():<5} {hottest:5.1f}")
-        if hottest > MAX_MOTOR_TEMP_CELSIUS:
-            problems.append(f"{match.group(1)} {match.group(2).lower()} motor above {MAX_MOTOR_TEMP_CELSIUS:g} C")
-    if not found:
-        print("  no data")
+    for name, hottest in maxima.items():
+        over_limit = hottest > MAX_MOTOR_TEMP_CELSIUS
+        print(f"  {name:<48} {hottest:5.1f}{'  <-- over limit' if over_limit else ''}")
+        if over_limit:
+            problems.append(f"{name} above {MAX_MOTOR_TEMP_CELSIUS:g} C ({hottest:.1f} C)")
 
 
 def check_log(path):
     print(f"== {path}")
     log = read_wpilog(path)
     problems = []
-    check_overruns(log, problems)
-    check_stage_times(log, problems)
+    gate = enabled_gate_of(log)
+    print("enabled gating: " + ("on (DriverStation/Enabled)" if gate else "off (no DriverStation/Enabled)"))
+    check_overruns(log, gate, problems)
+    check_stage_times(log, gate, problems)
     check_brownouts(log, problems)
     check_battery(log, problems)
     check_can(log, problems)
