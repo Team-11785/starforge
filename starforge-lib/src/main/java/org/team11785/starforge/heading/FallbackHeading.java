@@ -6,11 +6,15 @@ import edu.wpi.first.math.geometry.Twist2d;
 /**
  * Uses the primary source while it is connected and the backup otherwise. Both are updated every
  * sample, and switching re-seeds the new source so the heading never jumps.
+ *
+ * <p>The first sample picks the source without re-seeding: the output starts as that source's raw
+ * heading, so a robot whose primary is connected at boot reports the primary's own heading.
  */
 public class FallbackHeading implements HeadingSource {
   private final HeadingSource primary;
   private final HeadingSource backup;
   private boolean usingPrimary = false;
+  private boolean sourceChosen = false;
   private Rotation2d offset = Rotation2d.kZero;
   private Rotation2d lastHeading = Rotation2d.kZero;
 
@@ -32,12 +36,23 @@ public class FallbackHeading implements HeadingSource {
     boolean primaryConnected = primary.isConnected();
     Rotation2d activeHeading = primaryConnected ? primaryHeading : backupHeading;
 
-    if (primaryConnected != usingPrimary) {
-      offset = lastHeading.minus(activeHeading);
-      usingPrimary = primaryConnected;
+    if (!sourceChosen) {
+      chooseFirstSource(primaryConnected);
+    } else if (primaryConnected != usingPrimary) {
+      switchSource(primaryConnected, activeHeading);
     }
     lastHeading = activeHeading.plus(offset);
     return lastHeading;
+  }
+
+  private void chooseFirstSource(boolean primaryConnected) {
+    usingPrimary = primaryConnected;
+    sourceChosen = true;
+  }
+
+  private void switchSource(boolean primaryConnected, Rotation2d activeHeading) {
+    offset = lastHeading.minus(activeHeading);
+    usingPrimary = primaryConnected;
   }
 
   /** True while the primary source is the one being used. */
