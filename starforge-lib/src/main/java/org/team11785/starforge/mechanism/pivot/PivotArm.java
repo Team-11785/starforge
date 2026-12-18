@@ -36,6 +36,8 @@ public class PivotArm extends SubsystemBase
   private final PositionSeed seed;
   private final PivotIOInputsAutoLogged inputs = new PivotIOInputsAutoLogged();
   private final String goalKey;
+  private final String travelMinimumKey;
+  private final String travelMaximumKey;
   private final String atGoalKey;
   private final String poseKey;
   private double goalRadians = NO_GOAL;
@@ -81,6 +83,8 @@ public class PivotArm extends SubsystemBase
     poses = new PivotPoses(mount, visualization);
     holdOnEnable = new HoldOnEnable(enableState);
     goalKey = config.name() + "/GoalRadians";
+    travelMinimumKey = config.name() + "/TravelMinimum";
+    travelMaximumKey = config.name() + "/TravelMaximum";
     atGoalKey = config.name() + "/AtGoal";
     poseKey = config.name() + "/Pose";
   }
@@ -93,6 +97,8 @@ public class PivotArm extends SubsystemBase
     holdAngleOnEnable();
     applyTuning();
     poses.update(inputs.positionRadians);
+    Logger.recordOutput(travelMinimumKey, config.travel().minimum());
+    Logger.recordOutput(travelMaximumKey, config.travel().maximum());
     Logger.recordOutput(goalKey, goalRadians);
     Logger.recordOutput(atGoalKey, atGoal());
     Logger.recordOutput(poseKey, poses.pose());
