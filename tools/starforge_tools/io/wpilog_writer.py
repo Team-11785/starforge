@@ -55,6 +55,13 @@ class WpilogWriter:
             timestamp_us = round(time_s * MICROSECONDS_PER_SECOND)
             self.records.append(record(entry, timestamp_us, value.encode()))
 
+    def append_payloads(self, name, kind, times_s, payloads):
+        """Already encoded values of any type, such as struct:Pose2d or boolean."""
+        entry = self.entry_ids.get(name) or self.start_entry(name, kind)
+        for time_s, payload in zip(times_s, payloads):
+            timestamp_us = round(time_s * MICROSECONDS_PER_SECOND)
+            self.records.append(record(entry, timestamp_us, payload))
+
     def file_bytes(self):
         header = WPILOG_MAGIC + struct.pack("<H", WPILOG_VERSION) + length_prefixed("")
         return header + b"".join(self.records)
