@@ -2,18 +2,17 @@ package org.team11785.starforge.swerve.command;
 
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import org.team11785.starforge.field.AllianceFlip;
-import org.team11785.starforge.input.JoystickShaping;
+import org.team11785.starforge.input.DriveInput;
+import org.team11785.starforge.input.ShapedDriveInput;
 import org.team11785.starforge.swerve.Drive;
 
 /**
- * Snap to angle: the left stick drives field-relative while a PID holds the robot at a fixed
- * heading.
+ * Snap to angle: the {@link DriveInput}'s translation drives field-relative while a PID holds the
+ * robot at a fixed heading. Its rotation axis is ignored.
  */
 public class DriveAtAngle extends Command {
   private static final double DEADBAND = 0.1;
@@ -23,7 +22,7 @@ public class DriveAtAngle extends Command {
   private static final double ANGLE_MAX_ACCELERATION_RAD_PER_SEC_SQUARED = 20.0;
 
   private final Drive drive;
-  private final CommandXboxController controller;
+  private final DriveInput input;
   private final Rotation2d targetAngle;
   private final ProfiledPIDController angleController =
       new ProfiledPIDController(
@@ -33,9 +32,9 @@ public class DriveAtAngle extends Command {
           new TrapezoidProfile.Constraints(
               ANGLE_MAX_VELOCITY_RAD_PER_SEC, ANGLE_MAX_ACCELERATION_RAD_PER_SEC_SQUARED));
 
-  public DriveAtAngle(Drive drive, CommandXboxController controller, Rotation2d targetAngle) {
+  public DriveAtAngle(Drive drive, DriveInput rawInput, Rotation2d targetAngle) {
     this.drive = drive;
-    this.controller = controller;
+    input = new ShapedDriveInput(rawInput, DEADBAND);
     this.targetAngle = targetAngle;
     angleController.enableContinuousInput(-Math.PI, Math.PI);
     addRequirements(drive);
@@ -48,13 +47,12 @@ public class DriveAtAngle extends Command {
 
   @Override
   public void execute() {
-    Translation2d translation = readTranslationStick();
     double omegaRadPerSec =
         angleController.calculate(drive.getRotation().getRadians(), targetAngle.getRadians());
     ChassisSpeeds fieldSpeeds =
         new ChassisSpeeds(
-            translation.getX() * drive.getMaxLinearSpeedMetersPerSec(),
-            translation.getY() * drive.getMaxLinearSpeedMetersPerSec(),
+            input.forward() * drive.getMaxLinearSpeedMetersPerSec(),
+            input.left() * drive.getMaxLinearSpeedMetersPerSec(),
             omegaRadPerSec);
     drive.runVelocity(ChassisSpeeds.fromFieldRelativeSpeeds(fieldSpeeds, driverForward()));
   }
@@ -62,11 +60,6 @@ public class DriveAtAngle extends Command {
   @Override
   public boolean isFinished() {
     return false;
-  }
-
-  private Translation2d readTranslationStick() {
-    return JoystickShaping.shapeTranslation(
-        -controller.getLeftY(), -controller.getLeftX(), DEADBAND);
   }
 
   /** The robot heading measured from the driver's "forward", which flips on the red alliance. */
