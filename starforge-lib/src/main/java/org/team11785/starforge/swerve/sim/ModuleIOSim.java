@@ -9,7 +9,6 @@ import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.measure.Angle;
 import org.ironmaple.simulation.drivesims.SwerveModuleSimulation;
-import org.ironmaple.simulation.motorsims.SimulatedMotorController.GenericMotorController;
 import org.team11785.starforge.swerve.io.ModuleIO;
 import org.team11785.starforge.swerve.io.ModuleIOInputs;
 import org.team11785.starforge.swerve.steer.SteerControlSpec;
@@ -23,7 +22,7 @@ public class ModuleIOSim implements ModuleIO {
   private static final double NO_INTEGRAL_GAIN = 0.0;
 
   private final SwerveModuleSimulation module;
-  private final GenericMotorController driveMotor;
+  private final AveragingMotorController driveMotor;
   private final SubTickSteerController turnController;
   private final PIDController driveController;
   private final double driveStaticVolts;
@@ -42,9 +41,11 @@ public class ModuleIOSim implements ModuleIO {
     driveKvVoltSecondsPerRadian = driveGains.kvVoltSecondsPerRadian();
     driveController = new PIDController(driveGains.kp(), NO_INTEGRAL_GAIN, driveGains.kd());
     driveMotor =
-        module
-            .useGenericMotorControllerForDrive()
-            .withCurrentLimit(Amps.of(spec.driveCurrentLimitAmps()));
+        module.useDriveMotorController(
+            new AveragingMotorController(
+                module
+                    .useGenericMotorControllerForDrive()
+                    .withCurrentLimit(Amps.of(spec.driveCurrentLimitAmps()))));
     turnController =
         module.useSteerMotorController(
             new SubTickSteerController(
@@ -101,7 +102,7 @@ public class ModuleIOSim implements ModuleIO {
     inputs.driveConnected = true;
     inputs.drivePositionRad = module.getDriveWheelFinalPosition().in(Radians);
     inputs.driveVelocityRadPerSec = wheelVelocityRadPerSec();
-    inputs.driveAppliedVolts = driveMotor.getAppliedVoltage().in(Volts);
+    inputs.driveAppliedVolts = driveMotor.takeLoopAverageVolts();
     inputs.driveCurrentAmps = Math.abs(module.getDriveMotorStatorCurrent().in(Amps));
   }
 
@@ -111,7 +112,7 @@ public class ModuleIOSim implements ModuleIO {
     inputs.turnAbsolutePosition = module.getSteerAbsoluteFacing();
     inputs.turnPosition = module.getSteerAbsoluteFacing();
     inputs.turnVelocityRadPerSec = module.getSteerAbsoluteEncoderSpeed().in(RadiansPerSecond);
-    inputs.turnAppliedVolts = turnController.appliedVolts();
+    inputs.turnAppliedVolts = turnController.takeLoopAverageVolts();
     inputs.turnCurrentAmps = Math.abs(module.getSteerMotorStatorCurrent().in(Amps));
   }
 
