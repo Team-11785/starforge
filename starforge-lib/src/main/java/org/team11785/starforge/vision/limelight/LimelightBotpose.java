@@ -6,6 +6,7 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.networktables.TimestampedDoubleArray;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import org.team11785.starforge.vision.PoseObservation;
 import org.team11785.starforge.vision.PoseObservationType;
@@ -74,10 +75,15 @@ public final class LimelightBotpose {
 
   public static List<Integer> tagIds(double[] botpose) {
     List<Integer> ids = new ArrayList<>();
+    addTagIds(botpose, ids);
+    return ids;
+  }
+
+  /** Adds every tag id in the array to {@code ids}. */
+  public static void addTagIds(double[] botpose, Collection<Integer> ids) {
     for (int i = FIRST_TAG; i < botpose.length; i += VALUES_PER_TAG) {
       ids.add((int) botpose[i]);
     }
-    return ids;
   }
 
   /** When the image was taken: when it was published, minus the camera's own latency. */
