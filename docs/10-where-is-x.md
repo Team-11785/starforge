@@ -27,6 +27,15 @@ it holds.
 | Use a ready-made command | `mechanism/command/MoveToHeight.java`, `MoveToAngle.java`, `RunRollerUntilPiece.java`, `RunRollerAtVolts.java`, `EjectUntilClear.java`, `SpinUpFlywheel.java` |
 | Hold position when the robot enables | `mechanism/enable/HoldOnEnable.java`, `EnableState.java` |
 | Home against a hard stop | `mechanism/homing/HardStopHoming.java`, `StallDetector.java`, `HomingSettings.java`, `mechanism/command/HomeToHardStop.java` |
+| Add a distance sensor (ultrasonic, CANrange, LaserCAN stub) | `sensor/distance/DistanceSensorIO*.java`, `DistanceSensor.java` ([page 22](22-add-a-sensor.md)) |
+| Add an absolute or quadrature encoder | `sensor/encoder/AbsoluteEncoderIO*.java`, `RelativeEncoderIO*.java`, `AbsoluteAngleConversion.java` |
+| Read every roboRIO sensor once per loop | `sensor/SensorRefreshGroup.java` |
+| Seed a Talon from an external encoder and detect belt skips | `mechanism/seed/ExternalPositionSeed.java`, `ExternalPositionSeeds.java`, `mechanism/pivot/PivotEncoder.java` (`externalAbsolute`) |
+| Run a position loop on the roboRIO | `mechanism/riocontrol/PivotIORioControl.java`, `ElevatorIORioControl.java`, `RioProfiledPositionControl.java` |
+| Detect a piece from a distance | `mechanism/roller/io/DistancePieceSensor.java`, `PieceFromDistance.java` |
+| Feed the roller sim from the game-piece sim | `mechanism/roller/io/PieceSensorIOSim.java`, `RollerIOSim.java`, `sensor/distance/SimDistancePieceSight.java` |
+| Add Talon hardware limit switches with auto-set | `mechanism/config/HardwareLimits.java`, `LimitSwitchSource.java`, `hardware/phoenix/HardwareLimitFill.java`, `TalonFXHardLimitSignals.java`, `mechanism/sim/SimHardLimits.java` |
+| Use a DIO limit switch (guard, homing) | `sensor/limit/LimitSwitchIO*.java`, `mechanism/guard/LimitSwitchGuard.java`, `ElevatorIOSwitchGuard.java`, `mechanism/homing/LimitSwitchHoming.java`, `mechanism/command/RunHoming.java` |
 | Switch motion constraints from a command | `mechanism/command/UseMotionConstraints.java`, `mechanism/config/MotionSwitchable.java` |
 | Tune gains live from the dashboard | `mechanism/tunable/MechanismTuning.java`, `TunableGains.java`, `LoggedTunableNumber.java` |
 
@@ -141,6 +150,21 @@ it holds.
 | Change the vision standard deviations type | `vision/trust/MeasurementStdDevs.java` |
 | Parse Limelight botpose arrays | `vision/limelight/LimelightBotpose.java` |
 | Add a field to a vision observation | `vision/PoseObservation.java`, `PoseObservationType.java` |
+
+## LEDs and driver feedback
+
+| I want to... | Go to |
+| --- | --- |
+| Ask for an LED or rumble state from a subsystem | `feedback/FeedbackRequest.java`, `CombinedFeedbackRequest.java` |
+| Change how a winner is picked | `feedback/RequestArbitration.java`, `PriorityRequest.java` (`beats`), `feedback/led/SegmentRequests.java` |
+| Set up the LED strip and segments | `feedback/led/LedStatus.java`, `LedSegment.java`, `LedState.java`, `LedPriority.java` |
+| Change a built-in state's color or priority | `feedback/led/status/DefaultLedStates.java`, `feedback/led/LedPriority.java` |
+| Change when error, battery, endgame or disabled states show | `feedback/led/status/ErrorAlertStatus.java`, `BatteryStatus.java`, `EndgameStatus.java`, `DisabledStatus.java`, `RobotStatusLeds.java` |
+| Add a pattern | `feedback/led/pattern/LedPattern.java`, `LedPatternVisitor.java`, an existing pattern such as `BlinkPattern.java` |
+| Use a WPILib `LEDPattern` | `feedback/led/pattern/WpilibLedPattern.java` |
+| Drive a strip, CANdle or Blinkin | `feedback/led/io/LedIOAddressable.java`, `LedIOCandle.java`, `CandleSegmentWriter.java`, `LedIOBlinkin.java`, `BlinkinPattern.java` |
+| Change what is logged for LEDs | `feedback/led/AdvantageKitLedRecorder.java` |
+| Rumble the controller | `feedback/rumble/RumbleStatus.java`, `DefaultRumbleStates.java`, `PulseRumble.java`, `GenericHidRumbleOutput.java` |
 
 ## Tools (Python)
 

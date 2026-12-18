@@ -37,13 +37,9 @@ public class PieceSensorIOCANrange implements PieceSensorIO {
   }
 
   @Override
-  public boolean tripped() {
-    return detected.getValue();
-  }
-
-  @Override
-  public boolean connected() {
-    return connectedDebounce.calculate(detected.getStatus().isOK());
+  public void updateInputs(PieceSensorIOInputs inputs) {
+    inputs.tripped = detected.getValue();
+    inputs.connected = connectedDebounce.calculate(detected.getStatus().isOK());
   }
 
   private static CANrangeConfiguration configuration(CANrangeConfig config) {

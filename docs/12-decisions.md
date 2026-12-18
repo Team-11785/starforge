@@ -124,7 +124,52 @@ replaces them.
   `swerve.io.navx`, `simulation.gamepiece`) fail with `NoClassDefFoundError` at runtime if the
   robot uses them without the vendordep. Their `package-info.java` says which vendordep they need.
 
-## D14. Vision and auto-align live in the library, as strategies
+## D14. LEDs and rumble go through a priority arbiter
+
+- **Date:** 2026-12-19
+- **Decision:** subsystems never touch LEDs or rumble. They hold a `FeedbackRequest` for a state;
+  `LedStatus` (per segment) and `RumbleStatus` (per controller) pick the highest-priority active
+  request each loop. Device differences sit behind `LedIO` (AddressableLED, CANdle, Blinkin, Sim,
+  None) and `RumbleOutput`.
+- **Why:** with direct access the last writer wins by accident, and an error or brownout can be
+  hidden by an intake color. One arbiter also gives one place to log what the drivers saw
+  (`LEDs/<segment>/State`).
+- **Consequences:** a new state is a new `LedState` with a priority, not a new `if`. Robot code
+  adds a small `FeedbackSource` that maps mechanism state to requests
+  ([page 23](23-add-leds-and-feedback.md)). Starforge's own patterns replace WPILib's
+  `LEDPattern` so they run in plain JUnit without allocation; `WpilibLedPattern` adapts WPILib's
+  when wanted.
+
+## D15. Seed and check is the default for external encoders
+
+- **Date:** 2026-12-19
+- **Decision:** a roboRIO-wired encoder (duty-cycle, analog, potentiometer, a DIO switch) never
+  becomes a Talon FX's feedback. The Talon keeps its rotor sensor and Motion Magic;
+  `ExternalPositionSeed` sets its position at boot and when the mechanism is still and the two
+  disagree, and raises a belt-skip alert when they disagree while moving.
+  `PivotEncoder.externalAbsolute()` selects it. roboRIO-side control (`PivotIORioControl`) is the
+  fallback only for a mechanism with no usable Talon-side sensor.
+- **Why:** the Talon's loop runs at 1 kHz; a roboRIO sensor is read every 20 ms and arrives late, so
+  closing the loop on it means 50 Hz control with softer gains. Seeding keeps the fast loop and still
+  gets the absolute position and a skip check.
+- **Consequences:** a skip while moving is detected but only corrected once the mechanism is still.
+  A disconnected encoder never reseeds. Mechanisms take a `PositionSeed` strategy
+  (`NoPositionSeed` by default). See [page 22](22-add-a-sensor.md).
+
+## D16. Talon hardware limits with auto-set are preferred for end of travel
+
+- **Date:** 2026-12-19
+- **Decision:** an end-of-travel switch is wired to the Talon FX (its pin or a CANdi, CANcoder or
+  CANrange source) and configured through `HardwareLimits`, with auto-set on the homing end. A
+  roboRIO DIO switch with `LimitSwitchGuard` is only for switches the Talon cannot reach.
+  Normally-closed switches are recommended.
+- **Why:** the Talon cuts output in its own loop, about 20 ms sooner than any roboRIO code, and
+  auto-set re-zeroes an elevator every time it reaches the bottom, so belt skips never accumulate
+  and no homing command is needed. Normally closed fails safe on a cut wire.
+- **Consequences:** sim mimics the switch (trigger position, hysteresis, auto-set) from the true
+  position. `check_health.py` flags a switch that never closed while the mechanism reached its end.
+
+## D17. Vision and auto-align live in the library, as strategies
 
 - **Date:** 2026-12-19
 - **Decision:** the vision subsystem, its camera IOs (Limelight over NetworkTables, PhotonVision,

@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repo. People read the same rul
 Starforge (`docs/`, page 14).
 
 **Start here:** `docs/09-code-map.md` (generated) to find files, then read only what you need. The
-Book home is `docs/index.md`; how-tos are pages 3-7, 21 (swerve) and 25 (align and vision), internals page 11, open questions page 16.
+Book home is `docs/index.md`; how-tos are pages 3-7, 21 (swerve) 23 (LEDs) and 25 (align and vision), internals page 11, open questions page 16.
 
 ## What this repo is
 
@@ -66,6 +66,7 @@ comments, docstrings only for non-obvious constraints; layers depend downward on
 | `.../starforge/hardware/phoenix/` | `TalonFXMotorGroup`, `TalonFXConfigFactory`, `PhoenixSignals` |
 | `.../starforge/{diagnostics,heading,input,tuning,vision}/` | loop timing, heading sources, `DriveInput` and joystick shaping, characterization math, vision |
 | `.../starforge/swerve/` | the swerve drive: `Drive`, `SwerveDriveFactory`, `tuner.TunerSwerve`, IOs, maple-sim, tuning tests, PathPlanner |
+| `.../starforge/feedback/` | LEDs (`led`: arbiter, patterns, AddressableLED / CANdle / Blinkin IO, built-in status states) and controller `rumble`, all through `FeedbackRequest`s |
 | `.../starforge/simulation/gamepiece/` | season-free maple-sim game pieces: intake zone, holder, launcher |
 | `starforge-lib/src/test/java/...` | JUnit 5 tests; `mechanism/MantaLikeConfigs.java` holds shared test configs |
 | `tools/starforge_tools/{cli,analysis,source,io}/` | `starforge` command layers |

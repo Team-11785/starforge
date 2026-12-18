@@ -51,7 +51,7 @@ final class PivotCANcoderFeedback {
     return switch (encoder.type()) {
       case FUSED_CANCODER -> FeedbackSensorSourceValue.FusedCANcoder;
       case REMOTE_CANCODER -> FeedbackSensorSourceValue.RemoteCANcoder;
-      case ROTOR -> FeedbackSensorSourceValue.RotorSensor;
+      case ROTOR, EXTERNAL_ABSOLUTE -> FeedbackSensorSourceValue.RotorSensor;
     };
   }
 }

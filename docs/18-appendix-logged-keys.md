@@ -19,6 +19,12 @@ first letter) and are logged with `Logger.processInputs(<Name>, inputs)`. Output
 | `<Name>/TemperatureCelsius` | °C | not set (0) |
 | `<Name>/FollowerTemperatureCelsius` | °C | not set (0) |
 
+| `<Name>/ForwardLimit` | bool | Talon forward hard limit asserted (`Fault_ForwardHardLimit`); sim: switch closed; false with no `HardwareLimits` |
+| `<Name>/ReverseLimit` | bool | the same for reverse |
+
+Elevators and pivots also log the outputs `<Name>/TravelMinimum` and `<Name>/TravelMaximum` (the
+soft limits), which the health check uses as the ends of travel.
+
 ## Elevator (`ElevatorIOInputs`, `Elevator`)
 
 | Key | Kind | Unit |
@@ -59,6 +65,20 @@ first letter) and are logged with `Logger.processInputs(<Name>, inputs)`. Output
 | `<Name>/VelocityRadiansPerSecond` | input | rad/s |
 | `<Name>/GoalRadiansPerSecond` | output | rad/s; 0 after `stop()`, NaN after `runVoltage` |
 | `<Name>/AtGoal` | output | bool, within `toleranceRadiansPerSecond`; false while the goal is NaN |
+
+## Sensors ([page 22](22-add-a-sensor.md))
+
+`<Key>` is whatever the robot passes to `AdvantageKitInputsLog`; `<Name>/ExternalEncoder` for a seeded encoder.
+
+| Key | Kind | Unit |
+| --- | --- | --- |
+| `<Key>/DistanceMeters`, `/Valid`, `/Connected`, `/SignalStrength` | input (`DistanceSensorIOInputs`) | m, bool, bool, sensor units |
+| `<Key>/AngleRadians`, `/RawRotations`, `/Connected` | input (`AbsoluteEncoderIOInputs`) | rad on the mechanism, sensor rotations, bool |
+| `<Key>/Position`, `/Velocity` | input (`RelativeEncoderIOInputs`) | m or rad, per s |
+| `<Key>/Pressed`, `/DioHigh` | input (`LimitSwitchIOInputs`) | bool (debounced), raw DIO level |
+| `<Name>/ExternalEncoder/DisagreementRadians` (pivot) or `DisagreementMeters` (elevator) | output | external minus motor encoder; 0 while unavailable |
+| `<Name>/ExternalEncoder/Reseeds` | output | count, boot seed not counted |
+| `<Name>/ExternalEncoder/SkipDetected` | output | bool, latched |
 
 ## Live tuning (`LoggedTunableNumbers`)
 
@@ -184,6 +204,21 @@ Logged by `Drive`, `Module`, `GyroHeading` and their helpers (`swerve/`). The th
 | `Align/ProfileState/DistanceMeters`, `DistanceRateMetersPerSec` | output | distance-left setpoint, m and m/s (negative closes in) |
 | `Align/ProfileState/HeadingRadians`, `TurnRateRadPerSec` | output | heading setpoint (unwrapped), rad and rad/s |
 | `Align/Assist/HeadingErrorRadians` | output | rad |
+
+## LEDs and rumble
+
+Recorded every loop by `AdvantageKitLedRecorder` (`feedback/led/AdvantageKitLedRecorder.java:31`)
+and `AdvantageKitRumbleRecorder`. `<segment>` is the `LedSegment` name; the rumble prefix is the
+one passed to the recorder (`Rumble/Driver` in [page 23](23-add-leds-and-feedback.md)).
+
+| Key | Unit / meaning |
+| --- | --- |
+| `LEDs/<segment>/State` | name of the state the segment shows |
+| `LEDs/<segment>/Priority` | that state's priority |
+| `LEDs/<segment>/Pixels` | int array, one packed `0xRRGGBB` color per LED of the segment |
+| `<prefix>/State` | rumble state name, or `None` |
+| `<prefix>/Priority` | its priority, or -1 |
+| `<prefix>/Strength` | 0 to 1, sent to both rumble motors |
 
 ## Alerts
 

@@ -107,6 +107,7 @@ Built with `MechanismUnits.linear(gearbox, drumRadiusMeters)` or `MechanismUnits
 | `gains` | `MechanismGains` per meter |
 | `motion` | `MotionConstraints` in m |
 | `stages` | `ElevatorStages`; the 9-argument constructor makes one stage from `movingMassKg` and `gains` |
+| `hardwareLimits` | `HardwareLimits`; the shorter constructors use `HardwareLimits.NONE`; or `withHardwareLimits(...)` |
 
 `ElevatorStages.of(stage...)` takes 1 to 3 `ElevatorStage(startsAtMeters, movingMassKg, kS, kG,
 kA)`, lowest first, the first starting at the bottom. Each stage becomes a Talon slot; the
@@ -128,19 +129,20 @@ elevator switches slot at `startsAtMeters` (6328: 0.57 m and 1.18 m). kP, kD and
 | `gains` | `MechanismGains` per radian |
 | `motion` | `MotionConstraints` in rad |
 | `encoder` | `PivotEncoder`; the 10-argument constructor uses `PivotEncoder.rotor()` |
+| `hardwareLimits` | `HardwareLimits`; the shorter constructors use `HardwareLimits.NONE`; or `withHardwareLimits(...)` |
 
 ### `PivotEncoder` (`mechanism/pivot/`)
 
 | Field | Unit / meaning |
 | --- | --- |
-| `type` | `ROTOR`, `FUSED_CANCODER` (Phoenix Pro) or `REMOTE_CANCODER` |
+| `type` | `ROTOR`, `FUSED_CANCODER` (Phoenix Pro), `REMOTE_CANCODER` or `EXTERNAL_ABSOLUTE` (rotor sensor seeded by a roboRIO encoder, [page 22](22-add-a-sensor.md)) |
 | `canId` | the CANcoder, on the pivot motor's bus |
 | `magnetOffsetRotations` | added to the raw reading; set so the arm reads 0 horizontal |
 | `clockwisePositive` | CANcoder direction, facing its LED |
 | `sensorToMechanismRatio` | CANcoder rotations per arm rotation (1 on the arm shaft) |
 
 Build with `PivotEncoder.rotor()`, `fusedCANcoder(id, offset, clockwisePositive)` or
-`remoteCANcoder(...)`. With a CANcoder the arm reads its true angle at boot, so it need not boot on
+`remoteCANcoder(...)` or `externalAbsolute()`. With a CANcoder the arm reads its true angle at boot, so it need not boot on
 its hard stop; `startingAngleRadians` is then only used by the rotor sensor.
 
 ### `RollerConfig` (`mechanism/roller/`)
@@ -174,6 +176,39 @@ break. A LaserCAN has no class (its vendordep is not a Starforge dependency); im
 | `momentOfInertiaKgMetersSquared` | kg·m² of everything spinning, at the output |
 | `toleranceRadiansPerSecond` | rad/s |
 | `gains` | `MechanismGains` per rad/s (kP, kS, kV used) |
+
+### `HardwareLimits` and `LimitSwitchSource` (`mechanism/config/`)
+
+`HardwareLimits(forward, reverse)`; `HardwareLimits.NONE`; `HardwareLimits.reverseHome(normallyClosed, position)`.
+
+| `LimitSwitchSource` field | Unit / meaning |
+| --- | --- |
+| `type` | `LimitSwitchSourceType`: `DISABLED`, `TALON_PIN`, `REMOTE_CANDI_S1`, `REMOTE_CANDI_S2`, `REMOTE_CANCODER`, `REMOTE_CANRANGE` |
+| `remoteSensorId` | CAN id of the remote source; unused for the pin |
+| `normallyClosed` | true for a normally-closed switch (recommended) |
+| `autosetPosition` | whether the Talon sets its position when the switch closes |
+| `autosetValue` | m or rad, the position at the switch |
+
+Build with `LimitSwitchSource.talonPin(nc)`, `remote(type, id, nc)`, then `.withAutoset(value)`.
+
+## Sensor records (`sensor/`, `mechanism/seed/`, `mechanism/homing/`, `mechanism/roller/io/`)
+
+| Record | Fields (unit) |
+| --- | --- |
+| `DistanceRange` | `minimumMeters`, `maximumMeters` |
+| `AnalogUltrasonicConfig` | `channel`, `metersPerVolt` (MaxBotix about 2.6), `offsetMeters`, `range` |
+| `PingUltrasonicConfig` | `pingChannel`, `echoChannel`, `range`, `staleLoops` |
+| `CANrangeDistanceConfig` | `busName`, `canId`, `range` |
+| `SimDistanceSettings` | `noiseMeters` (std dev), `dropoutProbability` (0-1 per loop), `range`, `seed`; `ideal(range)` |
+| `AbsoluteEncoderConfig` | `channel` (DIO, analog or CAN id), `offsetRotations` (raw reading at mechanism 0), `sensorToMechanismRatio` (sensor rotations per mechanism rotation), `inverted`, `wrap` (`WrapFromLowest(lowestRadians)` or `NoWrap`) |
+| `CANcoderEncoderConfig` | `busName`, `encoder` (`AbsoluteEncoderConfig` with the CAN id as channel) |
+| `QuadratureEncoderConfig` | `channelA`, `channelB`, `cyclesPerRevolution` (2048 Through Bore), `mechanismUnitsPerSensorRotation`, `inverted` |
+| `SimEncoderSettings` | `noise` (mechanism units), `countsPerRevolution` (0 for none), `bootOffset` (mechanism units), `seed`; `IDEAL` |
+| `LimitSwitchConfig` | `channel`, `normallyClosed`, `debounceLoops` |
+| `SimSwitchPlacement` | `triggerPosition`, `hysteresis`, `side` (`BELOW` or `ABOVE`) |
+| `ExternalPositionSeedSettings` | `stillSpeed` (m/s or rad/s), `stillLoops`, `reseedThreshold`, `skipAlertThreshold` (m or rad) |
+| `LimitSwitchHomingSettings` | `volts`, `switchPosition` (m or rad) |
+| `DistancePieceSettings` | `thresholdMeters`, `hysteresisMeters`, `debounceLoops` |
 
 ## Visualization records
 
@@ -233,6 +268,7 @@ pivot, or an elevator's carriage), `ElevatorStageComponent(poses, index)`, `Fixe
 | `friction` | `SimFriction(coulombVolts, viscousVoltsPerUnitPerSecond)`; `SimFriction.NONE` |
 | `mismatch` | `PlantMismatch(inertiaScale, kVScale)`: the plant is this much heavier / faster than the gains assume; `PlantMismatch.NONE` |
 | `bootPositionOffset` | mechanism units: where the mechanism really boots minus the configured boot position |
+| `limitSwitches` | `SimLimitSwitchOptions(reverseTriggerOffset, forwardTriggerOffset, hysteresis)`: where the config's hardware limit switches physically close, relative to their auto-set value (or end of travel); default `AT_CONFIGURED_POSITIONS` (0, 0, 0.005) |
 
 `SimPlantOptions.IDEAL` is the default of every 2-argument IO sim constructor and keeps the old
 deterministic plant. Every option is deterministic. Build with
@@ -384,6 +420,52 @@ wheelRadiusMeters, robotMassKilograms, moduleCount, wheelInertiaKgMetersSquared)
 | `driveMotor` | one drive motor before the gearbox, e.g. `DCMotor.getKrakenX60Foc(1)` |
 | `translationKp` | m/s per m of path error |
 | `rotationKp` | rad/s per rad of heading error |
+
+## Feedback records
+
+### `LedSegment` (`feedback/led/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `name` | log name: keys go under `LEDs/<name>/` |
+| `firstIndex` | index of the segment's first LED on the strip (0-based) |
+| `length` | LEDs in the segment; segments must not overlap or leave the strip (`SegmentLayoutCheck`) |
+
+### `LedState` (`feedback/led/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `name` | logged as `LEDs/<segment>/State` |
+| `priority` | higher wins; defaults in `LedPriority` (0 idle to 90 brownout) |
+| `pattern` | an `LedPattern`: solid, blink, breathe, chase, progress bar or a WPILib `LEDPattern` |
+
+### `CandleConfig` (`feedback/led/io/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `canId` | CAN id of the CANdle |
+| `canBus` | Phoenix 6 `CANBus` |
+| `stripType` | `StripTypeValue`, for example `GRB` (most WS2812 strips) |
+| `brightnessScalar` | 0 to 1, applied by the CANdle |
+| `firstStripLed` | CANdle index of strip LED 0: 8 for an external strip (`ONBOARD_LED_COUNT`) |
+
+### `RobotStatusInputs` (`feedback/led/status/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `alerts` | `AlertCounts`: `NetworkTablesAlertCounts` or `RegisteredAlertCounts` |
+| `battery` | `BatteryMonitor`: `RobotControllerBatteryMonitor` |
+| `match` | `MatchState`: `DriverStationMatchState` |
+| `endgame` | `EndgameCountdown(match, endgameSeconds)`; default 20 s |
+| `lowRestingVolts` | V; low battery below this while disabled (default 12.3) |
+
+### `RumbleState` (`feedback/rumble/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `name` | logged as `Rumble/<controller>/State` |
+| `priority` | higher wins |
+| `pattern` | `SteadyRumble(strength)` or `PulseRumble(strength, onSeconds, offSeconds, pulseCount)`; strength 0 to 1 |
 
 ## Simulation records
 

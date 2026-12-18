@@ -2,6 +2,7 @@ package org.team11785.starforge.mechanism.pivot.io;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.signals.GravityTypeValue;
+import org.team11785.starforge.hardware.phoenix.HardLimitState;
 import org.team11785.starforge.hardware.phoenix.PhoenixContext;
 import org.team11785.starforge.hardware.phoenix.TalonFXConfigFactory;
 import org.team11785.starforge.hardware.phoenix.TalonFXLiveConfig;
@@ -22,6 +23,7 @@ public class PivotIOTalonFX implements PivotIO {
   private final MechanismUnits units;
   private final TalonFXMotorGroup motors;
   private final TalonFXLiveConfig liveConfig;
+  private final HardLimitState hardLimits;
   private MechanismGains gains;
 
   public PivotIOTalonFX(PivotConfig config, PhoenixContext phoenix) {
@@ -31,6 +33,7 @@ public class PivotIOTalonFX implements PivotIO {
         new TalonFXMotorGroup(
             config.motors(), configuration(config, units), config.motion().shape(), phoenix);
     liveConfig = new TalonFXLiveConfig(motors.configurator(), units, GravityTypeValue.Arm_Cosine);
+    hardLimits = motors.hardLimitState(config.hardwareLimits(), phoenix);
     if (!config.encoder().type().readsAbsoluteAngle()) {
       resetAngle(config.startingAngleRadians());
     }
@@ -48,6 +51,8 @@ public class PivotIOTalonFX implements PivotIO {
     inputs.followerStatorCurrentAmps = motors.followerStatorCurrentAmps();
     inputs.temperatureCelsius = motors.temperatureCelsius();
     inputs.followerTemperatureCelsius = motors.followerTemperatureCelsius();
+    inputs.forwardLimit = hardLimits.forwardAsserted();
+    inputs.reverseLimit = hardLimits.reverseAsserted();
   }
 
   @Override
@@ -98,6 +103,7 @@ public class PivotIOTalonFX implements PivotIO {
     if (config.encoder().type().readsAbsoluteAngle()) {
       PivotCANcoderFeedback.attach(configuration, config);
     }
+    TalonFXConfigFactory.fillHardwareLimits(configuration, config.hardwareLimits(), units);
     return configuration;
   }
 }

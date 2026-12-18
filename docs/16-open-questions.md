@@ -33,6 +33,19 @@ missing, and what would answer it. When one is answered, move the answer to the 
 - **Drive wheel inertia.** The robot passes 0.025 kg·m² (the AdvantageKit template's figure) to
   `DriveMotorModel`; nobody has measured it. The robot mass dominates the expected kA anyway.
 
+- **LEDs and rumble have not run on hardware.** Known: the arbiter, patterns, Blinkin table and
+  CANdle translation are unit tested with fakes (`feedback` tests); `LedIOAddressable`,
+  `PhoenixCandleOutput`, `SparkBlinkinSignal` and `GenericHidRumbleOutput` are thin and untested.
+  Missing: a strip, a CANdle and a Blinkin on a robot. Would answer it: run
+  [page 23](23-add-leds-and-feedback.md)'s example on each and compare with `LEDs/<segment>/Pixels`.
+- **CANdle on Phoenix 6.** Known: Phoenix 6 26.1.2 has `CANdle` with `SolidColor`, strobe, fade,
+  Larson and other animations in 8 slots, so no Phoenix 5 vendordep is needed. Missing: whether
+  one-shot (0 Hz) animation requests survive a CANdle reboot, whether the fade frame rate gives the
+  breathe period Starforge asks for (200 frames per period is *(inferred)* from "1 % per frame"),
+  and how many CAN frames per loop a rendered pattern can send before it hurts the bus.
+- **Blinkin values.** The PWM table is copied from the REV Blinkin manual and not checked on a
+  Blinkin.
+
 ## Simulation
 
 - **Jerk and the Expo cruise cap are not simulated** (`MotionConstraints.java:9`,
@@ -94,10 +107,26 @@ missing, and what would answer it. When one is answered, move the answer to the 
 - **Two feedforward fits.** `tuning/FeedforwardFit` (kS, kV per rad/s, on the robot) and
   `starforge fit` (kS, kV, kA, kG, in the log's units) overlap. When to use which is written down
   on [page 5](05-use-the-tools.md); merging them is still open.
-- **`PieceSensorIO` and the game-piece bridge.** `mechanism.roller.io.PieceSensorIO` reads a real
-  or simulated sensor for a roller; the sim game-piece bridge exposes its own `HeldPieceSensor` so
-  the two do not depend on each other. An adapter that sets a `PieceSensorIOSim` from a
-  `HeldPieceSensor` is still to write.
+- **Sensor stubs need vendordeps.** `DistanceSensorIOLaserCan` (GrappleLib),
+  `DistanceSensorIOPlayingWithFusionTof` (PlayingWithFusion) and `DistanceSensorIORev2m` (REV 2m
+  distance sensor) only report disconnected. The robot-side classes in their Javadoc are written
+  from the vendors' documented APIs *(inferred, not compiled)*. Would answer it: compile them in a
+  robot project with the vendordep.
+- **New sensor IOs are untested on hardware.** Every Real sensor IO on [page 22](22-add-a-sensor.md)
+  (duty-cycle, analog, potentiometer, quadrature, ping and analog ultrasonic, CANrange distance,
+  roboRIO CANcoder, DIO switches) is tested only through its conversion and health logic. Open: the
+  real frequency a disconnected Through Bore reports, whether `isConnected()` drops at once, and the
+  ultrasonic `staleLoops` that suits two sensors pinging in turn.
+- **Talon hard-limit state.** Starforge logs `<Name>/ForwardLimit`/`ReverseLimit` from the Talon's
+  `Fault_ForwardHardLimit`/`Fault_ReverseHardLimit` signals, assuming they mean "asserted, after the
+  NO/NC type, for any source" and that they read true only while the limit is enabled *(inferred)*.
+  The sim auto-sets once each time a switch closes; whether the Talon re-applies auto-set every
+  cycle while held is not checked. Would answer it: a bench test with a switch on the pin and a CANdi.
+- **Seed-and-check thresholds.** `ExternalPositionSeedSettings` values for a real wrist (still speed,
+  reseed and skip thresholds) are not measured. The skip threshold must stay above top speed × one
+  loop of sensor latency.
+- **roboRIO-side control for elevators.** `ElevatorIORioControl` exists but has no test of its own
+  (the pivot variant has `RioControlTest`).
 - **Subsystem behaviour is not unit tested.** Hold-on-enable, the NaN goal after
   `Flywheel.runVoltage`, homing and live tuning are tested through their logic classes and the IO
   sims, but `Elevator`, `PivotArm`, `Roller`, `Flywheel` and the commands need HAL and the command

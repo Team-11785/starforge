@@ -15,4 +15,6 @@ public class PivotIOInputs {
   public double followerStatorCurrentAmps = 0.0;
   public double temperatureCelsius = 0.0;
   public double followerTemperatureCelsius = 0.0;
+  public boolean forwardLimit = false;
+  public boolean reverseLimit = false;
 }
