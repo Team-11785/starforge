@@ -12,6 +12,9 @@ import org.team11785.starforge.mechanism.homing.Homeable;
 import org.team11785.starforge.mechanism.mount.MechanismMount;
 import org.team11785.starforge.mechanism.pivot.io.PivotIO;
 import org.team11785.starforge.mechanism.pivot.io.PivotIOInputsAutoLogged;
+import org.team11785.starforge.mechanism.seed.NoPositionSeed;
+import org.team11785.starforge.mechanism.seed.PositionSeed;
+import org.team11785.starforge.mechanism.seed.SeedTarget;
 import org.team11785.starforge.mechanism.steptest.StepTestable;
 import org.team11785.starforge.mechanism.tunable.MechanismTuning;
 
@@ -22,7 +25,7 @@ import org.team11785.starforge.mechanism.tunable.MechanismTuning;
  * stopped.
  */
 public class PivotArm extends SubsystemBase
-    implements MechanismMount, StepTestable, Homeable, MotionSwitchable {
+    implements MechanismMount, StepTestable, Homeable, MotionSwitchable, SeedTarget {
   private static final double NO_GOAL = Double.NaN;
 
   private final PivotConfig config;
@@ -30,6 +33,7 @@ public class PivotArm extends SubsystemBase
   private final PivotPoses poses;
   private final HoldOnEnable holdOnEnable;
   private final MechanismTuning tuning;
+  private final PositionSeed seed;
   private final PivotIOInputsAutoLogged inputs = new PivotIOInputsAutoLogged();
   private final String goalKey;
   private final String atGoalKey;
@@ -54,10 +58,26 @@ public class PivotArm extends SubsystemBase
       PivotVisualization visualization,
       EnableState enableState,
       MechanismTuning tuning) {
+    this(config, io, mount, visualization, enableState, tuning, new NoPositionSeed());
+  }
+
+  /**
+   * A pivot whose motor encoder is set and checked by an outside sensor, for {@code
+   * PivotEncoder.externalAbsolute()}: pass an {@code ExternalPositionSeed}.
+   */
+  public PivotArm(
+      PivotConfig config,
+      PivotIO io,
+      MechanismMount mount,
+      PivotVisualization visualization,
+      EnableState enableState,
+      MechanismTuning tuning,
+      PositionSeed seed) {
     super(config.name());
     this.config = config;
     this.io = io;
     this.tuning = tuning;
+    this.seed = seed;
     poses = new PivotPoses(mount, visualization);
     holdOnEnable = new HoldOnEnable(enableState);
     goalKey = config.name() + "/GoalRadians";
@@ -69,6 +89,7 @@ public class PivotArm extends SubsystemBase
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs(config.name(), inputs);
+    seed.update(this);
     holdAngleOnEnable();
     applyTuning();
     poses.update(inputs.positionRadians);
@@ -170,5 +191,20 @@ public class PivotArm extends SubsystemBase
     if (tuning.motion().changed()) {
       io.useMotion(tuning.motion().motion());
     }
+  }
+
+  @Override
+  public double seedPosition() {
+    return inputs.positionRadians;
+  }
+
+  @Override
+  public double seedVelocity() {
+    return inputs.velocityRadiansPerSecond;
+  }
+
+  @Override
+  public void reseed(double position) {
+    resetAngle(position);
   }
 }

@@ -45,4 +45,15 @@ public record PivotEncoder(
         clockwisePositive,
         ON_THE_ARM_SHAFT);
   }
+
+  /**
+   * An absolute encoder wired to the roboRIO (duty-cycle, analog, potentiometer). A Talon FX cannot
+   * close its 1 kHz loop on it, so the Talon runs on its rotor sensor, seeded with the starting
+   * angle; build the pivot with an {@code ExternalPositionSeed} to set and check it from the
+   * encoder.
+   */
+  public static PivotEncoder externalAbsolute() {
+    return new PivotEncoder(
+        PivotEncoderType.EXTERNAL_ABSOLUTE, NO_DEVICE, NO_OFFSET, false, ON_THE_ARM_SHAFT);
+  }
 }
