@@ -8,6 +8,26 @@
     "https://team-11785.github.io/starforge/repo"
   ],
   "jsonUrl": "https://team-11785.github.io/starforge/Starforge.json",
+  "requires": [
+    {
+      "uuid": "d820cc26-74e3-11ec-90d6-0242ac120003",
+      "errorMessage": "Starforge needs AdvantageKit.",
+      "offlineFileName": "AdvantageKit.json",
+      "onlineUrl": "https://github.com/Mechanical-Advantage/AdvantageKit/releases/latest/download/AdvantageKit.json"
+    },
+    {
+      "uuid": "e995de00-2c64-4df5-8831-c1441420ff19",
+      "errorMessage": "Starforge mechanisms need Phoenix 6.",
+      "offlineFileName": "Phoenix6-frc2026-latest.json",
+      "onlineUrl": "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/latest/Phoenix6-frc2026-latest.json"
+    },
+    {
+      "uuid": "111e20f7-815e-48f8-9dd6-e675ce75b266",
+      "errorMessage": "Starforge mechanisms need the WPILib command library.",
+      "offlineFileName": "WPILibNewCommands.json",
+      "onlineUrl": ""
+    }
+  ],
   "javaDependencies": [
     {
       "groupId": "org.team11785.starforge",

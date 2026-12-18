@@ -1,0 +1,30 @@
+package org.team11785.starforge.mechanism.pivot;
+
+import org.team11785.starforge.mechanism.config.MechanismGains;
+import org.team11785.starforge.mechanism.config.MotionConstraints;
+import org.team11785.starforge.mechanism.config.MotorGroupConfig;
+import org.team11785.starforge.mechanism.config.SoftLimits;
+
+/**
+ * A pivoting arm, wrist or intake. Angles are radians with 0 horizontal and positive raising the
+ * arm, so gravity scales with cos(angle).
+ *
+ * @param name the log prefix, for example "Pivot"
+ * @param momentOfInertiaKgMetersSquared about the pivot axis
+ * @param massKg the arm's mass, for the gravity load
+ * @param centerOfMassRadiusMeters distance from the pivot axis to the center of mass
+ * @param travel the soft limits
+ * @param startingAngleRadians where the arm rests at boot (its hard stop)
+ * @param toleranceRadians how close counts as at the goal
+ */
+public record PivotConfig(
+    String name,
+    MotorGroupConfig motors,
+    double momentOfInertiaKgMetersSquared,
+    double massKg,
+    double centerOfMassRadiusMeters,
+    SoftLimits travel,
+    double startingAngleRadians,
+    double toleranceRadians,
+    MechanismGains gains,
+    MotionConstraints motion) {}

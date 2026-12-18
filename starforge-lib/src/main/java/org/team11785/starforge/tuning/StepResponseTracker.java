@@ -1,36 +1,44 @@
 package org.team11785.starforge.tuning;
 
-import edu.wpi.first.math.MathUtil;
-
 /**
- * Watches one module's steer angle after a step and measures reach time, settle time and overshoot.
- * Feed it every angle sample in time order.
+ * Watches a value after a step and measures reach time, settle time and overshoot. Feed it every
+ * sample in time order. The original form tracks a steer angle in degrees.
  */
 public class StepResponseTracker {
-  private static final double HALF_TURN_DEGREES = 180.0;
-
-  private final double targetDegrees;
+  private final double targetValue;
   private final double stepDirection;
-  private final double toleranceDegrees;
+  private final double tolerance;
+  private final StepErrorMeasure errorMeasure;
   private double reachSeconds = Double.NaN;
   private double settleSeconds = Double.NaN;
-  private double overshootDegrees = 0.0;
+  private double overshoot = 0.0;
 
+  /** Tracks a steer angle in degrees, wrapping across ±180°. */
   public StepResponseTracker(double startDegrees, double targetDegrees, double toleranceDegrees) {
-    this.targetDegrees = targetDegrees;
-    this.stepDirection = Math.signum(wrapDegrees(targetDegrees - startDegrees));
-    this.toleranceDegrees = toleranceDegrees;
+    this(startDegrees, targetDegrees, toleranceDegrees, new WrappedDegreesError());
   }
 
-  /** Adds one angle sample, taken the given time after the step was commanded. */
-  public void addSample(double secondsSinceStep, double angleDegrees) {
-    double errorDegrees = wrapDegrees(angleDegrees - targetDegrees);
-    overshootDegrees = Math.max(overshootDegrees, errorDegrees * stepDirection);
-    updateTimes(secondsSinceStep, Math.abs(errorDegrees) <= toleranceDegrees);
+  public StepResponseTracker(
+      double startValue, double targetValue, double tolerance, StepErrorMeasure errorMeasure) {
+    this.targetValue = targetValue;
+    this.stepDirection = Math.signum(errorMeasure.error(targetValue, startValue));
+    this.tolerance = tolerance;
+    this.errorMeasure = errorMeasure;
+  }
+
+  /** Adds one sample, taken the given time after the step was commanded. */
+  public void addSample(double secondsSinceStep, double measuredValue) {
+    double error = errorMeasure.error(measuredValue, targetValue);
+    overshoot = Math.max(overshoot, error * stepDirection);
+    updateTimes(secondsSinceStep, Math.abs(error) <= tolerance);
   }
 
   public SteerStepResult result() {
-    return new SteerStepResult(reachSeconds, settleSeconds, overshootDegrees);
+    return new SteerStepResult(reachSeconds, settleSeconds, overshoot);
+  }
+
+  public StepResponse response() {
+    return new StepResponse(reachSeconds, settleSeconds, overshoot);
   }
 
   private void updateTimes(double secondsSinceStep, boolean withinTolerance) {
@@ -44,9 +52,5 @@ public class StepResponseTracker {
     if (Double.isNaN(settleSeconds)) {
       settleSeconds = secondsSinceStep;
     }
-  }
-
-  private static double wrapDegrees(double degrees) {
-    return MathUtil.inputModulus(degrees, -HALF_TURN_DEGREES, HALF_TURN_DEGREES);
   }
 }

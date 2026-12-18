@@ -11,8 +11,8 @@ java {
 }
 
 /**
- * WPILib and AdvantageKit are compileOnly: every robot project already has them through GradleRIO
- * and the AdvantageKit vendordep, so the robot's own versions are the ones that run.
+ * WPILib, AdvantageKit and Phoenix 6 are compileOnly: every robot project already has them through
+ * GradleRIO and its vendordeps, so the robot's own versions are the ones that run.
  */
 dependencies {
     compileOnly "edu.wpi.first.wpimath:wpimath-java:$wpilibVersion"
@@ -21,7 +21,10 @@ dependencies {
     compileOnly "edu.wpi.first.ntcore:ntcore-java:$wpilibVersion"
     compileOnly "edu.wpi.first.hal:hal-java:$wpilibVersion"
     compileOnly "edu.wpi.first.wpilibj:wpilibj-java:$wpilibVersion"
+    compileOnly "edu.wpi.first.wpilibNewCommands:wpilibNewCommands-java:$wpilibVersion"
     compileOnly "org.littletonrobotics.akit:akit-java:$advantageKitVersion"
+    compileOnly "com.ctre.phoenix6:wpiapi-java:$phoenix6Version"
+    annotationProcessor "org.littletonrobotics.akit:akit-autolog:$advantageKitVersion"
     compileOnly "us.hebi.quickbuf:quickbuf-runtime:$quickbufVersion"
     compileOnly "com.fasterxml.jackson.core:jackson-annotations:$jacksonVersion"
 
@@ -29,6 +32,9 @@ dependencies {
     testImplementation "edu.wpi.first.wpiutil:wpiutil-java:$wpilibVersion"
     testImplementation "edu.wpi.first.wpiunits:wpiunits-java:$wpilibVersion"
     testImplementation "edu.wpi.first.ntcore:ntcore-java:$wpilibVersion"
+    testImplementation "edu.wpi.first.hal:hal-java:$wpilibVersion"
+    testImplementation "edu.wpi.first.wpilibj:wpilibj-java:$wpilibVersion"
+    testImplementation "org.ejml:ejml-simple:$ejmlVersion"
     testImplementation "us.hebi.quickbuf:quickbuf-runtime:$quickbufVersion"
     testImplementation "com.fasterxml.jackson.core:jackson-annotations:$jacksonVersion"
     testImplementation "org.junit.jupiter:junit-jupiter:$junitVersion"
