@@ -8,7 +8,8 @@ import org.team11785.starforge.diagnostics.MicrosecondClock;
 /**
  * Counts every WPILib {@code Alert} in one group (the default group is "Alerts") from the arrays
  * WPILib publishes under {@code /SmartDashboard/<group>/errors} and {@code warnings}. Reading an NT
- * string array allocates, so the counts are re-read at most every half second.
+ * string array allocates, so the counts are re-read at most every half second, on the injected
+ * clock. NetworkTables is not replayed: wrap it in {@link LoggedAlertCounts}.
  */
 public class NetworkTablesAlertCounts implements AlertCounts {
   public static final String DEFAULT_GROUP = "Alerts";

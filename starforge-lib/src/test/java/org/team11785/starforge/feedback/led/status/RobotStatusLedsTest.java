@@ -1,6 +1,7 @@
 package org.team11785.starforge.feedback.led.status;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.util.List;
@@ -16,6 +17,8 @@ class RobotStatusLedsTest {
   private static final double EPSILON = 1e-9;
   private static final int LENGTH = 20;
   private static final LedSegment ALL = new LedSegment("All", 0, LENGTH);
+  private static final double LOW_VOLTS = 12.0;
+  private static final double RESTING_VOLTS = 12.6;
 
   private ManualClock clock;
   private FakeMatchState match;
@@ -111,11 +114,48 @@ class RobotStatusLedsTest {
 
   @Test
   void lowBatteryIsJudgedOnlyWhileDisabled() {
-    battery.volts = 12.0;
-    leds.update();
+    battery.volts = LOW_VOLTS;
+    updateLoops(BatteryStatus.LOW_CONFIRM_LOOPS);
     assertSame(states.lowBattery(), leds.shownState(ALL));
     match.enabled = true;
     leds.update();
     assertSame(states.idle(), leds.shownState(ALL));
+  }
+
+  @Test
+  void oneLowReadingAtBootDoesNotFlashLowBattery() {
+    match.red = true;
+    battery.volts = LOW_VOLTS;
+    leds.update();
+    assertSame(states.ready().red(), leds.shownState(ALL));
+    battery.volts = RESTING_VOLTS;
+    updateLoops(BatteryStatus.LOW_CONFIRM_LOOPS);
+    assertSame(states.ready().red(), leds.shownState(ALL));
+  }
+
+  @Test
+  void lowBatteryNeedsLoopsInARowBelowTheThreshold() {
+    battery.volts = LOW_VOLTS;
+    updateLoops(BatteryStatus.LOW_CONFIRM_LOOPS - 1);
+    battery.volts = RESTING_VOLTS;
+    leds.update();
+    battery.volts = LOW_VOLTS;
+    updateLoops(BatteryStatus.LOW_CONFIRM_LOOPS - 1);
+    assertNotSame(states.lowBattery(), leds.shownState(ALL));
+  }
+
+  @Test
+  void inputsAreReadBeforeTheStatusesEachLoop() {
+    alerts.errors = 1;
+    leds.update();
+    assertEquals(1, alerts.updates);
+    assertEquals(1, battery.updates);
+    assertSame(states.error(), leds.shownState(ALL));
+  }
+
+  private void updateLoops(int count) {
+    for (int i = 0; i < count; i++) {
+      leds.update();
+    }
   }
 }
