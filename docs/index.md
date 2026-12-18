@@ -22,7 +22,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 
 ## Contents
 
-### Part 1: Using Starforge (pages 1-7 and 21)
+### Part 1: Using Starforge (pages 1-7, 21 and 23)
 
 | # | Page | Covers |
 | --- | --- | --- |
@@ -30,6 +30,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | 2 | [Concepts](02-concepts.md) | IO layers, logging and replay, Real/Sim/None IO, units with worked examples, kS/kG/kV/kA/kP/kD, motion profiles, the sim, step tests |
 | 3 | [Add a mechanism](03-add-a-mechanism.md) | Wire an elevator and a wrist on its carriage into a robot, with compiled example code |
 | 21 | [Add a swerve drive](21-add-a-swerve-drive.md) | TunerSwerve wiring, the gyro list, maple-sim, tuning tests T1/T3/T4, SysId, PathPlanner, `StarforgeAutoLogOutputs.allow()` |
+| 23 | [Add LEDs and driver feedback](23-add-leds-and-feedback.md) | LED strip, CANdle or Blinkin through a priority arbiter; built-in robot status states; controller rumble; AdvantageScope keys; allocation and timing |
 | 4 | [Tune a mechanism](04-tune-a-mechanism.md) | The tuning loop: model gains, step test, SysId, `starforge fit`, `saveback`, `track` |
 | 5 | [Use the tools](05-use-the-tools.md) | Every `starforge` command with a real run and its output; the older log scripts |
 | 6 | [Add an IO implementation](06-add-an-io-implementation.md) | Support another motor controller (SparkMax as the example) |

@@ -123,3 +123,19 @@ replaces them.
 - **Consequences:** classes that name those libraries (`swerve.sim`, `swerve.pathplanner`,
   `swerve.io.navx`, `simulation.gamepiece`) fail with `NoClassDefFoundError` at runtime if the
   robot uses them without the vendordep. Their `package-info.java` says which vendordep they need.
+
+## D14. LEDs and rumble go through a priority arbiter
+
+- **Date:** 2026-12-19
+- **Decision:** subsystems never touch LEDs or rumble. They hold a `FeedbackRequest` for a state;
+  `LedStatus` (per segment) and `RumbleStatus` (per controller) pick the highest-priority active
+  request each loop. Device differences sit behind `LedIO` (AddressableLED, CANdle, Blinkin, Sim,
+  None) and `RumbleOutput`.
+- **Why:** with direct access the last writer wins by accident, and an error or brownout can be
+  hidden by an intake color. One arbiter also gives one place to log what the drivers saw
+  (`LEDs/<segment>/State`).
+- **Consequences:** a new state is a new `LedState` with a priority, not a new `if`. Robot code
+  adds a small `FeedbackSource` that maps mechanism state to requests
+  ([page 23](23-add-leds-and-feedback.md)). Starforge's own patterns replace WPILib's
+  `LEDPattern` so they run in plain JUnit without allocation; `WpilibLedPattern` adapts WPILib's
+  when wanted.

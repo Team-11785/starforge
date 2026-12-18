@@ -21,6 +21,19 @@ org.team11785.starforge
 │   ├── MicrosecondClock         strategy: time source
 │   └── FpgaClock                roboRIO FPGA time
 ├── field                AllianceFlip: are we red?
+├── feedback             LEDs and rumble through priority requests; subsystems never touch outputs
+│   ├── FeedbackRequest          what a subsystem holds: setActive / activateFor / clear
+│   ├── PriorityRequest, RequestArbitration   highest active priority wins, later start breaks ties
+│   ├── CombinedFeedbackRequest  one call drives an LED and a rumble request
+│   ├── led                      LedStatus arbiter per LedSegment -> LedPixels -> LedIO (Sim / None);
+│   │                            LedState, LedPriority, AdvantageKitLedRecorder (LEDs/<segment>/)
+│   │   ├── pattern              solid, blink, breathe, chase, progress bar (allocation-free),
+│   │   │                        WpilibLedPattern adapter; LedPatternVisitor for on-device animation
+│   │   ├── io                   LedIOAddressable (PWM strip), LedIOCandle (Phoenix 6 CANdle),
+│   │   │                        LedIOBlinkin (BlinkinPattern table), HAL behind small interfaces
+│   │   └── status               DefaultLedStates; error / battery / endgame / disabled sources;
+│   │                            RobotStatusLeds wires them in
+│   └── rumble                   RumbleStatus arbiter, SteadyRumble / PulseRumble, GenericHidRumbleOutput
 ├── hardware.phoenix     Phoenix plumbing shared by every mechanism and the swerve drive
 │   ├── PhoenixSignals, PhoenixSignalGroup   one refreshAll per CAN bus per loop
 │   ├── PhoenixSettings, PhoenixContext      FOC, signal rates and the odometry thread, one context
