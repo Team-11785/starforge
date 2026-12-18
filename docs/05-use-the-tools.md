@@ -88,9 +88,10 @@ How to read it:
     Both estimate kS and kV by a line fit, for different jobs. Use `starforge fit` on a log, off the
     robot: it also gives kA and gravity, reports error bars, and works in the log's units (radians,
     meters). Use `tuning/FeedforwardFit` from robot code, in a characterization command, when the
-    robot must find kS and kV itself while it drives; it works in volts per rotation per second
-    (`FeedforwardGains`), so convert before comparing with `fit`. For gains you will save back into
-    Java, prefer `fit`.
+    robot must find kS and kV itself while it drives; its kV is volts per unit/s of whatever
+    velocity you feed it. Feed rad/s (or m/s) to match the rest of Starforge and `fit`; a Phoenix
+    slot that works per rotation needs kV × 2π. For gains you will save back into Java, prefer
+    `fit`.
 
 ## starforge track
 

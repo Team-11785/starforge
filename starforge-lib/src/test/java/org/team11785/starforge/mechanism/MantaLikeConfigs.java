@@ -44,7 +44,10 @@ public final class MantaLikeConfigs {
   private static final double PIVOT_REDUCTION = (80.0 / 10.0) * (82.0 / 20.0);
   private static final double PIVOT_MASS_KG = Units.lbsToKilograms(6.0);
   private static final double PIVOT_LENGTH_METERS = Units.inchesToMeters(7.2);
-  private static final double PIVOT_CENTER_OF_MASS_METERS = Units.inchesToMeters(10.0);
+  private static final double HALF = 0.5;
+  /** A uniform arm, matching the mL²/3 inertia: center of mass halfway out, inside the arm. */
+  private static final double PIVOT_CENTER_OF_MASS_METERS = HALF * PIVOT_LENGTH_METERS;
+
   private static final double ONE_THIRD = 1.0 / 3.0;
   private static final double PIVOT_MIN_RADIANS = Units.degreesToRadians(-87.0);
   private static final double PIVOT_MAX_RADIANS = Units.degreesToRadians(10.8);

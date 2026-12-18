@@ -33,8 +33,12 @@ public class StepResponseTracker {
     updateTimes(secondsSinceStep, Math.abs(error) <= tolerance);
   }
 
+  /**
+   * @deprecated use {@link #response()}, the one result record.
+   */
+  @Deprecated
   public SteerStepResult result() {
-    return new SteerStepResult(reachSeconds, settleSeconds, overshoot);
+    return new SteerStepResult(response());
   }
 
   public StepResponse response() {

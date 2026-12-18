@@ -1,6 +1,8 @@
 package org.team11785.starforge.mechanism.elevator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Translation3d;
@@ -25,6 +27,23 @@ class ElevatorPosesTest {
 
     assertAlongMast(TRAVEL + CARRIAGE_OFFSET, poses.carriagePose());
     assertAlongMast(TRAVEL * HALF, poses.stagePoses()[0]);
+  }
+
+  @Test
+  void standingStillBuildsNoNewPoses() {
+    ElevatorPoses poses =
+        new ElevatorPoses(
+            new ElevatorVisualization(MAST_ORIGIN, CARRIAGE_OFFSET, new CascadeStages(ONE_STAGE)),
+            MAST_RADIANS);
+    poses.update(TRAVEL);
+    Pose3d carriage = poses.carriagePose();
+    Pose3d stage = poses.stagePoses()[0];
+    poses.update(TRAVEL);
+
+    assertSame(carriage, poses.carriagePose());
+    assertSame(stage, poses.stagePoses()[0]);
+    poses.update(TRAVEL * HALF);
+    assertNotSame(carriage, poses.carriagePose());
   }
 
   private static void assertAlongMast(double distance, Pose3d pose) {

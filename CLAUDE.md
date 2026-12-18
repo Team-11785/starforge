@@ -40,8 +40,7 @@ python3 -I tools/book_markdown.py                                # build/Book_of
 
 Java (from `ARCHITECTURE.md`, plus team rules):
 
-- No lambdas or method references unless an external API forces it (`LinearDynamics` implements
-  `BiFunction` only because `NumericalIntegration.rkdp` needs one).
+- No lambdas or method references unless an external API forces it.
 - No `//` comments. `/** */` KDoc/Javadoc only for a non-obvious constraint. Self-documenting names.
 - One class, record, enum or interface per file. Records (data classes) get their own file.
 - Small, focused functions. Every number is a named constant (`private static final`).
@@ -89,10 +88,13 @@ Every Java package has a `package-info.java` describing it; the code map reads i
   `TalonFXConfigFactory` convert to Talon "mechanism rotations". For an elevator one mechanism
   rotation is one meter; for anything rotary it is 2π rad, so a Talon kP is 2π times the per-radian
   kP.
-- Tests must not load WPILib JNI. In sim plants call `sim.setInput(...)`, never
-  `setInputVoltage(...)` (it reads `RobotController`). Flywheel and roller plants use
-  `RungeKuttaFlywheelSim` / `RungeKuttaDCMotorSim` to avoid the native matrix exponential. Use
-  `SimEnvironment.nominal()` (12 V `NominalBattery`) in tests, not `RobotControllerBattery`.
+- Tests must not load WPILib JNI. Sim plants extend `MotorPlant` (plain-Java Runge-Kutta), not
+  WPILib's `ElevatorSim`/`FlywheelSim`/`DCMotorSim`, whose matrix exponential is native and whose
+  `setInputVoltage` reads `RobotController`. Use `SimEnvironment.nominal()` (12 V
+  `NominalBattery`) in tests, not `RobotControllerBattery`. Subsystems and commands cannot be
+  unit tested (no HAL, no command library on the test classpath): test the logic class and IO sim.
+- Sim defaults are ideal and deterministic (`SimPlantOptions.IDEAL`). Friction, model mismatch
+  and boot offsets are opt-in.
 - `PhoenixSignals.refreshAll()` must be called once per loop by the robot, at the top of
   `robotPeriodic` before the scheduler. It refreshes one group per CAN bus. IO classes only
   register signals; they never refresh.

@@ -1,9 +1,16 @@
 package org.team11785.starforge.hardware.phoenix;
 
+import com.ctre.phoenix6.configs.MotionMagicConfigs;
+import com.ctre.phoenix6.configs.Slot0Configs;
+import com.ctre.phoenix6.configs.Slot1Configs;
+import com.ctre.phoenix6.configs.Slot2Configs;
+import com.ctre.phoenix6.configs.SlotConfigs;
+import com.ctre.phoenix6.configs.SoftwareLimitSwitchConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import org.team11785.starforge.mechanism.config.CurrentLimits;
 import org.team11785.starforge.mechanism.config.MechanismGains;
 import org.team11785.starforge.mechanism.config.MechanismUnits;
 import org.team11785.starforge.mechanism.config.MotionConstraints;
@@ -12,6 +19,10 @@ import org.team11785.starforge.mechanism.config.SoftLimits;
 
 /** Builds Talon FX configurations from Starforge's records, converting to mechanism rotations. */
 public final class TalonFXConfigFactory {
+  private static final int SLOT_0 = 0;
+  private static final int SLOT_1 = 1;
+  private static final int EXPO_GAINS_SLOT = 0;
+
   private TalonFXConfigFactory() {}
 
   /** A position mechanism driven by Motion Magic, with soft limits. */
@@ -22,21 +33,32 @@ public final class TalonFXConfigFactory {
       GravityTypeValue gravityType,
       MotionConstraints motion,
       SoftLimits limits) {
-    TalonFXConfiguration configuration = velocity(motors, units, gains);
-    configuration.Slot0.GravityType = gravityType;
-    applyMotionMagic(configuration, units, gains, motion);
-    applySoftLimits(configuration, units, limits);
+    return profiledPosition(
+        motors, units, new MechanismGains[] {gains}, gravityType, motion, limits);
+  }
+
+  /** A position mechanism with one gain slot per entry (at most three), slot 0 first. */
+  public static TalonFXConfiguration profiledPosition(
+      MotorGroupConfig motors,
+      MechanismUnits units,
+      MechanismGains[] slotGains,
+      GravityTypeValue gravityType,
+      MotionConstraints motion,
+      SoftLimits limits) {
+    TalonFXConfiguration configuration = base(motors, units);
+    for (int slot = 0; slot < slotGains.length; slot++) {
+      assignSlot(configuration, slot(slot, units, slotGains[slot], gravityType));
+    }
+    fillMotionMagic(configuration.MotionMagic, units, slotGains[EXPO_GAINS_SLOT], motion);
+    fillSoftLimits(configuration.SoftwareLimitSwitch, units, limits, limits.isBounded());
     return configuration;
   }
 
   /** A velocity or voltage mechanism. */
   public static TalonFXConfiguration velocity(
       MotorGroupConfig motors, MechanismUnits units, MechanismGains gains) {
-    TalonFXConfiguration configuration = new TalonFXConfiguration();
-    applyMotorOutput(configuration, motors);
-    applyCurrentLimits(configuration, motors);
-    configuration.Feedback.SensorToMechanismRatio = units.sensorToMechanismRatio();
-    applySlot0(configuration, units, gains);
+    TalonFXConfiguration configuration = base(motors, units);
+    assignSlot(configuration, slot(SLOT_0, units, gains, GravityTypeValue.Elevator_Static));
     return configuration;
   }
 
@@ -44,8 +66,69 @@ public final class TalonFXConfigFactory {
   public static TalonFXConfiguration follower(MotorGroupConfig motors) {
     TalonFXConfiguration configuration = new TalonFXConfiguration();
     applyMotorOutput(configuration, motors);
-    applyCurrentLimits(configuration, motors);
+    applyCurrentLimits(configuration, motors.currentLimits());
     return configuration;
+  }
+
+  /** Writes one slot's gains in mechanism rotations, keeping its slot number. */
+  public static void fillSlot(
+      SlotConfigs slot, MechanismUnits units, MechanismGains gains, GravityTypeValue gravityType) {
+    slot.kP = units.gainPerMechanismRotation(gains.kP());
+    slot.kD = units.gainPerMechanismRotation(gains.kD());
+    slot.kS = gains.kS();
+    slot.kG = gains.kG();
+    slot.kV = units.gainPerMechanismRotation(gains.kV());
+    slot.kA = units.gainPerMechanismRotation(gains.kA());
+    slot.GravityType = gravityType;
+  }
+
+  public static void fillMotionMagic(
+      MotionMagicConfigs motionMagic,
+      MechanismUnits units,
+      MechanismGains gains,
+      MotionConstraints motion) {
+    motionMagic.MotionMagicCruiseVelocity = units.toMechanismRotations(motion.cruiseVelocity());
+    motionMagic.MotionMagicAcceleration = units.toMechanismRotations(motion.acceleration());
+    motionMagic.MotionMagicJerk = units.toMechanismRotations(motion.jerk());
+    motionMagic.MotionMagicExpo_kV = units.gainPerMechanismRotation(gains.kV());
+    motionMagic.MotionMagicExpo_kA = units.gainPerMechanismRotation(gains.kA());
+  }
+
+  public static void fillSoftLimits(
+      SoftwareLimitSwitchConfigs softLimits,
+      MechanismUnits units,
+      SoftLimits limits,
+      boolean enabled) {
+    softLimits.ForwardSoftLimitEnable = enabled;
+    softLimits.ReverseSoftLimitEnable = enabled;
+    if (limits.isBounded()) {
+      softLimits.ForwardSoftLimitThreshold = units.toMechanismRotations(limits.maximum());
+      softLimits.ReverseSoftLimitThreshold = units.toMechanismRotations(limits.minimum());
+    }
+  }
+
+  private static TalonFXConfiguration base(MotorGroupConfig motors, MechanismUnits units) {
+    TalonFXConfiguration configuration = new TalonFXConfiguration();
+    applyMotorOutput(configuration, motors);
+    applyCurrentLimits(configuration, motors.currentLimits());
+    configuration.Feedback.SensorToMechanismRatio = units.sensorToMechanismRatio();
+    return configuration;
+  }
+
+  private static SlotConfigs slot(
+      int number, MechanismUnits units, MechanismGains gains, GravityTypeValue gravityType) {
+    SlotConfigs slot = new SlotConfigs();
+    slot.SlotNumber = number;
+    fillSlot(slot, units, gains, gravityType);
+    return slot;
+  }
+
+  private static void assignSlot(TalonFXConfiguration configuration, SlotConfigs slot) {
+    switch (slot.SlotNumber) {
+      case SLOT_0 -> configuration.Slot0 = Slot0Configs.from(slot);
+      case SLOT_1 -> configuration.Slot1 = Slot1Configs.from(slot);
+      default -> configuration.Slot2 = Slot2Configs.from(slot);
+    }
   }
 
   private static void applyMotorOutput(
@@ -58,48 +141,14 @@ public final class TalonFXConfigFactory {
         motors.brakeWhenIdle() ? NeutralModeValue.Brake : NeutralModeValue.Coast;
   }
 
-  private static void applyCurrentLimits(
-      TalonFXConfiguration configuration, MotorGroupConfig motors) {
-    configuration.CurrentLimits.StatorCurrentLimit = motors.currentLimits().statorAmpsPerMotor();
+  private static void applyCurrentLimits(TalonFXConfiguration configuration, CurrentLimits limits) {
+    configuration.CurrentLimits.StatorCurrentLimit = limits.statorAmpsPerMotor();
     configuration.CurrentLimits.StatorCurrentLimitEnable = true;
-    configuration.CurrentLimits.SupplyCurrentLimit = motors.currentLimits().supplyAmpsPerMotor();
+    configuration.CurrentLimits.SupplyCurrentLimit = limits.supplyAmpsPerMotor();
     configuration.CurrentLimits.SupplyCurrentLimitEnable = true;
-  }
-
-  private static void applySlot0(
-      TalonFXConfiguration configuration, MechanismUnits units, MechanismGains gains) {
-    configuration.Slot0.kP = units.gainPerMechanismRotation(gains.kP());
-    configuration.Slot0.kD = units.gainPerMechanismRotation(gains.kD());
-    configuration.Slot0.kS = gains.kS();
-    configuration.Slot0.kG = gains.kG();
-    configuration.Slot0.kV = units.gainPerMechanismRotation(gains.kV());
-    configuration.Slot0.kA = units.gainPerMechanismRotation(gains.kA());
-  }
-
-  private static void applyMotionMagic(
-      TalonFXConfiguration configuration,
-      MechanismUnits units,
-      MechanismGains gains,
-      MotionConstraints motion) {
-    configuration.MotionMagic.MotionMagicCruiseVelocity =
-        units.toMechanismRotations(motion.cruiseVelocity());
-    configuration.MotionMagic.MotionMagicAcceleration =
-        units.toMechanismRotations(motion.acceleration());
-    configuration.MotionMagic.MotionMagicJerk = units.toMechanismRotations(motion.jerk());
-    configuration.MotionMagic.MotionMagicExpo_kV = units.gainPerMechanismRotation(gains.kV());
-    configuration.MotionMagic.MotionMagicExpo_kA = units.gainPerMechanismRotation(gains.kA());
-  }
-
-  private static void applySoftLimits(
-      TalonFXConfiguration configuration, MechanismUnits units, SoftLimits limits) {
-    boolean enabled = limits.isBounded();
-    configuration.SoftwareLimitSwitch.ForwardSoftLimitEnable = enabled;
-    configuration.SoftwareLimitSwitch.ReverseSoftLimitEnable = enabled;
-    if (enabled) {
-      configuration.SoftwareLimitSwitch.ForwardSoftLimitThreshold =
-          units.toMechanismRotations(limits.maximum());
-      configuration.SoftwareLimitSwitch.ReverseSoftLimitThreshold =
-          units.toMechanismRotations(limits.minimum());
-    }
+    configuration.CurrentLimits.SupplyCurrentLowerLimit = limits.supplyLowerAmpsPerMotor();
+    configuration.CurrentLimits.SupplyCurrentLowerTime = limits.supplyLowerTimeSeconds();
+    configuration.TorqueCurrent.PeakForwardTorqueCurrent = limits.statorAmpsPerMotor();
+    configuration.TorqueCurrent.PeakReverseTorqueCurrent = -limits.statorAmpsPerMotor();
   }
 }

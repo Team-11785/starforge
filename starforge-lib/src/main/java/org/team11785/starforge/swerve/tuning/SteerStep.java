@@ -3,9 +3,10 @@ package org.team11785.starforge.swerve.tuning;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
+import java.util.Locale;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.swerve.Drive;
-import org.team11785.starforge.tuning.SteerStepResult;
+import org.team11785.starforge.tuning.StepResponse;
 import org.team11785.starforge.tuning.StepResponseTracker;
 
 /**
@@ -14,6 +15,8 @@ import org.team11785.starforge.tuning.StepResponseTracker;
  * actual every loop and a PASS/FAIL per module at the end.
  */
 public class SteerStep extends Command {
+  private static final String REPORT_FORMAT =
+      "Steer step module %d: settle %.3f s, overshoot %.3f deg -> %s";
   private static final String LOG_PREFIX = "Tuning/SteerStep/";
   private static final double TOLERANCE_DEGREES = 2.0;
   private static final double MAX_SETTLE_SECONDS = 0.120;
@@ -64,7 +67,7 @@ public class SteerStep extends Command {
   @Override
   public void end(boolean interrupted) {
     for (int i = 0; i < trackers.length; i++) {
-      logResult(i, trackers[i].result());
+      logResult(i, trackers[i].response());
     }
   }
 
@@ -91,22 +94,21 @@ public class SteerStep extends Command {
     }
   }
 
-  private void logResult(int moduleIndex, SteerStepResult result) {
+  private void logResult(int moduleIndex, StepResponse result) {
     String prefix = modulePrefix(moduleIndex);
     boolean passed = result.passes(MAX_SETTLE_SECONDS, MAX_OVERSHOOT_DEGREES);
     Logger.recordOutput(prefix + "ReachSeconds", result.reachSeconds());
     Logger.recordOutput(prefix + "SettleSeconds", result.settleSeconds());
-    Logger.recordOutput(prefix + "OvershootDegrees", result.overshootDegrees());
+    Logger.recordOutput(prefix + "OvershootDegrees", result.overshoot());
     Logger.recordOutput(prefix + "Pass", passed);
     System.out.println(
-        "Steer step module "
-            + moduleIndex
-            + ": settle "
-            + result.settleSeconds()
-            + " s, overshoot "
-            + result.overshootDegrees()
-            + " deg -> "
-            + (passed ? "PASS" : "FAIL"));
+        String.format(
+            Locale.ROOT,
+            REPORT_FORMAT,
+            moduleIndex,
+            result.settleSeconds(),
+            result.overshoot(),
+            passed ? "PASS" : "FAIL"));
   }
 
   private static String modulePrefix(int moduleIndex) {

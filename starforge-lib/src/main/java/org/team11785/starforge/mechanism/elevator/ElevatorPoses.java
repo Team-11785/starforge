@@ -4,7 +4,11 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation3d;
 
-/** Robot-relative poses of an elevator's stages and carriage along a mast in the x-z plane. */
+/**
+ * Robot-relative poses of an elevator's stages and carriage along a mast in the x-z plane. WPILib
+ * poses are immutable, so they are rebuilt only when the carriage moved; an elevator standing still
+ * allocates nothing.
+ */
 public class ElevatorPoses {
   private final Translation3d mastOrigin;
   private final double mastCos;
@@ -14,6 +18,7 @@ public class ElevatorPoses {
   private final double[] stageTravels;
   private final Pose3d[] stagePoses;
   private Pose3d carriagePose = Pose3d.kZero;
+  private double lastCarriageTravelMeters = Double.NaN;
 
   public ElevatorPoses(ElevatorVisualization visualization, double mastAngleRadians) {
     mastOrigin = visualization.mastOrigin();
@@ -27,6 +32,10 @@ public class ElevatorPoses {
   }
 
   public void update(double carriageTravelMeters) {
+    if (carriageTravelMeters == lastCarriageTravelMeters) {
+      return;
+    }
+    lastCarriageTravelMeters = carriageTravelMeters;
     stages.fillStageTravels(carriageTravelMeters, stageTravels);
     for (int stage = 0; stage < stagePoses.length; stage++) {
       stagePoses[stage] = alongMast(stageTravels[stage]);

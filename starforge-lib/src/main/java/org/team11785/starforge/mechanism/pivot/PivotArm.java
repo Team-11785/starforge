@@ -1,43 +1,65 @@
 package org.team11785.starforge.mechanism.pivot;
 
 import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.Logger;
+import org.team11785.starforge.mechanism.config.MotionConstraints;
+import org.team11785.starforge.mechanism.config.MotionSwitchable;
+import org.team11785.starforge.mechanism.enable.DriverStationEnableState;
+import org.team11785.starforge.mechanism.enable.EnableState;
+import org.team11785.starforge.mechanism.enable.HoldOnEnable;
+import org.team11785.starforge.mechanism.homing.Homeable;
 import org.team11785.starforge.mechanism.mount.MechanismMount;
 import org.team11785.starforge.mechanism.pivot.io.PivotIO;
 import org.team11785.starforge.mechanism.pivot.io.PivotIOInputsAutoLogged;
 import org.team11785.starforge.mechanism.steptest.StepTestable;
+import org.team11785.starforge.mechanism.tunable.MechanismTuning;
 
 /**
  * A pivot driven to angles within its soft limits. Its pose follows whatever it is mounted on, so a
- * wrist on an elevator carriage moves with the carriage in AdvantageScope.
+ * wrist on an elevator carriage moves with the carriage in AdvantageScope. On enable it holds the
+ * angle it is at until a command gives it a goal. The goal is NaN while it runs open loop or is
+ * stopped.
  */
-public class PivotArm extends SubsystemBase implements MechanismMount, StepTestable {
-  private static final double NO_ROLL = 0.0;
-  private static final double NO_YAW = 0.0;
+public class PivotArm extends SubsystemBase
+    implements MechanismMount, StepTestable, Homeable, MotionSwitchable {
+  private static final double NO_GOAL = Double.NaN;
 
   private final PivotConfig config;
   private final PivotIO io;
-  private final MechanismMount mount;
-  private final PivotVisualization visualization;
+  private final PivotPoses poses;
+  private final HoldOnEnable holdOnEnable;
+  private final MechanismTuning tuning;
   private final PivotIOInputsAutoLogged inputs = new PivotIOInputsAutoLogged();
   private final String goalKey;
   private final String atGoalKey;
   private final String poseKey;
-  private double goalRadians;
-  private Pose3d pose = Pose3d.kZero;
+  private double goalRadians = NO_GOAL;
 
   public PivotArm(
       PivotConfig config, PivotIO io, MechanismMount mount, PivotVisualization visualization) {
+    this(
+        config,
+        io,
+        mount,
+        visualization,
+        new DriverStationEnableState(),
+        MechanismTuning.fixed(config.gains(), config.motion()));
+  }
+
+  public PivotArm(
+      PivotConfig config,
+      PivotIO io,
+      MechanismMount mount,
+      PivotVisualization visualization,
+      EnableState enableState,
+      MechanismTuning tuning) {
     super(config.name());
     this.config = config;
     this.io = io;
-    this.mount = mount;
-    this.visualization = visualization;
-    goalRadians = config.startingAngleRadians();
+    this.tuning = tuning;
+    poses = new PivotPoses(mount, visualization);
+    holdOnEnable = new HoldOnEnable(enableState);
     goalKey = config.name() + "/GoalRadians";
     atGoalKey = config.name() + "/AtGoal";
     poseKey = config.name() + "/Pose";
@@ -47,24 +69,42 @@ public class PivotArm extends SubsystemBase implements MechanismMount, StepTesta
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs(config.name(), inputs);
-    pose = poseAt(inputs.positionRadians);
+    holdAngleOnEnable();
+    applyTuning();
+    poses.update(inputs.positionRadians);
     Logger.recordOutput(goalKey, goalRadians);
     Logger.recordOutput(atGoalKey, atGoal());
-    Logger.recordOutput(poseKey, pose);
+    Logger.recordOutput(poseKey, poses.pose());
   }
 
   /** Moves to an angle, clamped to the soft limits. */
   public void setGoalAngle(double angleRadians) {
+    holdOnEnable.commanded();
     goalRadians = config.travel().clamp(angleRadians);
     io.runToAngle(goalRadians);
   }
 
   public void runVoltage(double volts) {
+    holdOnEnable.commanded();
+    goalRadians = NO_GOAL;
     io.runVoltage(volts);
   }
 
+  @Override
   public void stop() {
+    holdOnEnable.commanded();
+    goalRadians = NO_GOAL;
     io.stop();
+  }
+
+  /** Sets what the encoder reads now, without moving. */
+  public void resetAngle(double angleRadians) {
+    io.resetAngle(angleRadians);
+  }
+
+  @Override
+  public void useMotion(MotionConstraints constraints) {
+    io.useMotion(constraints);
   }
 
   public boolean atGoal() {
@@ -81,7 +121,7 @@ public class PivotArm extends SubsystemBase implements MechanismMount, StepTesta
 
   @Override
   public Pose3d mountPose() {
-    return pose;
+    return poses.pose();
   }
 
   @Override
@@ -94,12 +134,41 @@ public class PivotArm extends SubsystemBase implements MechanismMount, StepTesta
     return angleRadians();
   }
 
-  private Pose3d poseAt(double angleRadians) {
-    double pitch =
-        visualization.pitchPerRadian() * angleRadians + visualization.pitchOffsetRadians();
-    return mount
-        .mountPose()
-        .transformBy(visualization.axisFromMount())
-        .transformBy(new Transform3d(Translation3d.kZero, new Rotation3d(NO_ROLL, pitch, NO_YAW)));
+  @Override
+  public void runHomingVoltage(double volts) {
+    holdOnEnable.commanded();
+    goalRadians = NO_GOAL;
+    io.runHomingVoltage(volts);
+  }
+
+  @Override
+  public double statorCurrentAmps() {
+    return inputs.statorCurrentAmps;
+  }
+
+  @Override
+  public double homingSpeed() {
+    return inputs.velocityRadiansPerSecond;
+  }
+
+  @Override
+  public void finishHoming(double stopPosition) {
+    resetAngle(stopPosition);
+    setGoalAngle(stopPosition);
+  }
+
+  private void holdAngleOnEnable() {
+    if (holdOnEnable.shouldHold()) {
+      setGoalAngle(inputs.positionRadians);
+    }
+  }
+
+  private void applyTuning() {
+    if (tuning.gains().changed()) {
+      io.useGains(tuning.gains().gains());
+    }
+    if (tuning.motion().changed()) {
+      io.useMotion(tuning.motion().motion());
+    }
   }
 }

@@ -25,7 +25,7 @@ first letter) and are logged with `Logger.processInputs(<Name>, inputs)`. Output
 | --- | --- | --- |
 | `<Name>/PositionMeters` | input | m of carriage travel |
 | `<Name>/VelocityMetersPerSecond` | input | m/s |
-| `<Name>/GoalMeters` | output | m, clamped goal |
+| `<Name>/GoalMeters` | output | m, clamped goal; NaN when running open loop or stopped |
 | `<Name>/AtGoal` | output | bool, within `toleranceMeters` |
 | `<Name>/StagePoses` | output | `Pose3d[]`, innermost-driven stage first |
 | `<Name>/CarriagePose` | output | `Pose3d` |
@@ -36,7 +36,7 @@ first letter) and are logged with `Logger.processInputs(<Name>, inputs)`. Output
 | --- | --- | --- |
 | `<Name>/PositionRadians` | input | rad, 0 horizontal |
 | `<Name>/VelocityRadiansPerSecond` | input | rad/s |
-| `<Name>/GoalRadians` | output | rad, clamped goal |
+| `<Name>/GoalRadians` | output | rad, clamped goal; NaN when running open loop or stopped |
 | `<Name>/AtGoal` | output | bool |
 | `<Name>/Pose` | output | `Pose3d` of the component, following its mount |
 
@@ -46,8 +46,10 @@ first letter) and are logged with `Logger.processInputs(<Name>, inputs)`. Output
 | --- | --- | --- |
 | `<Name>/PositionRadians` | input | rad of the output shaft |
 | `<Name>/VelocityRadiansPerSecond` | input | rad/s |
-| `<Name>/PieceSensorTripped` | input | bool; only set by an IO with a sensor, or `RollerIOSim.setPieceSensorTripped` |
+| `<Name>/PieceSensorTripped` | input | bool from the roller's `PieceSensorIO` (CANrange, DIO beam break, sim) |
+| `<Name>/PieceSensorConnected` | input | bool; true with no sensor (`PieceSensorIONone`) |
 | `<Name>/HasPiece` | output | bool from the `PieceDetector` |
+| `<Name>/Running` | output | bool, last told a non-zero voltage or velocity rather than stopped |
 
 ## Flywheel (`FlywheelIOInputs`, `Flywheel`)
 
@@ -55,8 +57,21 @@ first letter) and are logged with `Logger.processInputs(<Name>, inputs)`. Output
 | --- | --- | --- |
 | `<Name>/PositionRadians` | input | rad |
 | `<Name>/VelocityRadiansPerSecond` | input | rad/s |
-| `<Name>/GoalRadiansPerSecond` | output | rad/s; 0 after `stop()` |
-| `<Name>/AtGoal` | output | bool, within `toleranceRadiansPerSecond` |
+| `<Name>/GoalRadiansPerSecond` | output | rad/s; 0 after `stop()`, NaN after `runVoltage` |
+| `<Name>/AtGoal` | output | bool, within `toleranceRadiansPerSecond`; false while the goal is NaN |
+
+## Live tuning (`LoggedTunableNumbers`)
+
+With `MechanismTuning.live(name, ...)` each number is an AdvantageKit `LoggedNetworkNumber`
+under `/Tuning/<name>/`: `kP`, `kD`, `kS`, `kG`, `kV`, `kA`, and for position mechanisms
+`CruiseVelocity`, `Acceleration`, `Jerk`. They are logged as inputs, so replay sees the same
+values. A change is sent to the Talon slot (or the sim) once, on the loop it changes.
+
+## Component poses (`ComponentPoseLogger`)
+
+| Key | Kind | Unit |
+| --- | --- | --- |
+| the key you pass, e.g. `ComponentPoses` | output | `Pose3d[]` in the robot model's `config.json` order |
 
 ## Step test (`MeasureStepResponse`)
 

@@ -1,31 +1,46 @@
 package org.team11785.starforge.mechanism.flywheel.io;
 
-import org.team11785.starforge.mechanism.config.MechanismUnits;
+import org.team11785.starforge.mechanism.config.LiveGains;
+import org.team11785.starforge.mechanism.config.MechanismGains;
+import org.team11785.starforge.mechanism.config.MotorGroupConfig;
 import org.team11785.starforge.mechanism.config.SoftLimits;
 import org.team11785.starforge.mechanism.flywheel.FlywheelConfig;
-import org.team11785.starforge.mechanism.sim.FlywheelPlant;
-import org.team11785.starforge.mechanism.sim.NeutralControl;
+import org.team11785.starforge.mechanism.sim.PlantMismatch;
+import org.team11785.starforge.mechanism.sim.SimControl;
 import org.team11785.starforge.mechanism.sim.SimEnvironment;
 import org.team11785.starforge.mechanism.sim.SimMotorDriver;
+import org.team11785.starforge.mechanism.sim.SimOutputs;
+import org.team11785.starforge.mechanism.sim.SimPlantOptions;
+import org.team11785.starforge.mechanism.sim.SpinningPlant;
 import org.team11785.starforge.mechanism.sim.VelocityControl;
 import org.team11785.starforge.mechanism.sim.VoltageControl;
 
-/** Simulated flywheel: WPILib's flywheel physics driven by the Talon's VelocityVoltage math. */
+/** Simulated flywheel: a DC motor plant driven by the Talon's velocity closed-loop math. */
 public class FlywheelIOSim implements FlywheelIO {
   private final SimMotorDriver driver;
+  private final LiveGains gains;
+  private final SimControl velocityLoop;
   private final VelocityControl velocityControl;
   private final VoltageControl voltageControl = new VoltageControl();
-  private final NeutralControl neutralControl = new NeutralControl();
 
   public FlywheelIOSim(FlywheelConfig config, SimEnvironment environment) {
-    velocityControl = new VelocityControl(config.gains());
-    driver =
-        new SimMotorDriver(
-            new FlywheelPlant(config.motors().gearbox(), config.momentOfInertiaKgMetersSquared()),
-            environment,
-            config.motors(),
-            MechanismUnits.rotary(config.motors().gearbox()),
-            SoftLimits.UNLIMITED);
+    this(config, environment, SimPlantOptions.IDEAL);
+  }
+
+  public FlywheelIOSim(FlywheelConfig config, SimEnvironment environment, SimPlantOptions options) {
+    MotorGroupConfig motors = config.motors();
+    PlantMismatch mismatch = options.mismatch();
+    SpinningPlant plant =
+        new SpinningPlant(
+            mismatch.applyTo(motors.gearbox()),
+            mismatch.scaleInertia(config.momentOfInertiaKgMetersSquared()),
+            options.friction());
+    gains = new LiveGains(config.gains());
+    velocityControl = new VelocityControl(gains);
+    velocityLoop =
+        SimOutputs.forOutput(
+            motors.output(), velocityControl, plant, motors.gearbox().motorCount());
+    driver = new SimMotorDriver(plant, environment, motors, SoftLimits.UNLIMITED);
   }
 
   @Override
@@ -50,11 +65,16 @@ public class FlywheelIOSim implements FlywheelIO {
   @Override
   public void runVelocity(double radiansPerSecond) {
     velocityControl.setTargetVelocity(radiansPerSecond);
-    driver.use(velocityControl);
+    driver.use(velocityLoop);
   }
 
   @Override
   public void stop() {
-    driver.use(neutralControl);
+    driver.stop();
+  }
+
+  @Override
+  public void useGains(MechanismGains newGains) {
+    gains.use(newGains);
   }
 }

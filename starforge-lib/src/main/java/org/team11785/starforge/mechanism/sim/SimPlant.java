@@ -10,8 +10,22 @@ public interface SimPlant {
 
   double velocity();
 
+  /** The acceleration over the last step, in units/s². */
+  double acceleration();
+
   /** Total motor (stator) current of all motors together. */
   double statorCurrentAmps();
 
+  /** Back-EMF of the motors at the current velocity, in volts. */
+  double backEmfVolts();
+
+  /** Winding resistance of all motors together, in ohms. */
+  double windingResistanceOhms();
+
   void reset(double position, double velocity);
+
+  /** The voltage that makes the given total stator current flow at the current velocity. */
+  default double voltsForStatorCurrent(double totalStatorAmps) {
+    return totalStatorAmps * windingResistanceOhms() + backEmfVolts();
+  }
 }

@@ -4,8 +4,8 @@ import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.configs.TalonFXConfigurator;
 import com.ctre.phoenix6.controls.NeutralOut;
-import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -27,6 +27,7 @@ import org.team11785.starforge.mechanism.config.ProfileShape;
  */
 public class TalonFXMotorGroup {
   private static final double DISCONNECT_DEBOUNCE_SECONDS = 0.5;
+  private static final int FIRST_SLOT = 0;
   private static final String LEADER_KIND = "Talon FX";
 
   private final TalonFX leader;
@@ -44,7 +45,8 @@ public class TalonFXMotorGroup {
   private final Debouncer connectedDebounce =
       new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.kFalling);
   private final VoltageOut voltageRequest;
-  private final VelocityVoltage velocityRequest;
+  private final VoltageOut homingVoltageRequest;
+  private final VelocityRequest velocityRequest;
   private final NeutralOut neutralRequest = new NeutralOut();
   private final MotionMagicRequest motionMagicRequest;
 
@@ -66,8 +68,9 @@ public class TalonFXMotorGroup {
     retry.applyConfiguration(leader, configuration);
     follower = createFollower(motors, phoenix);
     voltageRequest = new VoltageOut(0.0).withEnableFOC(useFoc);
-    velocityRequest = new VelocityVoltage(0.0).withEnableFOC(useFoc);
-    motionMagicRequest = MotionMagicRequests.forShape(profileShape, useFoc);
+    homingVoltageRequest = new VoltageOut(0.0).withEnableFOC(useFoc).withIgnoreSoftwareLimits(true);
+    velocityRequest = VelocityRequests.forOutput(motors.output(), useFoc);
+    motionMagicRequest = MotionMagicRequests.forShape(profileShape, motors.output(), useFoc);
 
     position = leader.getPosition();
     velocity = leader.getVelocity();
@@ -88,12 +91,26 @@ public class TalonFXMotorGroup {
     leader.setControl(voltageRequest.withOutput(volts));
   }
 
+  /** Voltage with the soft limits ignored, for driving into a hard stop when homing. */
+  public void runVoltageIgnoringSoftLimits(double volts) {
+    leader.setControl(homingVoltageRequest.withOutput(volts));
+  }
+
   public void runVelocity(double mechanismRotationsPerSecond) {
-    leader.setControl(velocityRequest.withVelocity(mechanismRotationsPerSecond));
+    leader.setControl(velocityRequest.at(mechanismRotationsPerSecond));
   }
 
   public void runMotionMagic(double mechanismRotations) {
-    leader.setControl(motionMagicRequest.toward(mechanismRotations));
+    runMotionMagic(mechanismRotations, FIRST_SLOT);
+  }
+
+  public void runMotionMagic(double mechanismRotations, int slot) {
+    leader.setControl(motionMagicRequest.toward(mechanismRotations, slot));
+  }
+
+  /** The leader's configurator, for live gain and constraint changes. */
+  public TalonFXConfigurator configurator() {
+    return leader.getConfigurator();
   }
 
   public void stop() {

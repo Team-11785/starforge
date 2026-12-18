@@ -1,0 +1,28 @@
+package org.team11785.starforge.mechanism.roller.io;
+
+import edu.wpi.first.wpilibj.DigitalInput;
+
+/** A beam break or limit switch on a roboRIO DIO port. */
+public class PieceSensorIODigital implements PieceSensorIO {
+  private final DigitalInput input;
+  private final boolean trippedWhenLow;
+
+  /**
+   * @param channel the DIO port
+   * @param trippedWhenLow true for a beam break that pulls the line low when the beam is broken
+   */
+  public PieceSensorIODigital(int channel, boolean trippedWhenLow) {
+    input = new DigitalInput(channel);
+    this.trippedWhenLow = trippedWhenLow;
+  }
+
+  @Override
+  public boolean tripped() {
+    return input.get() != trippedWhenLow;
+  }
+
+  @Override
+  public boolean connected() {
+    return true;
+  }
+}

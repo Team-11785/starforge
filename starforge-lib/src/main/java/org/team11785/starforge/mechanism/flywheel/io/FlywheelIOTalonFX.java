@@ -1,15 +1,21 @@
 package org.team11785.starforge.mechanism.flywheel.io;
 
+import com.ctre.phoenix6.signals.GravityTypeValue;
 import org.team11785.starforge.hardware.phoenix.PhoenixContext;
 import org.team11785.starforge.hardware.phoenix.TalonFXConfigFactory;
+import org.team11785.starforge.hardware.phoenix.TalonFXLiveConfig;
 import org.team11785.starforge.hardware.phoenix.TalonFXMotorGroup;
+import org.team11785.starforge.mechanism.config.MechanismGains;
 import org.team11785.starforge.mechanism.config.MechanismUnits;
 import org.team11785.starforge.mechanism.flywheel.FlywheelConfig;
 
-/** Talon FX flywheel using VelocityVoltage. */
+/** Talon FX flywheel using VelocityVoltage, or VelocityTorqueCurrentFOC when configured. */
 public class FlywheelIOTalonFX implements FlywheelIO {
+  private static final int ONLY_SLOT = 0;
+
   private final MechanismUnits units;
   private final TalonFXMotorGroup motors;
+  private final TalonFXLiveConfig liveConfig;
 
   public FlywheelIOTalonFX(FlywheelConfig config, PhoenixContext phoenix) {
     units = MechanismUnits.rotary(config.motors().gearbox());
@@ -18,6 +24,8 @@ public class FlywheelIOTalonFX implements FlywheelIO {
             config.motors(),
             TalonFXConfigFactory.velocity(config.motors(), units, config.gains()),
             phoenix);
+    liveConfig =
+        new TalonFXLiveConfig(motors.configurator(), units, GravityTypeValue.Elevator_Static);
   }
 
   @Override
@@ -47,5 +55,10 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   @Override
   public void stop() {
     motors.stop();
+  }
+
+  @Override
+  public void useGains(MechanismGains gains) {
+    liveConfig.useGains(ONLY_SLOT, gains);
   }
 }
