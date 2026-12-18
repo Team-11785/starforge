@@ -2,7 +2,10 @@ package org.team11785.starforge.tuning;
 
 import java.util.List;
 
-/** Fits voltage = kS + kV * velocity through ramp samples with least squares. */
+/**
+ * Fits voltage = kS + kV * velocity through ramp samples with least squares. Pass velocities in
+ * rad/s (or m/s for linear motion) so kV comes out in Starforge's units, volts per rad/s.
+ */
 public final class FeedforwardFit {
   private FeedforwardFit() {}
 

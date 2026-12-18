@@ -16,6 +16,11 @@ class StepTestScoringTest {
   private static final double MAX_SETTLE_SECONDS = 0.5;
   private static final double MAX_OVERSHOOT = 10.0;
   private static final double EPSILON = 1e-9;
+  private static final double RAW_REACH_SECONDS = 1.1399950000000003;
+  private static final double SETTLE_SECONDS = 0.25;
+  private static final double RAW_OVERSHOOT = 0.0123456;
+  private static final String FORMATTED_REPORT =
+      "Elevator step test: reach 1.140 s, settle 0.250 s, overshoot 0.012 -> PASS";
 
   private final StepResponseTracker tracker =
       new StepResponseTracker(
@@ -55,6 +60,13 @@ class StepTestScoringTest {
     boolean passed = response.passes(MAX_SETTLE_SECONDS, MAX_OVERSHOOT);
     assertFalse(passed);
     assertTrue(StepTestReport.describe("Shooter", response, passed).endsWith("FAIL"));
+  }
+
+  @Test
+  void reportShowsThreeDecimals() {
+    StepResponse response = new StepResponse(RAW_REACH_SECONDS, SETTLE_SECONDS, RAW_OVERSHOOT);
+
+    assertEquals(FORMATTED_REPORT, StepTestReport.describe("Elevator", response, true));
   }
 
   @Test

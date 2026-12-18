@@ -1,16 +1,28 @@
 package org.team11785.starforge.tuning;
 
 /**
- * How one module answered a steer step.
+ * A steer step answer in degrees: an adapter over {@link StepResponse}, which holds the numbers. It
+ * only keeps older steer-step code ({@code result.overshootDegrees()}) compiling.
  *
- * @param reachSeconds time until the angle first came within tolerance, NaN if it never did
- * @param settleSeconds time after which the angle stayed within tolerance, NaN if it never did
- * @param overshootDegrees the farthest the angle went past the target, 0 if it never did
+ * @deprecated use {@link StepResponseTracker#response()}; its overshoot is in degrees when the
+ *     tracker tracks degrees.
  */
-public record SteerStepResult(double reachSeconds, double settleSeconds, double overshootDegrees) {
+@Deprecated
+public record SteerStepResult(StepResponse response) {
 
-  /** Whether the module settled in time without overshooting too far. */
+  public double reachSeconds() {
+    return response.reachSeconds();
+  }
+
+  public double settleSeconds() {
+    return response.settleSeconds();
+  }
+
+  public double overshootDegrees() {
+    return response.overshoot();
+  }
+
   public boolean passes(double maxSettleSeconds, double maxOvershootDegrees) {
-    return settleSeconds <= maxSettleSeconds && overshootDegrees <= maxOvershootDegrees;
+    return response.passes(maxSettleSeconds, maxOvershootDegrees);
   }
 }
