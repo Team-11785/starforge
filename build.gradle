@@ -1,0 +1,64 @@
+plugins {
+    id "com.diffplug.spotless" version "6.12.0"
+}
+
+allprojects {
+    group = starforgeGroup
+    version = starforgeVersion
+
+    repositories {
+        mavenCentral()
+        maven {
+            name = "frcHome"
+            url = "${System.getProperty('user.home')}/wpilib/2026/maven"
+        }
+        maven {
+            name = "wpilib"
+            url = "https://frcmaven.wpi.edu/artifactory/release/"
+        }
+        maven {
+            name = "advantageKit"
+            url = "https://frcmaven.wpi.edu/artifactory/littletonrobotics-mvn-release/"
+        }
+    }
+}
+
+spotless {
+    java {
+        target fileTree(".") {
+            include "**/*.java"
+            exclude "**/build/**", "**/build-*/**"
+        }
+        toggleOffOn()
+        googleJavaFormat()
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+    groovyGradle {
+        target fileTree(".") {
+            include "**/*.gradle"
+            exclude "**/build/**", "**/build-*/**"
+        }
+        greclipse()
+        indentWithSpaces(4)
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+    json {
+        target fileTree(".") {
+            include "**/*.json"
+            exclude "**/build/**", "**/build-*/**"
+        }
+        gson().indentWithSpaces(2)
+    }
+    format "misc", {
+        target fileTree(".") {
+            include "**/*.md", "**/.gitignore"
+            exclude "**/build/**", "**/build-*/**"
+        }
+        trimTrailingWhitespace()
+        indentWithSpaces(2)
+        endWithNewline()
+    }
+}

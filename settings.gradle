@@ -1,0 +1,3 @@
+rootProject.name = "starforge"
+
+include "starforge-lib"

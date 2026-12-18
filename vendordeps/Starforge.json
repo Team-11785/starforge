@@ -1,0 +1,20 @@
+{
+  "fileName": "Starforge.json",
+  "name": "Starforge",
+  "version": "0.1.0-SNAPSHOT",
+  "uuid": "af7b08d2-2f6a-440d-aaf1-fe83e408d5da",
+  "frcYear": "2026",
+  "mavenUrls": [
+    "https://team-11785.github.io/starforge/repo"
+  ],
+  "jsonUrl": "https://team-11785.github.io/starforge/Starforge.json",
+  "javaDependencies": [
+    {
+      "groupId": "org.team11785.starforge",
+      "artifactId": "starforge-lib",
+      "version": "0.1.0-SNAPSHOT"
+    }
+  ],
+  "jniDependencies": [],
+  "cppDependencies": []
+}
