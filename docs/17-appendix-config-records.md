@@ -186,3 +186,117 @@ part's travel plus `offsetMeters`, never below `restingTravelMeters`.
 `PoseObservation(timestampSeconds, pose, ambiguity, tagCount, averageTagDistanceMeters, type)`:
 FPGA seconds, blue-alliance `Pose3d`, 0 to 1, count, m, `PoseObservationType`.
 `MeasurementStdDevs(linearMeters, angularRadians)`; `toMatrix()` gives `[x, y, heading]`.
+
+## Swerve records
+
+Paths are under `swerve/`. `TunerSwerve` fills most of them from a Tuner X `TunerConstants`
+([page 21](21-add-a-swerve-drive.md)).
+
+### `DriveConfig` (`swerve/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `moduleTranslations` | `Translation2d[]`, m from the robot center, in `ModuleCorner` order (FL, FR, BL, BR) |
+| `wheelRadiusMeters` | m |
+| `driveGearRatio` | motor rotations per wheel rotation |
+| `slipCurrentAmps` | A, drive stator limit |
+| `maxLinearSpeedMetersPerSec` | m/s at 12 V (`kSpeedAt12Volts`) |
+
+Helpers: `driveBaseRadiusMeters()` (farthest module), `maxAngularSpeedRadPerSec()`.
+
+### `NamedGyro` (`swerve/`)
+
+| Field | Meaning |
+| --- | --- |
+| `io` | a `GyroIO` |
+| `name` | logged as `Drive/Gyro/<name>`, e.g. `Pigeon2` |
+
+### `SteerControlSpec` (`swerve/steer/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `gains` | `SteerGains`, Slot0 converted to per radian (`SteerGains.fromPhoenixPerRotation`) |
+| `expoLimits` | `SteerExpoLimits`, the Motion Magic Expo kV and kA per radian |
+| `configuredKvVoltsPerRotPerSec` | the Slot0 kV as configured, printed next to the motor model's |
+
+### `ChassisPhysics` (`swerve/sim/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `massKilograms` | kg, with battery and bumpers |
+| `bumperLengthMeters` | m, front to back, bumpers included |
+| `bumperWidthMeters` | m, left to right |
+| `wheelCoefficientOfFriction` | tread grip on carpet; past it the wheels slip |
+| `steerInertiaKgMetersSquared` | kg·m² per module; maple-sim needs ≥ 0.005, or the steering angle turns NaN |
+
+### `SwerveModuleSimSpec` (`swerve/sim/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `driveMotor`, `steerMotor` | one `DCMotor` each, e.g. `DCMotor.getKrakenX60(1)` |
+| `driveGearRatio`, `steerGearRatio` | motor rotations per wheel / module rotation |
+| `driveFrictionVolts` | V; also the sim drive loop's kS (Tuner X default 0.2) |
+| `steerFrictionVolts` | V |
+| `wheelRadiusMeters` | m |
+| `driveCurrentLimitAmps` | A, usually the slip current |
+| `steerCurrentLimitAmps` | A, the steer stator limit |
+
+### `SimDriveGains` (`swerve/sim/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `kp` | V per rad/s of wheel speed error |
+| `kd` | V·s per rad/s of wheel speed error |
+| `kvVoltSecondsPerRotation` | V per wheel rot/s, as in Tuner X; `kvVoltSecondsPerRadian()` converts |
+
+### `MapleDrivetrainSpec` (`swerve/sim/`)
+
+| Field | Meaning |
+| --- | --- |
+| `drive` | `DriveConfig` |
+| `module` | `SwerveModuleSimSpec` |
+| `steer` | `SteerControlSpec` |
+| `chassis` | `ChassisPhysics` |
+| `measuredSteerKaVoltsPerRotPerSecSq` | steer kA from SysId, V per rot/s²; 0 or less keeps `chassis.steerInertiaKgMetersSquared()` |
+| `gyro` | maple-sim gyro model, e.g. `COTS.ofPigeon2()` |
+
+### `DriveMotorModel` (`swerve/sim/`)
+
+Not a record, but filled the same way: `DriveMotorModel.forRobot(motor, gearRatio,
+wheelRadiusMeters, robotMassKilograms, moduleCount, wheelInertiaKgMetersSquared)`, or
+`TunerSwerve.driveMotorModel(motor, robotMassKilograms, wheelInertiaKgMetersSquared)`. Gives
+`expectedKvVoltsPerRotPerSec()`, `expectedKaVoltsPerRotPerSecSq()` (per wheel rotation) and
+`reflectedInertiaKgMetersSquared()` = wheel inertia + mass/modules · r².
+
+### `PathPlannerSettings` (`swerve/pathplanner/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `robotMassKilograms` | kg |
+| `momentOfInertiaKgMetersSquared` | kg·m² about the vertical axis |
+| `wheelCoefficientOfFriction` | tread grip |
+| `driveMotor` | one drive motor before the gearbox, e.g. `DCMotor.getKrakenX60Foc(1)` |
+| `translationKp` | m/s per m of path error |
+| `rotationKp` | rad/s per rad of heading error |
+
+## Simulation records
+
+### `IntakeZoneSpec` (`simulation/gamepiece/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `pieceType` | maple-sim game-piece type, e.g. `"Coral"` |
+| `side` | maple-sim `IntakeSide`: `FRONT`, `BACK`, `LEFT`, `RIGHT` |
+| `widthMeters` | m along the bumper |
+| `reachMeters` | m past the bumper; a few cm for in-frame intakes |
+| `capacity` | pieces the zone holds before handing them on |
+
+### `ProjectileStart` (`simulation/gamepiece/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `fieldPosition` | m, where the piece leaves the robot |
+| `horizontalVelocityMetersPerSec` | m/s, the robot's motion and spin included |
+| `heightMeters` | m |
+| `verticalSpeedMetersPerSec` | m/s |
+| `orientation` | `Rotation3d`, only for drawing the piece in flight |

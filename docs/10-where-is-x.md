@@ -47,7 +47,7 @@ it holds.
 | Change how status signals are refreshed | `hardware/phoenix/PhoenixSignals.java`, `PhoenixSignalGroup.java` |
 | Change FOC or signal rates | `hardware/phoenix/PhoenixSettings.java` (passed in via `PhoenixContext.java`) |
 | Change trapezoid vs Expo request | `hardware/phoenix/MotionMagicRequests.java`, `MotionMagicTrapezoidRequest.java`, `MotionMagicExpoRequest.java` |
-| Change boot retries | `hardware/phoenix/PhoenixRetry.java` |
+| Change boot retries or what happens when they all fail | `hardware/phoenix/PhoenixRetry.java`, `RetryFailureAlarm.java`, `AlertRetryFailureAlarm.java` |
 
 ## Simulation
 
@@ -61,6 +61,38 @@ it holds.
 | Change the simulated profiles | `mechanism/sim/TrapezoidSetpoints.java`, `ExponentialSetpoints.java`, `SetpointProfiles.java` |
 | Change mechanism physics | `mechanism/sim/ElevatorPlant.java`, `ArmPlant.java`, `FlywheelPlant.java`, `RollerPlant.java` |
 | Avoid WPILib native code in a sim | `mechanism/sim/RungeKuttaFlywheelSim.java`, `RungeKuttaDCMotorSim.java`, `LinearDynamics.java` |
+
+## Swerve drive
+
+| I want to... | Go to |
+| --- | --- |
+| Wire a swerve drive into a robot | [page 21](21-add-a-swerve-drive.md), `swerve/tuner/TunerSwerve.java`, `swerve/SwerveDriveFactory.java` |
+| Change what commands can ask the drive | `swerve/Drive.java` |
+| Change how modules log and run | `swerve/Module.java`, `swerve/io/ModuleIOInputs.java` |
+| Change the real module or gyro hardware | `swerve/io/phoenix/ModuleIOTalonFX.java`, `ModuleIOTalonFXS.java`, `GyroIOPigeon2.java`; `swerve/io/t265/GyroIOT265.java`; `swerve/io/navx/GyroIONavX.java` |
+| Change the heading chain built from the gyro list | `swerve/SwerveDriveFactory.java`, `swerve/heading/GyroHeading.java`, `heading/HeadingChain.java` |
+| Change the pose estimator | `swerve/odometry/SwerveOdometry.java` |
+| Change the maple-sim drivetrain | `swerve/sim/MapleDrivetrainFactory.java`, `ChassisPhysics.java`, `SimulatedField.java` |
+| Change the sim module or its steer loop | `swerve/sim/ModuleIOSim.java`, `SubTickSteerController.java`, `WrappedExponentialSetpoint.java` |
+| Change how sim applied volts are averaged | `swerve/sim/LoopVoltageAverage.java`, `AveragingMotorController.java` |
+| Predict steer or drive kV and kA from the motor | `swerve/sim/SteerMotorModel.java`, `DriveMotorModel.java` |
+| Change the startup drive gain check | `swerve/tuner/DriveFeedforwardCheck.java` |
+| Support another controller for driving | `input/DriveInput.java` (see `XboxDriveInput.java`) |
+| Change joystick driving or snap-to-angle | `swerve/command/JoystickDrive.java`, `DriveAtAngle.java`, `input/ShapedDriveInput.java` |
+| Change the tuning tests T1, T3, T4 | `swerve/tuning/SteerStepTest.java`, `WheelRadiusTapeTest.java`, `TenSpinTest.java` |
+| Change SysId routines | `swerve/characterization/DriveSysId.java`, `SteerSysId.java`, `FeedforwardCharacterization.java` |
+| Change PathPlanner wiring | `swerve/pathplanner/PathPlannerSetup.java`, `PathPlannerSettings.java` |
+| Let AdvantageKit log library `@AutoLogOutput`s | `diagnostics/StarforgeAutoLogOutputs.java` |
+
+## Game pieces in sim
+
+| I want to... | Go to |
+| --- | --- |
+| Pick up pieces with a bumper-side intake | `simulation/gamepiece/BumperIntakeZone.java`, `IntakeZoneSpec.java` (interface `IntakeZone.java`) |
+| Move a piece from the intake to the holder | `simulation/gamepiece/IntakeToHolderFeed.java`, `PieceTravel.java` |
+| Let a sim piece sensor see the held piece | `simulation/gamepiece/PieceHolder.java` (a `HeldPieceSensor`) |
+| Launch a piece from a mechanism pose | `simulation/gamepiece/PieceLauncher.java`, `LaunchKinematics.java` |
+| Add a season's scoring target to a launched piece | `simulation/gamepiece/ProjectileFactory.java` (see `PlainProjectileFactory.java`) |
 
 ## Testing and tuning
 
@@ -80,7 +112,7 @@ it holds.
 | Time the stages of the robot loop | `diagnostics/LoopStageTimer.java`, `TimedStage.java`, `AdvantageKitStageRecorder.java`, `FpgaClock.java` |
 | Change where the heading comes from | `heading/HeadingSource.java`, `FallbackHeading.java`, `EncoderHeading.java` |
 | Change when a T265 reading is trusted | `heading/T265Trust.java` |
-| Change joystick deadband or curve | `input/JoystickShaping.java` |
+| Change joystick deadband or curve | `input/JoystickShaping.java`, `ShapedDriveInput.java` |
 | Change how vision poses are trusted | `vision/trust/VisionTrust.java` |
 | Change the vision standard deviations type | `vision/trust/MeasurementStdDevs.java` |
 | Parse Limelight botpose arrays | `vision/limelight/LimelightBotpose.java` |

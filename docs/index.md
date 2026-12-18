@@ -8,7 +8,8 @@ to use it, how it works inside, and why it is built the way it is.
 the ideas one at a time), mentors who review code and tune mechanisms, and AI coding agents (page
 14 holds their rules, the same text as `CLAUDE.md`).
 
-**How to read it.** New to Starforge: read pages 1, 2 and 3 in order, then the page for your task.
+**How to read it.** New to Starforge: read pages 1, 2 and 3 in order (page 21 for a swerve drive),
+then the page for your task.
 Looking for code: start at the [code map](09-code-map.md) (page 9, generated from the source).
 Every page is a reference with evidence inline: a file and line (`Elevator.java:32`, library paths
 are relative to `starforge-lib/src/main/java/org/team11785/starforge/`) or a test name
@@ -21,13 +22,14 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 
 ## Contents
 
-### Part 1: Using Starforge (pages 1-7)
+### Part 1: Using Starforge (pages 1-7 and 21)
 
 | # | Page | Covers |
 | --- | --- | --- |
 | 1 | [Getting started](01-getting-started.md) | Install WPILib and Python, build, run the tests, use the library from a robot, build this Book |
 | 2 | [Concepts](02-concepts.md) | IO layers, logging and replay, Real/Sim/None IO, units with worked examples, kS/kG/kV/kA/kP/kD, motion profiles, the sim, step tests |
 | 3 | [Add a mechanism](03-add-a-mechanism.md) | Wire an elevator and a wrist on its carriage into a robot, with compiled example code |
+| 21 | [Add a swerve drive](21-add-a-swerve-drive.md) | TunerSwerve wiring, the gyro list, maple-sim, tuning tests T1/T3/T4, SysId, PathPlanner, `StarforgeAutoLogOutputs.allow()` |
 | 4 | [Tune a mechanism](04-tune-a-mechanism.md) | The tuning loop: model gains, step test, SysId, `starforge fit`, `saveback`, `track` |
 | 5 | [Use the tools](05-use-the-tools.md) | Every `starforge` command with a real run and its output; the older log scripts |
 | 6 | [Add an IO implementation](06-add-an-io-implementation.md) | Support another motor controller (SparkMax as the example) |
@@ -41,7 +43,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | 9 | [Code map](09-code-map.md) | Generated: every package with its purpose, files and tests; "start here by topic" |
 | 10 | [Where is X?](10-where-is-x.md) | Task to file, for every package and tool |
 | 11 | [Phoenix and sim internals](11-phoenix-and-sim-internals.md) | Talon FX configuration and signals; the simulated motor controller, limits, plants and profiles |
-| 12 | [Decisions](12-decisions.md) | Decision log: name, scope, Java, Maven, licensing, tools, maple-sim, heading, steer gains, superstructure |
+| 12 | [Decisions](12-decisions.md) | Decision log: name, scope, Java, Maven, licensing, tools, maple-sim, heading, steer gains, superstructure, swerve in the library, Tuner X adapter, optional vendordeps |
 | 13 | [Java API](13-java-api.md) | The generated Javadoc reference and how it is built |
 | 14 | [For AI agents](14-for-ai-agents.md) | The `CLAUDE.md` rules: commands, coding rules, traps, how to verify, commit style |
 
@@ -57,7 +59,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | # | Appendix | Covers |
 | --- | --- | --- |
 | 17 | [A. Config records](17-appendix-config-records.md) | Every config record, every field, its unit |
-| 18 | [B. Logged keys](18-appendix-logged-keys.md) | Every key each mechanism and the step test log |
+| 18 | [B. Logged keys](18-appendix-logged-keys.md) | Every key each mechanism, the step test and the swerve drive log |
 | 19 | [C. CLI flags](19-appendix-cli-flags.md) | Every flag of `fit`, `track`, `saveback`, `keys`, defaults and exit codes |
 | 20 | [D. Motor catalog](20-appendix-motor-catalog.md) | The motors `starforge fit --motor` knows, and how the library models motors |
 

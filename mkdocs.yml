@@ -69,6 +69,7 @@ nav:
       - 1. Getting started: 01-getting-started.md
       - 2. Concepts: 02-concepts.md
       - 3. Add a mechanism: 03-add-a-mechanism.md
+      - 21. Add a swerve drive: 21-add-a-swerve-drive.md
       - 4. Tune a mechanism: 04-tune-a-mechanism.md
       - 5. Use the tools: 05-use-the-tools.md
       - 6. Add an IO implementation: 06-add-an-io-implementation.md
