@@ -19,7 +19,8 @@ org.team11785.starforge
 │   ├── AdvantageKitStageRecorder   records to AdvantageKit outputs
 │   ├── LoopStageTimer           times stages with no allocation per loop
 │   ├── MicrosecondClock         strategy: time source
-│   └── FpgaClock                roboRIO FPGA time
+│   ├── ReplayedClock            AdvantageKit loop time; the default for control logic (D20)
+│   └── FpgaClock                live roboRIO FPGA time; measurements only
 ├── field                AllianceFlip, AllianceSource (DriverStationAlliance), FieldSymmetry
 │                        (Rotational / Mirrored)
 ├── feedback             LEDs and rumble through priority requests; subsystems never touch outputs
@@ -33,7 +34,8 @@ org.team11785.starforge
 │   │   ├── io                   LedIOAddressable (PWM strip), LedIOCandle (Phoenix 6 CANdle),
 │   │   │                        LedIOBlinkin (BlinkinPattern table), HAL behind small interfaces
 │   │   └── status               DefaultLedStates; error / battery / endgame / disabled sources;
-│   │                            RobotStatusLeds wires them in
+│   │                            RobotStatusLeds wires them in; LoggedBatteryMonitor (BatteryIO)
+│   │                            and LoggedAlertCounts log what they read under RobotStatus/
 │   └── rumble                   RumbleStatus arbiter, SteadyRumble / PulseRumble, GenericHidRumbleOutput
 ├── hardware.phoenix     Phoenix plumbing shared by every mechanism and the swerve drive
 │   ├── PhoenixSignals, PhoenixSignalGroup   one refreshAll per CAN bus per loop
@@ -127,8 +129,10 @@ org.team11785.starforge
 │   ├── EdgePlan                 joint order inside an edge: parallel / first(...).then(...)
 │   ├── GraphFollower            plain-Java logic: path, re-plan, hold, homing gate; EdgeRun per edge
 │   ├── HomingSequence           MechanismHoming per mechanism, OnHomingTimeout, alarms strategy
-│   ├── Superstructure           thin subsystem: update + log; AtStateCondition for Trigger
-│   ├── constraint               strategy: SafetyConstraint (StowedBelowHeight, KeepOutZone)
+│   ├── Superstructure           thin subsystem: runs SuperstructureCycle (clock + recorder);
+│   │                            AtStateCondition for Trigger
+│   ├── constraint               strategy: SafetyConstraint (StowedBelowHeight, KeepOutZone,
+│   │                            KeepOutWhileMoving)
 │   ├── joint                    ElevatorJoint, PivotJoint, RollerVoltsJoint adapters
 │   └── command                  GoToState, GoThroughStates, ScoreAtState, RehomeSuperstructure
 ├── tuning               characterization math (no hardware)

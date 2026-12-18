@@ -36,7 +36,8 @@ Words used in the code and in this Book, in alphabetical order.
 | **Feedback request** | What a subsystem holds to ask for an LED or rumble state: `setActive`, `activateFor`, `clear` (`FeedbackRequest`) |
 | **Feedforward** | Voltage computed from physics (kS, kG, kV, kA) before any error exists |
 | **FOC** | Field-oriented control: a Talon FX mode (Phoenix Pro license) that gives more torque. `PhoenixSettings.useFoc` |
-| **FPGA time** | The roboRIO's microsecond clock. `FpgaClock` |
+| **FPGA time** | The roboRIO's microsecond clock, read live by `FpgaClock`; for measurements only, since replay does not reproduce it |
+| **Replayed time** | AdvantageKit's loop timestamp (`Logger.getTimestamp()`, `ReplayedClock`): the FPGA time at the start of the loop on the robot, the logged time in replay. Control logic reads it (D20) |
 | **Hardware limit** | A limit switch read by the Talon FX itself; it cuts output toward the switch in the Talon's own loop (`HardwareLimits`) |
 | **Held-piece sensor** | A simulated beam break or LaserCAN: says whether the sim holder has a piece (`HeldPieceSensor`) |
 | **Homing** | Driving a mechanism slowly into its hard stop and zeroing the encoder there (`HardStopHoming`). The superstructure homes on the first enable |

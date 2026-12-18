@@ -80,8 +80,10 @@ The robot names its stages with an enum that implements `TimedStage`. Each stage
 recorded under its `logKey()` in milliseconds. `tools/logcheck/check_health.py` reads keys that
 match `RealOutputs/LoopTime/<Name>Ms`. Tests: `LoopStageTimerTest`.
 
-The clock is a strategy too (`MicrosecondClock`): `FpgaClock` on the robot, `FakeClock` in tests.
-Loop timing is never an input, so it does not affect replay ([page 2](02-concepts.md)).
+The clock is a strategy too (`MicrosecondClock`): `ReplayedClock` (AdvantageKit's loop time) for
+anything that decides what the robot does, `FpgaClock` only for loop timing, `FakeClock` or
+`SteppedClock` in tests. Loop timing is never an input, so it does not affect replay
+([page 2](02-concepts.md), decision D20).
 
 ## The heading chain
 

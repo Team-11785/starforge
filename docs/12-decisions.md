@@ -226,3 +226,24 @@ replaces them.
   `TunerSwerve` is already the library half), and the AdvantageKit receiver setup in `Robot`
   (it calls the `LoggedRobot`'s own `setUseTiming`, and it is where a student learns how logging
   starts).
+
+## D20. Control logic uses replayed time; FPGA time only for measurements
+
+- **Date:** 2026-12-19
+- **Decision:** anything that decides what the robot does (superstructure edge timing, homing
+  timeouts, the steer step, LED patterns, rumble pulses, alert re-reads) reads `ReplayedClock`,
+  AdvantageKit's loop timestamp (`Logger.getTimestamp()`), injected through the constructor.
+  `FpgaClock` (`RobotController.getFPGATime()`) is only for measurements that are never fed back
+  into a decision: loop stage timing and the odometry thread's sample timestamps, which are logged
+  as inputs. Other roboRIO reads that feed a decision (the battery, NetworkTables alert counts) are
+  logged as inputs first (`RobotStatus/Battery`, `RobotStatus/Alerts`).
+- **Why:** AdvantageKit replays inputs and its own timestamp, not the FPGA timer or the roboRIO.
+  Manta's replay differed on `Superstructure/EdgeElapsedSeconds`, `Edge` and `Next` because the
+  superstructure read `Timer.getFPGATimestamp()`, and its LEDs showed different LowBattery and
+  Ready states because the battery was read directly. AdvantageKit 26 also points
+  `RobotController.getTime()` at its timestamp (`Logger.start`), so WPILib `Timer` objects and
+  `Timer.getTimestamp()` replay too; `Timer.getFPGATimestamp()` does not.
+- **Consequences:** no library class reads `Timer.getFPGATimestamp()` for control. Convenience
+  constructors default to `ReplayedClock`; tests inject `ManualClock` or `SteppedClock`.
+  `SuperstructureReplayTest` and `RobotStatusReplayTest` run a log-then-replay and must stay equal.
+  Robots drop their own `LoggedClock`, `LoggedBatteryMonitor` and `ReplayableSuperstructure`.

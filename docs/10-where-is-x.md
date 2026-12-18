@@ -39,7 +39,8 @@ it holds.
 | Give homing a timeout and an alert | `mechanism/homing/TimedHoming.java`, `mechanism/command/HomeToHardStop.java` |
 | Move several mechanisms together safely (states, graph) | `superstructure/SuperstructureState.java`, `StateGraphBuilder.java`, `EdgePlan.java` ([page 24](24-add-a-superstructure.md)) |
 | Change how the superstructure follows paths, re-plans or holds | `superstructure/GraphFollower.java`, `EdgeRun.java` |
-| Add a superstructure safety rule | `superstructure/SafetyConstraint.java`, `constraint/StowedBelowHeight.java`, `constraint/KeepOutZone.java` |
+| Add a superstructure safety rule | `superstructure/SafetyConstraint.java`, `constraint/StowedBelowHeight.java`, `constraint/KeepOutZone.java`, `constraint/KeepOutWhileMoving.java` |
+| Change the superstructure's clock or what it logs | `superstructure/SuperstructureCycle.java`, `AdvantageKitSuperstructureRecorder.java`, `diagnostics/ReplayedClock.java` |
 | Home mechanisms on the first enable or re-home | `superstructure/HomingSequence.java`, `MechanismHoming.java`, `command/RehomeSuperstructure.java` |
 | Drive the superstructure from commands | `superstructure/command/GoToState.java`, `GoThroughStates.java`, `ScoreAtState.java`, `Superstructure.atState` |
 | Switch motion constraints from a command | `mechanism/command/UseMotionConstraints.java`, `mechanism/config/MotionSwitchable.java` |
@@ -145,6 +146,7 @@ it holds.
 | --- | --- |
 | Tell real, sim and replay apart | `runtime/RobotMode.java` (`ROBOT_SIM_MODE`) |
 | Time the stages of the robot loop | `diagnostics/LoopStageTimer.java`, `TimedStage.java`, `AdvantageKitStageRecorder.java`, `FpgaClock.java` |
+| Give control logic the time (replay-safe) | `diagnostics/ReplayedClock.java`, `MicrosecondClock.java` |
 | Change where the heading comes from | `heading/HeadingSource.java`, `FallbackHeading.java`, `EncoderHeading.java` |
 | Change when a T265 reading is trusted | `heading/T265Trust.java` |
 | Change joystick deadband or curve | `input/JoystickShaping.java`, `ShapedDriveInput.java` |
@@ -169,6 +171,7 @@ it holds.
 | Set up the LED strip and segments | `feedback/led/LedStatus.java`, `LedSegment.java`, `LedState.java`, `LedPriority.java` |
 | Change a built-in state's color or priority | `feedback/led/status/DefaultLedStates.java`, `feedback/led/LedPriority.java` |
 | Change when error, battery, endgame or disabled states show | `feedback/led/status/ErrorAlertStatus.java`, `BatteryStatus.java`, `EndgameStatus.java`, `DisabledStatus.java`, `RobotStatusLeds.java` |
+| Log the battery or alert counts the LEDs read | `feedback/led/status/AdvantageKitStatusInputs.java`, `LoggedBatteryMonitor.java`, `BatteryIORobotController.java`, `LoggedAlertCounts.java` |
 | Add a pattern | `feedback/led/pattern/LedPattern.java`, `LedPatternVisitor.java`, an existing pattern such as `BlinkPattern.java` |
 | Use a WPILib `LEDPattern` | `feedback/led/pattern/WpilibLedPattern.java` |
 | Drive a strip, CANdle or Blinkin | `feedback/led/io/LedIOAddressable.java`, `LedIOCandle.java`, `CandleSegmentWriter.java`, `LedIOBlinkin.java`, `BlinkinPattern.java` |

@@ -71,9 +71,9 @@ wires the robot-wide ones to their sources.
 
 | State | Priority | Pattern | Switched by |
 | --- | --- | --- | --- |
-| Brownout | 90 | red blink, 0.15 s | `BatteryStatus`: `RobotController.isBrownedOut()`, held 2 s |
+| Brownout | 90 | red blink, 0.15 s | `BatteryStatus`: the logged `RobotStatus/Battery/BrownedOut`, held 2 s |
 | Error | 80 | red breathe, 1 s | `ErrorAlertStatus`: any active WPILib `Alert` of type error |
-| LowBattery | 70 | orange blink, 1 s | `BatteryStatus`: disabled and below 12.3 V |
+| LowBattery | 70 | orange blink, 1 s | `BatteryStatus`: disabled and below 12.3 V for 10 loops in a row (`LOW_CONFIRM_LOOPS`), so the sim's 12.0 V on the first loop does not flash it |
 | Endgame | 60 | yellow bar draining to 0 at the buzzer | `EndgameStatus`: enabled teleop, match time in (0, 20] s |
 | Aligned | 40 | white blink, 0.2 s | your code |
 | PieceHeld | 30 | solid green | your code |
@@ -85,6 +85,16 @@ wires the robot-wide ones to their sources.
 Error and brownout beat mechanism states on purpose: they mean "stop and look". If you want match
 feedback to win during a match, build your own `LedState`s with other priorities; `LedPriority`
 leaves gaps for that.
+
+**Replay.** Every source reads logged inputs only, so an AdvantageKit replay shows the same LEDs
+(decision D20 on [page 12](12-decisions.md)). The battery is read through `BatteryIO` and logged
+under `RobotStatus/Battery` (`AdvantageKitStatusInputs.battery()`); alert counts are logged under
+`RobotStatus/Alerts` (`AdvantageKitStatusInputs.alerts(source)`), because NetworkTables is not
+replayed; the Driver Station (enabled, alliance, match time) is replayed by AdvantageKit itself.
+`RobotStatusLeds.install` adds the battery and the alert counts as the first sources, so they are
+read before any status (`RobotStatusLeds.java:18`). Give `LedStatus`, `RumbleStatus` and
+`NetworkTablesAlertCounts` a `ReplayedClock`, never `FpgaClock`. `RobotStatusReplayTest` records a
+match, replays it on a host whose battery reads 12.0 V and checks every frame matches.
 
 Alert counts come from `NetworkTablesAlertCounts`, which reads the arrays WPILib publishes under
 `/SmartDashboard/Alerts/errors` and `warnings` (WPILib's `Alert` has no public count). Reading an NT
@@ -213,8 +223,8 @@ One robot class builds the arbiters and hands out the requests:
 ```java
 import edu.wpi.first.wpilibj.XboxController;
 import java.util.List;
-import org.team11785.starforge.diagnostics.FpgaClock;
 import org.team11785.starforge.diagnostics.MicrosecondClock;
+import org.team11785.starforge.diagnostics.ReplayedClock;
 import org.team11785.starforge.feedback.CombinedFeedbackRequest;
 import org.team11785.starforge.feedback.FeedbackRequest;
 import org.team11785.starforge.feedback.led.AdvantageKitLedRecorder;
@@ -226,13 +236,13 @@ import org.team11785.starforge.feedback.led.LedStatus;
 import org.team11785.starforge.feedback.led.io.LedIOAddressable;
 import org.team11785.starforge.feedback.led.pattern.ProgressBarPattern;
 import org.team11785.starforge.feedback.led.pattern.RgbColor;
+import org.team11785.starforge.feedback.led.status.AdvantageKitStatusInputs;
 import org.team11785.starforge.feedback.led.status.BatteryStatus;
 import org.team11785.starforge.feedback.led.status.DefaultLedStates;
 import org.team11785.starforge.feedback.led.status.DriverStationMatchState;
 import org.team11785.starforge.feedback.led.status.EndgameCountdown;
 import org.team11785.starforge.feedback.led.status.MatchState;
 import org.team11785.starforge.feedback.led.status.NetworkTablesAlertCounts;
-import org.team11785.starforge.feedback.led.status.RobotControllerBatteryMonitor;
 import org.team11785.starforge.feedback.led.status.RobotStatusInputs;
 import org.team11785.starforge.feedback.led.status.RobotStatusLeds;
 import org.team11785.starforge.feedback.rumble.AdvantageKitRumbleRecorder;
@@ -259,7 +269,7 @@ public class RobotFeedback {
 
   public RobotFeedback(
       Elevator elevator, Roller intake, HeadingAlignment alignment, XboxController driver) {
-    MicrosecondClock clock = new FpgaClock();
+    MicrosecondClock clock = new ReplayedClock();
     MatchState match = new DriverStationMatchState();
     EndgameCountdown endgame =
         new EndgameCountdown(match, EndgameCountdown.DEFAULT_ENDGAME_SECONDS);
@@ -283,8 +293,9 @@ public class RobotFeedback {
         leds,
         states,
         new RobotStatusInputs(
-            new NetworkTablesAlertCounts(NetworkTablesAlertCounts.DEFAULT_GROUP, clock),
-            new RobotControllerBatteryMonitor(),
+            AdvantageKitStatusInputs.alerts(
+                new NetworkTablesAlertCounts(NetworkTablesAlertCounts.DEFAULT_GROUP, clock)),
+            AdvantageKitStatusInputs.battery(),
             match,
             endgame,
             BatteryStatus.DEFAULT_LOW_RESTING_VOLTS));

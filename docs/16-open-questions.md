@@ -97,11 +97,11 @@ missing, and what would answer it. When one is answered, move the answer to the 
 
 - **Kotlin trial.** Not decided whether to try Kotlin for the library. Would answer it: measure
   startup time and loop time of a Kotlin build on a roboRIO.
-- **Superstructure on a robot.** Decided (D18) and tested in plain Java with the elevator and pivot
-  sims (`MantaLikeSuperstructureTest`), but `Superstructure`, its commands and the joint adapters
-  need HAL, so they have not run in robot sim or on a robot. Would answer it: switch Manta to it
-  ([page 24](24-add-a-superstructure.md#what-manta-changes-to-use-it)) and check a match log with
-  `starforge graph`.
+- **Superstructure on a robot.** Decided (D18), tested in plain Java (`MantaLikeSuperstructureTest`,
+  `CrossMemberSuperstructureTest`) and run by Manta in robot sim, where its L4 auto passes and the
+  AdvantageKit replay matches with no differing values
+  ([page 24](24-add-a-superstructure.md#how-manta-uses-it)). It has not run on a real robot. Would
+  answer it: a match log from a robot, checked with `starforge graph` and `starforge replay-check`.
 - **Superstructure rules are checked once per command.** A `SafetyConstraint` is checked before a
   joint is commanded, not again while it moves; two joints in one parallel step rely on each
   other's last goal. Not known: whether a continuous check (hold a joint mid-move) is needed on

@@ -6,13 +6,17 @@ import org.team11785.starforge.feedback.led.LedStatus;
 /**
  * Wires the robot-wide states (error, brownout, low battery, endgame, disabled, ready) into an
  * {@link LedStatus} on the given segments, or on every segment when none is given. Construct once;
- * the arbiter then updates the sources every loop.
+ * the arbiter then updates the sources every loop, the alert counts and battery first so every
+ * status reads this loop's values. Pass {@link LoggedAlertCounts} and {@link LoggedBatteryMonitor}
+ * so replay shows the same states.
  */
 public final class RobotStatusLeds {
   private RobotStatusLeds() {}
 
   public static void install(
       LedStatus leds, DefaultLedStates states, RobotStatusInputs inputs, LedSegment... segments) {
+    leds.addSource(inputs.alerts());
+    leds.addSource(inputs.battery());
     leds.addSource(new ErrorAlertStatus(inputs.alerts(), leds.request(states.error(), segments)));
     leds.addSource(
         new BatteryStatus(

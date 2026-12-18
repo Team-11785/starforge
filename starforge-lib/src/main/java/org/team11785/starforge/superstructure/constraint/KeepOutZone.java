@@ -37,20 +37,13 @@ public class KeepOutZone implements SafetyConstraint {
   @Override
   public boolean blocks(SuperstructureJoint moving, double goal) {
     if (moving == first) {
-      return sweepsInto(moving, goal, firstRange) && occupies(second, secondRange);
+      return JointSweep.sweepsInto(moving, goal, firstRange)
+          && JointSweep.occupies(second, secondRange);
     }
     if (moving == second) {
-      return sweepsInto(moving, goal, secondRange) && occupies(first, firstRange);
+      return JointSweep.sweepsInto(moving, goal, secondRange)
+          && JointSweep.occupies(first, firstRange);
     }
     return false;
-  }
-
-  private static boolean sweepsInto(SuperstructureJoint moving, double goal, ZoneRange range) {
-    return range.overlaps(
-        JointSpan.lowestOnTheWay(moving, goal), JointSpan.highestOnTheWay(moving, goal));
-  }
-
-  private static boolean occupies(SuperstructureJoint other, ZoneRange range) {
-    return range.overlaps(JointSpan.lowest(other), JointSpan.highest(other));
   }
 }

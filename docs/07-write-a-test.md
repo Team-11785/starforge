@@ -77,7 +77,8 @@ A fake is one class per file, package-private, with no logic beyond what the tes
     - Subsystems (`Elevator`, `Roller`, ...) and commands need HAL and the command library, which
       the test classpath does not have. Put the logic in a plain class and test that
       (`HoldOnEnable`, `HardStopHoming`, `TunableGains`), and drive the IO sims directly.
-    - Do not use `RobotControllerBattery`, `FpgaClock` or the WPILib `Timer` in a test. That is why
+    - Do not use `RobotControllerBattery`, `FpgaClock`, `ReplayedClock` or the WPILib `Timer` in a
+      test; inject a test clock (`ManualClock`, `SteppedClock`). That is why
       `MechanismStepTest` is not tested directly; its grading math is tested in
       `StepTestScoringTest` through `StepResponseTracker`.
     - Talon FX IOs need Phoenix native code; test the conversions they use instead

@@ -47,7 +47,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | 9 | [Code map](09-code-map.md) | Generated: every package with its purpose, files and tests; "start here by topic" |
 | 10 | [Where is X?](10-where-is-x.md) | Task to file, for every package and tool |
 | 11 | [Phoenix and sim internals](11-phoenix-and-sim-internals.md) | Talon FX configuration and signals; the simulated motor controller, limits, plants and profiles |
-| 12 | [Decisions](12-decisions.md) | Decision log: name, scope, Java, Maven, licensing, tools, maple-sim, heading, steer gains, superstructure (D10, replaced by D18), swerve in the library, Tuner X adapter, optional vendordeps, superstructure state graph (D18), LED and rumble arbiter, seed and check, hardware limits, vision and align in the library, shared sim tooling in the library (D19) |
+| 12 | [Decisions](12-decisions.md) | Decision log: name, scope, Java, Maven, licensing, tools, maple-sim, heading, steer gains, superstructure (D10, replaced by D18), swerve in the library, Tuner X adapter, optional vendordeps, superstructure state graph (D18), LED and rumble arbiter, seed and check, hardware limits, vision and align in the library, shared sim tooling in the library (D19), replayed time for control logic (D20) |
 | 13 | [Java API](13-java-api.md) | The generated Javadoc reference and how it is built |
 | 14 | [For AI agents](14-for-ai-agents.md) | The `CLAUDE.md` rules: commands, coding rules, traps, how to verify, commit style |
 

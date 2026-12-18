@@ -4,6 +4,7 @@ package org.team11785.starforge.feedback.led.status;
 class FakeAlertCounts implements AlertCounts {
   int errors;
   int warnings;
+  int updates;
 
   @Override
   public int activeErrors() {
@@ -13,5 +14,10 @@ class FakeAlertCounts implements AlertCounts {
   @Override
   public int activeWarnings() {
     return warnings;
+  }
+
+  @Override
+  public void update() {
+    updates++;
   }
 }

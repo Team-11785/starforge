@@ -35,8 +35,12 @@ sensor directly, or reads the clock, replay sees different data and makes differ
 
 - Outputs (`Logger.recordOutput`) go under `RealOutputs/` on the robot and `ReplayOutputs/` in
   replay. `starforge replay-check` checks they match ([page 5](05-use-the-tools.md#sim-and-replay-checks)).
-- `FpgaClock` is used only for loop timing, which is never recorded as an input, so it cannot
-  change replay.
+- Time is an input too. Control logic (edge timeouts, homing, LED patterns, rumble pulses) reads
+  `ReplayedClock`, AdvantageKit's loop timestamp, which replay reproduces. `FpgaClock` reads the
+  live FPGA timer and is used only for loop timing, which is never fed back into a decision
+  (decision D20 on [page 12](12-decisions.md)).
+- Anything else read from the roboRIO directly, such as the battery voltage, must be logged as an
+  input first (`LoggedBatteryMonitor`), or replay sees the replay computer's values.
 
 !!! warning "Only logged inputs"
     `HeadingSource` says it in its Javadoc: only logged inputs may feed a heading source. The same
