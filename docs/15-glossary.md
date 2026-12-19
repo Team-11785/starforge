@@ -23,6 +23,7 @@ Words used in the code and in this Book, in alphabetical order.
 | **Blinkin** | REV's LED driver that takes a PWM value and runs a built-in pattern (`BlinkinPattern`) |
 | **Bumper side** | Which side of the robot an intake zone sits on (`IntakeZoneSpec.side`: front, back, left, right) |
 | **Button box** | A board of buttons (Arduino or Pico as a USB HID joystick) on the Driver Station; `OperatorSelectionIOButtonBox` maps its buttons to targets |
+| **CAD constants** | The `<Name>CadConstants.java` files `starforge cad` writes: mass, center of mass, inertia, limits and gear ratio from the CAD, plus `TODO_` constants for what the CAD cannot know |
 | **Cable wrap** | The range a turret may turn before its cables bind, often more than a full circle; its `SoftLimits` (`TurretConfig.cableWrap`) |
 | **CAN / CAN FD** | The wiring bus motor controllers and sensors talk on. CAN FD is the faster version a CANivore supports |
 | **CANdle** | CTRE's CAN LED controller with 8 onboard LEDs and on-device animations; in Phoenix 6 since 2026 |
@@ -66,10 +67,12 @@ Words used in the code and in this Book, in alphabetical order.
 | **MegaTag2** | A Limelight pose solve that is given the robot's heading, so it measures only x and y (`PoseObservationType.MEGATAG_2`) |
 | **Module (swerve)** | One wheel with its drive motor, steer motor and absolute encoder (`swerve/Module.java`) |
 | **Motion Magic** | The Talon FX's built-in motion profile for position moves |
+| **Mate (Onshape)** | A joint between two parts in an Onshape assembly: fastened, revolute, slider, ... `starforge cad` turns revolute and slider mates into mechanisms ([page 30](30-from-cad-to-sim.md)) |
 | **Mount** | What a mechanism hangs from, for drawing poses (`MechanismMount`) |
 | **Multi-tag** | A pose solved from two or more tags at once; it has no single-tag ambiguity |
 | **NEO / NEO Vortex / NEO 550** | REV's brushless motors (`SparkMotorType`). NEO and NEO 550 report speed from hall sensors, the Vortex from an encoder |
 | **Normally closed (NC)** | A switch whose contact is closed until pressed; a cut wire reads pressed, so it fails safe |
+| **Onshape API keys** | An access and secret key from Onshape's developer portal, read from `ONSHAPE_ACCESS_KEY` / `ONSHAPE_SECRET_KEY`; never committed |
 | **Odometry** | Tracking the robot's position from wheel encoders and the heading |
 | **Operator relay** | `starforge operator-relay`: forwards the operator app's connection from the Driver Station laptop to the robot's NT4 server, bytes unchanged |
 | **Operator selection** | The target and piece the operator chose, logged as inputs so replay sees it (`OperatorSelection`, decision D21) |

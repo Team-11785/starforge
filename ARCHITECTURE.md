@@ -285,7 +285,11 @@ starforge_tools
 │   ├── tuned_values             strategy: TunedValueSource (FitJsonSource, KeyValueSource, LogTunableSource)
 │   ├── driverstation            scripted DS: packets on a fixed 10 ms schedule, DsPlan, NT4 chooser publisher
 │   ├── relay                    TcpRelay (operator app -> robot NT4), adb reverse, 10.TE.AM.2 address
-│   └── robotsim                 build the robot jar, run it headless or in replay, find its logs
+│   ├── robotsim                 build the robot jar, run it headless or in replay, find its logs
+│   ├── onshape                  strategy: OnshapeApi (LiveOnshapeApi signed, OfflineOnshapeApi, RecordingOnshapeApi);
+│   │                            OnshapeClient endpoints, CadFetcher facade, TranslationPoller, PartModelExporter
+│   ├── cad                      CAD data: CadSnapshot, CadOccurrence, CadMate, MassProperties, MateLimits
+│   └── gltf                     GLB read/write, GlbComposer (parts placed by 4x4 transforms)
 ├── analysis              pure math on numpy arrays
 │   ├── resampling, time_window, statistics
 │   ├── derivatives              strategy: DerivativeEstimator (SavitzkyGolay, CentralDifference)
@@ -293,6 +297,8 @@ starforge_tools
 │   ├── fit                      sample_preparation → feedforward_fitter (least squares)
 │   ├── motors                   DcMotor catalog, MotorDrive, plant_estimation (kA → inertia)
 │   ├── superstructure           edge_timeline: visited path and time per edge
+│   ├── cad                      JointTreeBuilder (rigid links, revolute/slider joints), MechanismExtractor;
+│   │                            strategy: MechanismNumbers (RotaryNumbers, ElevatorNumbers); inertia_math, summary diff
 │   ├── replay                   compare ReplayOutputs/ with RealOutputs/ per key
 │   ├── shotmap                  bin logged shots; strategy: RowFit (LandingFit, HitWindowFit); flight_time
 │   ├── simcheck                 longest auto window, step tests; strategy: Criterion (PoseCriterion, ValueCriterion)

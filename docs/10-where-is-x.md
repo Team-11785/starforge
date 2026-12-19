@@ -159,6 +159,17 @@ it holds.
 | See a shooting superstructure state | `starforge-lib/src/test/java/org/team11785/starforge/superstructure/TurretShooterSuperstructure.java` |
 | Fit a shot map from logged shots | `tools/starforge_tools/cli/shotmap_command.py`, `analysis/shotmap/` |
 
+## CAD to sim ([page 30](30-from-cad-to-sim.md))
+
+| I want to... | Go to |
+| --- | --- |
+| Read an Onshape assembly (signing, endpoints, offline replay) | `tools/starforge_tools/io/onshape/` (`request_signer.py`, `onshape_client.py`, `cad_fetcher.py`, `offline_onshape_api.py`) |
+| Change how mates become joints and mechanisms | `analysis/cad/joint_tree_builder.py`, `mechanism_extractor.py` |
+| Change a mechanism's generated constants | `analysis/cad/rotary_numbers.py`, `elevator_numbers.py`, `mechanism_numbers.py` |
+| Change the Java or AdvantageScope output | `cli/cad/cad_constants_java_renderer.py`, `advantage_scope_config.py`, `cad_output_writer.py` |
+| Change the GLB export | `io/onshape/part_model_exporter.py`, `io/gltf/glb_composer.py` |
+| Test against a fake robot assembly | `tools/tests/onshape_synthetic_robot.py`, `test_cad_pipeline.py`, `test_onshape_io.py` |
+
 ## Testing and tuning
 
 | I want to... | Go to |

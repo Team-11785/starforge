@@ -1,0 +1,34 @@
+# CAD report: Synthetic Robot / Robot
+
+Source: <https://cad.onshape.com/documents/d0000000000000000000000a/w/w0000000000000000000000b/e/e0000000000000000000000c>, microversion `m0000000000000000000000e`.
+
+## Mechanisms
+
+| Mechanism | Kind | Mount | Moving mass kg | MOI kg·m² / travel m | Limits | Gear |
+| --- | --- | --- | --- | --- | --- | --- |
+| Elevator | elevator | FIXED | 6.5 | 1.108 | 0..0.6, 0..0.508 | 5 |
+| Wrist | pivot | CARRIAGE (Elevator) | 1.5 | 0.064 | -1.571..2.094 | 30 |
+| Turret | turret | FIXED | 5 | 0.092 | unlimited | TODO |
+
+## AdvantageScope components
+
+`model.glb` is the robot base (everything that does not move).
+
+| Index | Model file | Component | Joint | ComponentPoseLayout source |
+| --- | --- | --- | --- | --- |
+| 0 | model_0.glb | Elevator stage 1 | Elevator | `new ElevatorStageComponent(elevatorPoses, 0)` |
+| 1 | model_1.glb | Elevator carriage | Elevator stage 2 | `new MountComponent(elevator)` |
+| 2 | model_2.glb | Wrist | Wrist | `new MountComponent(wrist)` |
+| 3 | model_3.glb | Turret | Turret | `new MountComponent(turret)` |
+
+## TODO (not in the CAD)
+
+- Elevator: TODO_DRUM_RADIUS_METERS, TODO_MOTOR, TODO_LEADER_CAN_ID, TODO_FOLLOWER_CAN_ID
+- Wrist: TODO_MOTOR, TODO_LEADER_CAN_ID, TODO_FOLLOWER_CAN_ID
+- Turret: TODO_GEAR_REDUCTION, TODO_MOTOR, TODO_LEADER_CAN_ID, TODO_FOLLOWER_CAN_ID
+
+## Warnings
+
+- mate 'Gas shock' is BALL: not supported, treated as rigid
+- joint 'Turret' has no limits: set mate limits in Onshape
+- part 'Wrist roller' has no mass: set its material (or a mass override) in Onshape

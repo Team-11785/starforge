@@ -77,6 +77,7 @@ nav:
       - 26. Operator input and apps: 26-operator-input-and-apps.md
       - 27. Use REV motors: 27-use-rev-motors.md
       - 28. Aim and shoot: 28-aim-and-shoot.md
+      - 30. From CAD to sim: 30-from-cad-to-sim.md
       - 4. Tune a mechanism: 04-tune-a-mechanism.md
       - 5. Use the tools: 05-use-the-tools.md
       - 6. Add an IO implementation: 06-add-an-io-implementation.md

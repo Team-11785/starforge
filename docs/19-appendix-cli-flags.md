@@ -105,6 +105,23 @@ the mean scoring angle. Prints one row per bin (`distance m`, `speed rad/s`, `an
 `shots`, `hits`, `from`) and a `skipped` line per bin without a row. Exit code: 0, or 2 for a
 missing column, no rows, or `--java` without times ([page 28](28-aim-and-shoot.md#tuning-workflow-with-starforge-shotmap)).
 
+## `starforge cad URL`
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `URL` | required (unless `--diff`) | Onshape assembly URL, `https://cad.onshape.com/documents/DID/{w,v,m}/ID/e/EID` |
+| `--out DIR` | `cad-out` | where `java/`, `Robot_<Name>/`, `report.md` and `cad.json` go |
+| `--offline DIR` | none | read saved responses instead of calling Onshape (no keys needed) |
+| `--save-responses DIR` | none | save every Onshape response for a later `--offline` |
+| `--robot-name NAME` | the document name in PascalCase | AdvantageScope robot name (folder `Robot_<NAME>`) |
+| `--java-package PKG` | `frc.robot.cad` | package of the generated `<Name>CadConstants.java` |
+| `--no-models` | off | skip the glTF export: constants, report and `config.json` only |
+| `--diff OLD NEW` | none | compare two output folders (or `cad.json` files) and print changed constants |
+
+Live runs need `ONSHAPE_ACCESS_KEY` and `ONSHAPE_SECRET_KEY` in the environment. Prints the report
+and the matching `ComponentPoseLayout`. Exit code: 0, or 2 for a bad URL, missing keys, a missing
+saved response, an HTTP error or a failed export ([page 30](30-from-cad-to-sim.md)).
+
 ## `starforge ds`
 
 | Flag | Default | Meaning |

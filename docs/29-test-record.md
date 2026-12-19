@@ -42,6 +42,7 @@ the levels below, never more than it says. Update this page whenever something r
 | Turret, shot maps, shoot-on-the-move | yes (projectile sim) | no robot project | no | no |
 | Tools: `fit`, `track`, `twin`, `graph`, `shotmap` | yes | on Manta and Orion sim logs | n/a | no real robot logs yet |
 | Sim tooling: `ds`, `sim-check`, `replay-check` | yes | Manta, Orion, template | yes | n/a |
+| CAD to sim: `starforge cad` (Onshape) | yes (recorded responses of a synthetic robot; signing checked against `openssl`) | no | n/a | **no** (no Onshape API keys yet; no real document read) |
 
 ## What the sim cannot prove
 

@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repo. People read the same rul
 Starforge (`docs/`, page 14).
 
 **Start here:** `docs/09-code-map.md` (generated) to find files, then read only what you need. The
-Book home is `docs/index.md`; how-tos are pages 3-7, 21 (swerve), 22 (sensors), 23 (LEDs), 24 (superstructure), 25 (align and vision), 26 (operator input and apps), 27 (REV motors) and 28 (aim and shoot), internals page 11, open questions page 16.
+Book home is `docs/index.md`; how-tos are pages 3-7, 21 (swerve), 22 (sensors), 23 (LEDs), 24 (superstructure), 25 (align and vision), 26 (operator input and apps), 27 (REV motors), 28 (aim and shoot) and 30 (CAD to sim), internals page 11, open questions page 16.
 
 ## What this repo is
 
@@ -13,7 +13,7 @@ robot-independent building blocks (generic elevator, pivot, roller and flywheel 
 / None IO, a 1 kHz simulated motor controller, feedforward from the motor model, step tests, loop
 timing, heading fallback, AprilTag vision with rejection and trust strategies, drive-to-pose). `tools/` is a Python package with the
 `starforge` command (`fit`, `track`, `saveback`, `keys`, `graph`, and the sim tooling every robot shares: `ds`, `sim-run`,
-`replay-check`, `sim-check`, `operator-relay` for the operator app; and `shotmap`) plus one older dependency-free script. The first
+`replay-check`, `sim-check`, `operator-relay` for the operator app; `shotmap`; and `cad`, Onshape to constants and an AdvantageScope model) plus one older dependency-free script. The first
 user is the Orion swerve robot; the repo is private for now.
 
 ## Build and test
@@ -80,6 +80,7 @@ comments, docstrings only for non-obvious constraints; layers depend downward on
 | `tools/starforge_tools/{cli,analysis,source,io}/` | `starforge` command layers |
 | `tools/tests/` | pytest/unittest tests; `synthetic_signals.py` builds logs with known answers |
 | `tools/starforge_tools/io/{driverstation,robotsim}/`, `analysis/{replay,simcheck}/`, `cli/simcheck/` | the shared sim tooling: scripted DS, sim process, replay compare, sim-check grading, `starforge-sim.toml` loading |
+| `tools/starforge_tools/io/{onshape,cad,gltf}/`, `analysis/cad/`, `cli/cad/` | `starforge cad`: signed Onshape client (live / offline / recording), joint tree, mechanism numbers, Java and AdvantageScope output |
 | `tools/logcheck/`, `tools/common/` | older standalone script and its shim |
 | `vendordeps/Starforge.json` | vendordep for robots (Maven site not published yet) |
 | `ARCHITECTURE.md` | package tree and rules |

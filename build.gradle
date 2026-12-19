@@ -51,7 +51,7 @@ spotless {
     java {
         target fileTree(".") {
             include "**/*.java"
-            exclude "**/build/**", "**/build-*/**", "**/.venv/**", "**/.docs-venv/**", "site/**"
+            exclude "**/build/**", "**/build-*/**", "**/.venv/**", "**/.docs-venv/**", "site/**", "**/cad-out/**"
         }
         toggleOffOn()
         googleJavaFormat()
@@ -62,7 +62,7 @@ spotless {
     groovyGradle {
         target fileTree(".") {
             include "**/*.gradle"
-            exclude "**/build/**", "**/build-*/**", "**/.venv/**", "**/.docs-venv/**", "site/**"
+            exclude "**/build/**", "**/build-*/**", "**/.venv/**", "**/.docs-venv/**", "site/**", "**/cad-out/**"
         }
         greclipse()
         indentWithSpaces(4)
@@ -72,14 +72,14 @@ spotless {
     json {
         target fileTree(".") {
             include "**/*.json"
-            exclude "**/build/**", "**/build-*/**", "**/.venv/**", "**/.docs-venv/**", "site/**"
+            exclude "**/build/**", "**/build-*/**", "**/.venv/**", "**/.docs-venv/**", "site/**", "**/cad-out/**"
         }
         gson().indentWithSpaces(2)
     }
     format "misc", {
         target fileTree(".") {
             include "**/*.md", "**/.gitignore"
-            exclude "**/build/**", "**/build-*/**", "**/.venv/**", "**/.docs-venv/**", "site/**"
+            exclude "**/build/**", "**/build-*/**", "**/.venv/**", "**/.docs-venv/**", "site/**", "**/cad-out/**"
         }
         trimTrailingWhitespace()
         indentWithSpaces(2)

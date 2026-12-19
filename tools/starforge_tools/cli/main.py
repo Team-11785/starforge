@@ -1,6 +1,7 @@
 import argparse
 import sys
 
+from starforge_tools.cli.cad_command import CadCommand
 from starforge_tools.cli.ds_command import DsCommand
 from starforge_tools.cli.fit_command import FitCommand
 from starforge_tools.cli.graph_command import GraphCommand
@@ -27,6 +28,7 @@ COMMANDS = (
     SimCheckCommand(),
     ShotmapCommand(),
     OperatorRelayCommand(),
+    CadCommand(),
 )
 USAGE_ERROR_EXIT = 2
 

@@ -324,3 +324,26 @@ replaces them.
   share of the velocity (about 0.1 m of miss per m/s in sim) and assumes the velocity holds through
   the flight, so the gate limits robot speed and acceleration. Open items are on
   [page 16](16-open-questions.md#aim-and-shoot).
+
+## D24. CAD to sim reads Onshape and writes constants, not configs
+
+- **Date:** 2026-12-19
+- **Decision:** `starforge cad` reads the robot's Onshape assembly over the REST API (HMAC-signed,
+  keys only from `ONSHAPE_ACCESS_KEY` / `ONSHAPE_SECRET_KEY`) and writes one
+  `<Name>CadConstants.java` of named physical constants per mechanism, an AdvantageScope robot
+  folder, a report and `cad.json`. Mate names are mechanism names; revolute mates become pivots or
+  turrets, chained slider mates an elevator, everything else rigid. Gear ratios come from
+  `ratio_<mechanism>` configuration variables. What the CAD cannot know is an explicit `TODO_`
+  constant. The Onshape source is a strategy (`OnshapeApi`: live, offline, recording) so a run can
+  be saved once and replayed with no keys.
+- **Why:** the numbers the sim needs most (moving mass, center of mass, inertia about the joint,
+  travel) are already in the CAD, and copying them by hand drifts. Constants instead of full config
+  records keep each robot's wiring, gains and choices in its own code, so a CAD change never
+  rewrites a config; `--diff` shows what moved. Onshape is the team's CAD and the only one with an
+  open REST API for mates and mass properties. Saved responses make the tool testable without keys
+  and let a run be reviewed offline.
+- **Consequences:** only Onshape; other CAD tools need an import into Onshape. CAD mass is a
+  starting point: real mass and friction come from `twin` and SysId. Closed loops, flexible
+  sub-assemblies and linkages are not modelled. Until a real document has been read, the glTF
+  frame, the translation request fields and the mate limit parameter names are unproven
+  ([page 16](16-open-questions.md#cad-to-sim)).

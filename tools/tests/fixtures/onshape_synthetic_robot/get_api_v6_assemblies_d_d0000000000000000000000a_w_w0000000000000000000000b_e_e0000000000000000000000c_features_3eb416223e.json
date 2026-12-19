@@ -1,0 +1,92 @@
+{
+  "features": [
+    {
+      "btType": "BTMMate-64",
+      "featureId": "M2",
+      "featureType": "mate",
+      "name": "Elevator",
+      "parameters": [
+        {
+          "btType": "BTMParameterBoolean-144",
+          "parameterId": "limitsEnabled",
+          "value": true
+        },
+        {
+          "btType": "BTMParameterNullableQuantity-807",
+          "expression": "0 mm",
+          "isNull": false,
+          "parameterId": "limitZMin"
+        },
+        {
+          "btType": "BTMParameterNullableQuantity-807",
+          "expression": "600 mm",
+          "isNull": false,
+          "parameterId": "limitZMax"
+        }
+      ]
+    },
+    {
+      "btType": "BTMMate-64",
+      "featureId": "M3",
+      "featureType": "mate",
+      "name": "Elevator stage 2",
+      "parameters": [
+        {
+          "btType": "BTMParameterBoolean-144",
+          "parameterId": "limitsEnabled",
+          "value": true
+        },
+        {
+          "btType": "BTMParameterNullableQuantity-807",
+          "expression": "0 in",
+          "isNull": false,
+          "parameterId": "limitZMin"
+        },
+        {
+          "btType": "BTMParameterNullableQuantity-807",
+          "expression": "20 in",
+          "isNull": false,
+          "parameterId": "limitZMax"
+        }
+      ]
+    },
+    {
+      "btType": "BTMMate-64",
+      "featureId": "M4",
+      "featureType": "mate",
+      "name": "Wrist",
+      "parameters": [
+        {
+          "btType": "BTMParameterBoolean-144",
+          "parameterId": "limitsEnabled",
+          "value": true
+        },
+        {
+          "btType": "BTMParameterNullableQuantity-807",
+          "expression": "-90 deg",
+          "isNull": false,
+          "parameterId": "limitAxialZMin"
+        },
+        {
+          "btType": "BTMParameterNullableQuantity-807",
+          "expression": "120 deg",
+          "isNull": false,
+          "parameterId": "limitAxialZMax"
+        }
+      ]
+    },
+    {
+      "btType": "BTMMate-64",
+      "featureId": "M6",
+      "featureType": "mate",
+      "name": "Turret",
+      "parameters": [
+        {
+          "btType": "BTMParameterBoolean-144",
+          "parameterId": "limitsEnabled",
+          "value": false
+        }
+      ]
+    }
+  ]
+}
