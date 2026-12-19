@@ -400,6 +400,17 @@ FPGA seconds, blue-alliance `Pose3d`, 0 to 1, count, m, `PoseObservationType`.
 | `DragModel` (`ballistic/`) | `dragCoefficient`, `crossSectionSquareMeters`, `massKg`, `airDensityKgPerCubicMeter`; `NONE`, `ball(diameter, mass, cd)` at 1.225 kg/m³ |
 | `ReadyGateSettings` (`ready/`) | `flywheelToleranceRadiansPerSecond`, `hoodToleranceRadians`, `usableTargetFraction` (0-1), `minimumAimToleranceRadians`, `maxRobotSpeedMetersPerSec`, `maxRobotAccelerationMetersPerSecSquared`, `debounceSeconds` |
 
+### Operator (`operator/`, [page 26](26-operator-input-and-apps.md))
+
+| Record | Fields |
+| --- | --- |
+| `PieceType` | `id` (the name the app and the selection use), `rgbColor` (packed `0xRRGGBB`, `RgbColor`) |
+| `OperatorTarget` | `id`, `column` (0 = blue drivers' left), `row` (0 = bottom), `group` (drawn together), `allowedPieces` (piece ids), `bluePose` (m, rad; blue origin), `stateName` (a `SuperstructureState` name) |
+| `ScriptedSelection` (`operator/io/`) | `atSeconds` (s after the IO was built), `targetId`, `pieceType` |
+| `ButtonBoxConfig` (`operator/buttonbox/`) | `port` (Driver Station joystick port), `targetButtons`, `pieceButtons`, `startPieceId` |
+| `TargetButton`, `PieceButton` | `button` (1-based, as the Driver Station numbers them), `targetId` or `pieceId` |
+| `OperatorStatusSources` (`operator/status/`) | `selection`, `filled`, `heldPiece`, `superstructure`, `aligned` (`AtGoal`), `match` (`MatchState`), `alerts` (`AlertCounts`, the logged ones) |
+
 ## Swerve records
 
 Paths are under `swerve/`. `TunerSwerve` fills most of them from a Tuner X `TunerConstants`

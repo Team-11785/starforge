@@ -22,7 +22,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 
 ## Contents
 
-### Part 1: Using Starforge (pages 1-7, 21-25 and 28)
+### Part 1: Using Starforge (pages 1-7 and 21-28)
 
 | # | Page | Covers |
 | --- | --- | --- |
@@ -34,6 +34,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | 23 | [Add LEDs and driver feedback](23-add-leds-and-feedback.md) | LED strip, CANdle or Blinkin through a priority arbiter; built-in robot status states; controller rumble; AdvantageScope keys; allocation and timing |
 | 24 | [Add a superstructure](24-add-a-superstructure.md) | States, a state graph and safety rules that move an elevator, pivot and roller together; boot homing, re-home, `starforge graph` |
 | 25 | [Align and vision](25-align-and-vision.md) | Cameras, vision rejection and std-dev rules with the math, tuning trust, drive-to-pose and align assist wiring, AdvantageScope layout |
+| 26 | [Operator input and apps](26-operator-input-and-apps.md) | Scoring targets as a data grid, the logged operator selection, the Android operator app over USB (`starforge operator-relay`), a button box, the rules warning |
 | 27 | [Use REV motors](27-use-rev-motors.md) | SPARK MAX / Flex with NEO, Vortex and NEO 550 for each mechanism, MAXSwerve, units on the Spark, CTRE vs REV differences, CAN load |
 | 28 | [Aim and shoot](28-aim-and-shoot.md) | A cable-wrapped turret, shot maps vs physics, shoot-on-the-move with a worked example, the ready gate, tuning with `starforge shotmap` |
 | 4 | [Tune a mechanism](04-tune-a-mechanism.md) | The tuning loop: model gains, step test, SysId, `starforge fit`, `saveback`, `track` |
@@ -49,7 +50,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | 9 | [Code map](09-code-map.md) | Generated: every package with its purpose, files and tests; "start here by topic" |
 | 10 | [Where is X?](10-where-is-x.md) | Task to file, for every package and tool |
 | 11 | [Phoenix and sim internals](11-phoenix-and-sim-internals.md) | Talon FX configuration and signals; the simulated motor controller, limits, plants and profiles |
-| 12 | [Decisions](12-decisions.md) | Decision log: name, scope, Java, Maven, licensing, tools, maple-sim, heading, steer gains, superstructure (D10, replaced by D18), swerve in the library, Tuner X adapter, optional vendordeps, superstructure state graph (D18), LED and rumble arbiter, seed and check, hardware limits, vision and align in the library, shared sim tooling in the library (D19), replayed time for control logic (D20), REV Sparks as a second vendor (D22) |
+| 12 | [Decisions](12-decisions.md) | Decision log: name, scope, Java, Maven, licensing, tools, maple-sim, heading, steer gains, superstructure (D10, replaced by D18), swerve in the library, Tuner X adapter, optional vendordeps, superstructure state graph (D18), LED and rumble arbiter, seed and check, hardware limits, vision and align in the library, shared sim tooling in the library (D19), replayed time for control logic (D20), operator selection as a logged input with the grid as data (D21), REV Sparks as a second vendor (D22), aiming with shot maps and a virtual target (D23) |
 | 13 | [Java API](13-java-api.md) | The generated Javadoc reference and how it is built |
 | 14 | [For AI agents](14-for-ai-agents.md) | The `CLAUDE.md` rules: commands, coding rules, traps, how to verify, commit style |
 
@@ -66,7 +67,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | --- | --- | --- |
 | 17 | [A. Config records](17-appendix-config-records.md) | Every config record, every field, its unit |
 | 18 | [B. Logged keys](18-appendix-logged-keys.md) | Every key each mechanism, the step test and the swerve drive log |
-| 19 | [C. CLI flags](19-appendix-cli-flags.md) | Every flag of `fit`, `track`, `saveback`, `keys`, `graph`, `ds`, `sim-run`, `replay-check`, `sim-check`, the `starforge-sim.toml` format, defaults and exit codes |
+| 19 | [C. CLI flags](19-appendix-cli-flags.md) | Every flag of `fit`, `track`, `saveback`, `keys`, `graph`, `ds`, `sim-run`, `replay-check`, `sim-check`, `operator-relay`, the `starforge-sim.toml` format, defaults and exit codes |
 | 20 | [D. Motor catalog](20-appendix-motor-catalog.md) | The motors `starforge fit --motor` knows, and how the library models motors |
 
 ## Keep the Book true

@@ -248,6 +248,31 @@ replaces them.
   `SuperstructureReplayTest` and `RobotStatusReplayTest` run a log-then-replay and must stay equal.
   Robots drop their own `LoggedClock`, `LoggedBatteryMonitor` and `ReplayableSuperstructure`.
 
+## D21. Operator selection is a logged input; the grid is data
+
+- **Date:** 2026-12-19
+- **Decision:** the operator's choice of target and piece reaches the robot as `@AutoLog` inputs
+  (`OperatorSelectionIOInputs`: target id, piece id, a sequence number, connected), from any
+  source behind `OperatorSelectionIO` (an NT4 app, a USB button box, a script in sim, nothing in
+  replay). The scoring targets are a `TargetGrid` built in robot code (id, cell, pieces, blue
+  scoring pose, superstructure state name) and sent to the app as JSON; the app draws whatever the
+  robot sends. The app reaches the robot over USB: `adb reverse` on the Driver Station laptop and
+  `starforge operator-relay` forwarding to the robot's NT4 server ([page 26](26-operator-input-and-apps.md)).
+- **Why:** a selection decides where the robot drives and which state the superstructure goes to,
+  so replay must see it as the robot did (D20's rule: anything that feeds a decision is logged
+  first). Read straight from NetworkTables it would be missing in replay, and `AlignAndScoreSelected`
+  would replay to a different node. A sequence number, not the target text, marks a new choice, so
+  choosing the same node twice still counts and a stale value on reconnect does not. Keeping the
+  grid in robot code means one source for poses, state names and the app's layout: a new season
+  changes one builder, not the app, and the poses come from the same AprilTag layout the robot
+  localizes with.
+- **Consequences:** a robot builds its grid once and checks it against the state graph at startup
+  (`StatesByName.requireEveryTargetState`). The app and the robot share the topic names
+  (`OperatorTopics` on both sides) and the JSON `format` number; a breaking change bumps the format
+  and the app refuses a grid it cannot read. The pad's use at events depends on each season's
+  wireless and operator-console rules, so a button box (the same IO, logged the same way) stays
+  the fallback.
+
 ## D22. REV Sparks are a second hardware vendor, in mechanism units, REVLib optional
 
 - **Date:** 2026-12-19

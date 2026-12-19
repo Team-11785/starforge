@@ -51,6 +51,8 @@ dependencies {
     testImplementation "com.revrobotics.frc:REVLib-java:$revlibVersion"
     testImplementation "us.hebi.quickbuf:quickbuf-runtime:$quickbufVersion"
     testImplementation "com.fasterxml.jackson.core:jackson-annotations:$jacksonVersion"
+    testImplementation "com.fasterxml.jackson.core:jackson-core:$jacksonVersion"
+    testImplementation "com.fasterxml.jackson.core:jackson-databind:$jacksonVersion"
     testImplementation "org.junit.jupiter:junit-jupiter:$junitVersion"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
