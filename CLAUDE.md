@@ -14,7 +14,7 @@ robot-independent building blocks (generic elevator, pivot, roller and flywheel 
 timing, heading fallback, AprilTag vision with rejection and trust strategies, drive-to-pose). `tools/` is a Python package with the
 `starforge` command (`fit`, `track`, `saveback`, `keys`, `graph`, and the sim tooling every robot shares: `ds`, `sim-run`,
 `replay-check`, `sim-check`, `operator-relay` for the operator app; `shotmap`; and `cad`, Onshape to constants and an AdvantageScope model) plus one older dependency-free script. The first
-user is the Orion swerve robot; the repo is private for now.
+user is the Orion swerve robot; the repo is public under the MIT license (github.com/Team-11785/starforge).
 
 ## Build and test
 
