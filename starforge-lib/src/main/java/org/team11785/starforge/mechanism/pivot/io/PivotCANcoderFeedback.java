@@ -19,11 +19,14 @@ import org.team11785.starforge.mechanism.pivot.PivotEncoder;
 final class PivotCANcoderFeedback {
   private static final String ENCODER_KIND = "Pivot CANcoder";
   private static final String APPLY_CONFIGURATION = "applying the configuration";
+  private static final String SPARK_ENCODER_TEXT =
+      "A Talon FX cannot read an encoder on a Spark data port: use PivotIOSpark";
 
   private PivotCANcoderFeedback() {}
 
   static void attach(TalonFXConfiguration configuration, PivotConfig config) {
     PivotEncoder encoder = config.encoder();
+    FeedbackSensorSourceValue source = sensorSource(encoder);
     String busName = config.motors().ids().busName();
     CANcoder cancoder = new CANcoder(encoder.canId(), new CANBus(busName));
     PhoenixRetry.forDevice(ENCODER_KIND, encoder.canId(), busName)
@@ -31,7 +34,7 @@ final class PivotCANcoderFeedback {
             APPLY_CONFIGURATION,
             new CANcoderConfigurationAttempt(cancoder, cancoderConfiguration(encoder)));
     configuration.Feedback.FeedbackRemoteSensorID = encoder.canId();
-    configuration.Feedback.FeedbackSensorSource = sensorSource(encoder);
+    configuration.Feedback.FeedbackSensorSource = source;
     configuration.Feedback.SensorToMechanismRatio = encoder.sensorToMechanismRatio();
     configuration.Feedback.RotorToSensorRatio =
         config.motors().gearbox().reduction() / encoder.sensorToMechanismRatio();
@@ -52,6 +55,7 @@ final class PivotCANcoderFeedback {
       case FUSED_CANCODER -> FeedbackSensorSourceValue.FusedCANcoder;
       case REMOTE_CANCODER -> FeedbackSensorSourceValue.RemoteCANcoder;
       case ROTOR, EXTERNAL_ABSOLUTE -> FeedbackSensorSourceValue.RotorSensor;
+      case SPARK_ABSOLUTE -> throw new IllegalArgumentException(SPARK_ENCODER_TEXT);
     };
   }
 }

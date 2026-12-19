@@ -1,7 +1,9 @@
 # 6. Add an IO implementation
 
-Starforge mechanisms only have Talon FX hardware IO today. This page shows how to add another one,
-using a REV SparkMax elevator as the example. None of this exists yet ([page 16](16-open-questions.md)).
+Starforge mechanisms have Talon FX and REV Spark hardware IOs ([page 27](27-use-rev-motors.md)).
+This page shows how to add another one, using a SparkMax elevator as the example. The finished
+version of that example is `mechanism/elevator/io/ElevatorIOSpark.java`, with its plumbing in
+`hardware/rev/`; compare your class with it.
 
 ## What an IO must do
 
@@ -33,16 +35,17 @@ All methods have empty defaults, which is what replay (`ElevatorIONone`) uses.
 
 ## Dependency
 
-REVLib is not a Starforge dependency today. Add it to `starforge-lib/build.gradle` as
-`compileOnly` (the robot supplies it through its vendordep), with its version in
-`gradle.properties`, and add REVLib to `requires` in `vendordeps/Starforge.json` only if every robot
-must install it.
+Add the vendor library to `starforge-lib/build.gradle` as `compileOnly` (the robot supplies it
+through its vendordep), with its version in `gradle.properties`, and add it to `requires` in
+`vendordeps/Starforge.json` only if every robot must install it. REVLib is done this way
+(`revlibVersion`, decision D22) and is not in `requires`.
 
 !!! warning "Same units, same behaviour"
     The subsystem and the sim assume the IO behaves like the Talon: profiled moves, gains in
     mechanism units, soft limits enforced on the controller. A SparkMax has its own profile mode
-    (MAXMotion) *(inferred, not checked against REVLib 2026)*; if it differs, document the difference
-    in the class Javadoc and in the sim note on [page 11](11-phoenix-and-sim-internals.md).
+    (MAXMotion, trapezoid only in REVLib 2026); where a controller lacks a feature, document the
+    difference in the class Javadoc and on the vendor's Book page, as
+    [page 27](27-use-rev-motors.md#ctre-and-rev-side-by-side) does.
 
 ## Skeleton
 

@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repo. People read the same rul
 Starforge (`docs/`, page 14).
 
 **Start here:** `docs/09-code-map.md` (generated) to find files, then read only what you need. The
-Book home is `docs/index.md`; how-tos are pages 3-7, 21 (swerve), 22 (sensors), 23 (LEDs), 24 (superstructure), 25 (align and vision) and 28 (aim and shoot), internals page 11, open questions page 16.
+Book home is `docs/index.md`; how-tos are pages 3-7, 21 (swerve), 22 (sensors), 23 (LEDs), 24 (superstructure), 25 (align and vision) 27 (REV motors) and 28 (aim and shoot), internals page 11, open questions page 16.
 
 ## What this repo is
 
@@ -65,6 +65,7 @@ comments, docstrings only for non-obvious constraints; layers depend downward on
 | --- | --- |
 | `starforge-lib/src/main/java/org/team11785/starforge/mechanism/` | `elevator`, `pivot`, `roller`, `flywheel` (+ `io`), `config`, `model`, `sim`, `mount`, `command`, `steptest` |
 | `.../starforge/hardware/phoenix/` | `TalonFXMotorGroup`, `TalonFXConfigFactory`, `PhoenixSignals` |
+| `.../starforge/hardware/rev/` | `SparkMotorGroup`, `SparkConfigFactory` (through the `SparkConfigTarget` adapter), `SparkUnits`, `SparkRetry` |
 | `.../starforge/{diagnostics,heading,input,tuning,vision}/` | loop timing, heading sources, `DriveInput` and joystick shaping, characterization math, vision |
 | `.../starforge/superstructure/` | states, state graph, safety rules, homing gate, `Superstructure` subsystem and commands |
 | `.../starforge/swerve/` | the swerve drive: `Drive`, `SwerveDriveFactory`, `tuner.TunerSwerve`, IOs, maple-sim, tuning tests, PathPlanner |
@@ -103,6 +104,10 @@ Every Java package has a `package-info.java` describing it; the code map reads i
   unit tested (no HAL, no command library on the test classpath): test the logic class and IO sim.
 - Sim defaults are ideal and deterministic (`SimPlantOptions.IDEAL`). Friction, model mismatch
   and boot offsets are opt-in.
+- REVLib is `compileOnly` too, and not in the vendordep's `requires` (D22). Spark gains are
+  converted only by `SparkUnits` (kP ÷ 12, kD × 1000 ÷ 12, RPM); the Spark counts meters or radians
+  through its conversion factors, so do not apply the Talon's 2π. REVLib config objects need JNI:
+  test Spark mapping through `SparkConfigTarget` with `RecordingSparkConfigTarget`.
 - `PhoenixSignals.refreshAll()` must be called once per loop by the robot, at the top of
   `robotPeriodic` before the scheduler. It refreshes one group per CAN bus. IO classes only
   register signals; they never refresh.

@@ -135,14 +135,14 @@ elevator switches slot at `startsAtMeters` (6328: 0.57 m and 1.18 m). kP, kD and
 
 | Field | Unit / meaning |
 | --- | --- |
-| `type` | `ROTOR`, `FUSED_CANCODER` (Phoenix Pro), `REMOTE_CANCODER` or `EXTERNAL_ABSOLUTE` (rotor sensor seeded by a roboRIO encoder, [page 22](22-add-a-sensor.md)) |
+| `type` | `ROTOR`, `FUSED_CANCODER` (Phoenix Pro), `REMOTE_CANCODER`, `EXTERNAL_ABSOLUTE` (rotor sensor seeded by a roboRIO encoder, [page 22](22-add-a-sensor.md)) or `SPARK_ABSOLUTE` (through-bore on a Spark's data port, [page 27](27-use-rev-motors.md)) |
 | `canId` | the CANcoder, on the pivot motor's bus |
 | `magnetOffsetRotations` | added to the raw reading; set so the arm reads 0 horizontal |
 | `clockwisePositive` | CANcoder direction, facing its LED |
 | `sensorToMechanismRatio` | CANcoder rotations per arm rotation (1 on the arm shaft) |
 
 Build with `PivotEncoder.rotor()`, `fusedCANcoder(id, offset, clockwisePositive)` or
-`remoteCANcoder(...)` or `externalAbsolute()`. With a CANcoder the arm reads its true angle at boot, so it need not boot on
+`remoteCANcoder(...)`, `externalAbsolute()` or `sparkAbsolute(offsetRotations, inverted)` (Spark IOs only; `clockwisePositive` holds `inverted`). With a CANcoder the arm reads its true angle at boot, so it need not boot on
 its hard stop; `startingAngleRadians` is then only used by the rotor sensor.
 
 ### `RollerConfig` (`mechanism/roller/`)
@@ -194,17 +194,17 @@ break. A LaserCAN has no class (its vendordep is not a Starforge dependency); im
 
 ### `HardwareLimits` and `LimitSwitchSource` (`mechanism/config/`)
 
-`HardwareLimits(forward, reverse)`; `HardwareLimits.NONE`; `HardwareLimits.reverseHome(normallyClosed, position)`.
+`HardwareLimits(forward, reverse)`; `HardwareLimits.NONE`; `HardwareLimits.reverseHome(normallyClosed, position)`; `HardwareLimits.reverseHomeOnSpark(normallyClosed, position)`.
 
 | `LimitSwitchSource` field | Unit / meaning |
 | --- | --- |
-| `type` | `LimitSwitchSourceType`: `DISABLED`, `TALON_PIN`, `REMOTE_CANDI_S1`, `REMOTE_CANDI_S2`, `REMOTE_CANCODER`, `REMOTE_CANRANGE` |
+| `type` | `LimitSwitchSourceType`: `DISABLED`, `TALON_PIN`, `REMOTE_CANDI_S1`, `REMOTE_CANDI_S2`, `REMOTE_CANCODER`, `REMOTE_CANRANGE`, `SPARK_DATA_PORT` (Spark IOs only; the Talon IOs refuse it, the Spark IOs refuse the others) |
 | `remoteSensorId` | CAN id of the remote source; unused for the pin |
 | `normallyClosed` | true for a normally-closed switch (recommended) |
 | `autosetPosition` | whether the Talon sets its position when the switch closes |
 | `autosetValue` | m or rad, the position at the switch |
 
-Build with `LimitSwitchSource.talonPin(nc)`, `remote(type, id, nc)`, then `.withAutoset(value)`.
+Build with `LimitSwitchSource.talonPin(nc)`, `remote(type, id, nc)` or `sparkDataPort(nc)`, then `.withAutoset(value)`. On a Spark, auto-set uses REVLib's stop-and-set-position behaviour.
 
 ## Sensor records (`sensor/`, `mechanism/seed/`, `mechanism/homing/`, `mechanism/roller/io/`)
 
@@ -268,6 +268,32 @@ pivot, or an elevator's carriage), `ElevatorStageComponent(poses, index)`, `Fixe
 | `healthSignalHz` | Hz for current and temperature |
 
 `PhoenixContext(settings, signals)` bundles it with the robot's `PhoenixSignals`.
+
+### `SparkSettings` (`hardware/rev/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `nominalVolts` | V, voltage compensation; also divides kP and kD into duty cycle |
+| `signals` | `SparkSignalPeriods` |
+| `loopPeriodSeconds` | s, the step of a roboRIO-side Expo profile |
+
+`SparkSettings.defaults()`: 12 V, `SparkSignalPeriods.REVLIB_DEFAULTS`, 0.02 s.
+
+### `SparkSignalPeriods` (`hardware/rev/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `outputPeriodMs` | ms, status 0: applied output, bus voltage, current, temperature, limit switches |
+| `encoderPeriodMs` | ms, status 2 and 5: motor and absolute encoder |
+| `faultPeriodMs` | ms, status 1: faults and warnings |
+
+`REVLIB_DEFAULTS` is 10 / 20 / 250. `atOdometryRate(hz)` shortens the encoder period for swerve.
+
+### `SparkHardware` (`hardware/rev/`)
+
+`SparkHardware(controller, motor)`: `SparkControllerType` (`SPARK_MAX`, `SPARK_FLEX`) and
+`SparkMotorType` (`NEO`, `NEO_VORTEX`, `NEO_550`). Shortcuts `sparkMaxNeo()`, `sparkMaxNeo550()`,
+`sparkFlexVortex()`.
 
 ### `SimEnvironment` (`mechanism/sim/`)
 
@@ -378,6 +404,41 @@ FPGA seconds, blue-alliance `Pose3d`, 0 to 1, count, m, `PoseObservationType`.
 
 Paths are under `swerve/`. `TunerSwerve` fills most of them from a Tuner X `TunerConstants`
 ([page 21](21-add-a-swerve-drive.md)).
+
+### `SparkSwerveConstants` (`swerve/io/rev/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `drive`, `steer` | `SparkHardware` of the drive and steer motors |
+| `driveGearRatio`, `steerGearRatio` | motor rotations per wheel / module rotation |
+| `wheelRadiusMeters` | m |
+| `driveCurrentAmps`, `steerCurrentAmps` | A, smart current limit |
+| `driveGains` | `SparkDriveGains`, per wheel **radian** |
+| `steerGains` | `SparkSteerGains(kpVoltsPerRadian, kdVoltSecondsPerRadian)` |
+| `steerMotorInverted` | true for MAXSwerve |
+| `steerEncoder` | `SteerEncoderType`: `SPARK_DATA_PORT` or `CANCODER` |
+| `steerEncoderInverted` | true for MAXSwerve's through-bore |
+| `canBusName` | the bus of the CANcoders (Sparks are always on the roboRIO bus) |
+| `speedAt12VoltsMetersPerSec` | m/s, free speed for the drive limits |
+| `driveFrictionVolts`, `steerFrictionVolts` | V, sim friction |
+
+### `SparkDriveGains` (`swerve/io/rev/`)
+
+`SparkDriveGains(kpVoltsPerRadPerSec, ksVolts, kvVoltsPerRadPerSec, kaVoltsPerRadPerSecSq)`, all per
+wheel radian. Build from other units with `perWheelRotation(kp, ks, kv, ka)` or
+`perMotorRotation(kp, ks, kv, ka, driveGearRatio)`.
+
+### `SparkModuleConstants` (`swerve/io/rev/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `driveId`, `steerId` | Spark CAN ids |
+| `cancoderId` | CANcoder id, or -1 for `dataPort(...)` |
+| `driveInverted` | drive direction |
+| `encoderOffsetRotations` | added to the absolute reading so the module reads 0 facing forward |
+| `location` | `Translation2d`, m from the robot center |
+
+Build with `SparkModuleConstants.dataPort(...)` or the full constructor for a CANcoder.
 
 ### `DriveConfig` (`swerve/`)
 

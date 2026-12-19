@@ -37,6 +37,14 @@ org.team11785.starforge
 │   │                            RobotStatusLeds wires them in; LoggedBatteryMonitor (BatteryIO)
 │   │                            and LoggedAlertCounts log what they read under RobotStatus/
 │   └── rumble                   RumbleStatus arbiter, SteadyRumble / PulseRumble, GenericHidRumbleOutput
+├── hardware.rev         REVLib plumbing for SPARK MAX / Flex (page 27, D22)
+│   ├── SparkMotorGroup          leader + SparkFollowerMotor; voltage, velocity and setpoint requests
+│   ├── SparkConfigFactory       config records -> SparkConfigTarget calls in mechanism units;
+│   │                            SparkBaseConfigTarget writes them into a SparkBaseConfig
+│   ├── SparkUnits               conversion factors, kP/kD duty-cycle conversion, zero offsets
+│   ├── SparkPositionControl     strategy: MaxMotionPositionControl / RioProfiledSparkPositionControl
+│   ├── SparkRetry               configure retried, SparkRetryAlarm (AlertSparkRetryAlarm) on failure
+│   └── SoftLimitBypass, SparkLiveConfig   homing past soft limits, live gain changes
 ├── hardware.phoenix     Phoenix plumbing shared by every mechanism and the swerve drive
 │   ├── PhoenixSignals, PhoenixSignalGroup   one refreshAll per CAN bus per loop
 │   ├── PhoenixSettings, PhoenixContext      FOC, signal rates and the odometry thread, one context
@@ -159,6 +167,7 @@ org.team11785.starforge
 │   ├── heading                  GyroHeading: a GyroIO as a HeadingSource, logged as Drive/Gyro/<name>
 │   ├── io                       ModuleIO, GyroIO, @AutoLog inputs, None (replay)
 │   │   ├── phoenix              ModuleIOTalonFX, ModuleIOTalonFXS, GyroIOPigeon2, GyroMountPose
+│   │   ├── rev                  ModuleIOSpark, SparkSwerve adapter, DataPort / CANcoder steer encoders
 │   │   ├── t265                 GyroIOT265 (t265-bridge over NetworkTables)
 │   │   └── navx                 GyroIONavX (Studica)
 │   ├── steer                    SteerGains, SteerExpoLimits, SteerExpoConstants, SteerControlSpec

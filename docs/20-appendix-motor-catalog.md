@@ -31,6 +31,10 @@ The library uses WPILib's `DCMotor` directly, for example `DCMotor.getKrakenX60F
 pass **one** motor and set `Gearbox.motorCount`; `Gearbox.combinedMotors()` builds the combined
 model the sims and `FeedforwardFromModel` need (`mechanism/config/Gearbox.java`).
 
+For REV motors use `SparkMotorType.dcMotor()` (`hardware/rev/SparkMotorType.java`): `NEO` is
+`DCMotor.getNEO(1)`, `NEO_VORTEX` is `getNeoVortex(1)`, `NEO_550` is `getNeo550(1)`, the same models
+as the `neo`, `neovortex` and `neo550` rows above.
+
 !!! warning "FOC or not"
     Pick the FOC model when `PhoenixSettings.useFoc` is true. The FOC Kraken has about 30% more
     stall torque, which changes kG and kA from `FeedforwardFromModel`.
