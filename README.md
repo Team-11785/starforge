@@ -122,5 +122,6 @@ python3 -I tools/book_markdown.py            # build/Book_of_Starforge.md
 
 ## License
 
-Swerve and odometry code adapted from AdvantageKit's templates is under its BSD license
-([`AdvantageKit-License.md`](AdvantageKit-License.md)); those files keep its header.
+Starforge is released under the [MIT License](LICENSE). Swerve and odometry files adapted from
+AdvantageKit's templates stay under AdvantageKit's BSD license
+([`AdvantageKit-License.md`](AdvantageKit-License.md)) and keep its header.
