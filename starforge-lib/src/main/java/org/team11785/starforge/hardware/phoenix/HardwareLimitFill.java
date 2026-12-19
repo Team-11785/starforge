@@ -12,6 +12,9 @@ import org.team11785.starforge.mechanism.config.MechanismUnits;
 
 /** Writes {@link HardwareLimits} into Phoenix 6's {@link HardwareLimitSwitchConfigs}. */
 final class HardwareLimitFill {
+  private static final String SPARK_SOURCE_TEXT =
+      "A Talon FX cannot read a switch on a Spark data port";
+
   private HardwareLimitFill() {}
 
   static void fill(
@@ -54,6 +57,7 @@ final class HardwareLimitFill {
       case REMOTE_CANDI_S2 -> ForwardLimitSourceValue.RemoteCANdiS2;
       case REMOTE_CANCODER -> ForwardLimitSourceValue.RemoteCANcoder;
       case REMOTE_CANRANGE -> ForwardLimitSourceValue.RemoteCANrange;
+      case SPARK_DATA_PORT -> throw new IllegalArgumentException(SPARK_SOURCE_TEXT);
     };
   }
 
@@ -65,6 +69,7 @@ final class HardwareLimitFill {
       case REMOTE_CANDI_S2 -> ReverseLimitSourceValue.RemoteCANdiS2;
       case REMOTE_CANCODER -> ReverseLimitSourceValue.RemoteCANcoder;
       case REMOTE_CANRANGE -> ReverseLimitSourceValue.RemoteCANrange;
+      case SPARK_DATA_PORT -> throw new IllegalArgumentException(SPARK_SOURCE_TEXT);
     };
   }
 }

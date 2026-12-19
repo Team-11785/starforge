@@ -47,6 +47,19 @@ public record PivotEncoder(
   }
 
   /**
+   * A duty-cycle absolute encoder (REV through-bore) on the pivot Spark's data port, which the
+   * Spark closes its loop on. It must read 0 with the arm horizontal.
+   *
+   * @param offsetRotations added to the raw reading, like a CANcoder's magnet offset
+   * @param inverted whether the encoder counts down as the arm rises; stored in {@code
+   *     clockwisePositive}
+   */
+  public static PivotEncoder sparkAbsolute(double offsetRotations, boolean inverted) {
+    return new PivotEncoder(
+        PivotEncoderType.SPARK_ABSOLUTE, NO_DEVICE, offsetRotations, inverted, ON_THE_ARM_SHAFT);
+  }
+
+  /**
    * An absolute encoder wired to the roboRIO (duty-cycle, analog, potentiometer). A Talon FX cannot
    * close its 1 kHz loop on it, so the Talon runs on its rotor sensor, seeded with the starting
    * angle; build the pivot with an {@code ExternalPositionSeed} to set and check it from the
