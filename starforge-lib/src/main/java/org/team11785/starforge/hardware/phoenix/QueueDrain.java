@@ -35,6 +35,14 @@ public final class QueueDrain {
     return angles;
   }
 
+  public static Rotation2d[] radiansToRotation2d(Queue<Double> radiansQueue) {
+    Rotation2d[] angles = new Rotation2d[radiansQueue.size()];
+    for (int i = 0; i < angles.length; i++) {
+      angles[i] = Rotation2d.fromRadians(radiansQueue.poll());
+    }
+    return angles;
+  }
+
   public static Rotation2d[] degreesToRotation2d(Queue<Double> degreesQueue) {
     Rotation2d[] angles = new Rotation2d[degreesQueue.size()];
     for (int i = 0; i < angles.length; i++) {

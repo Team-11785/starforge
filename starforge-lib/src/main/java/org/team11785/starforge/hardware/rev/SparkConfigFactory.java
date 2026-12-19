@@ -22,9 +22,9 @@ public final class SparkConfigFactory {
    * 10 ms and a depth of 2 cut the NEO's default velocity filter lag (32 ms, depth 8) to about a
    * tenth, as AdvantageKit's Spark swerve template does.
    */
-  static final int ENCODER_MEASUREMENT_PERIOD_MS = 10;
+  public static final int ENCODER_MEASUREMENT_PERIOD_MS = 10;
 
-  static final int ENCODER_AVERAGE_DEPTH = 2;
+  public static final int ENCODER_AVERAGE_DEPTH = 2;
   static final int ABSOLUTE_AVERAGE_DEPTH = 2;
 
   private static final String LIMIT_SOURCE_TEXT =

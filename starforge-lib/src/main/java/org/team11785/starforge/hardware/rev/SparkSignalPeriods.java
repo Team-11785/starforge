@@ -19,4 +19,15 @@ public record SparkSignalPeriods(int outputPeriodMs, int encoderPeriodMs, int fa
   public static final SparkSignalPeriods REVLIB_DEFAULTS =
       new SparkSignalPeriods(
           REVLIB_OUTPUT_PERIOD_MS, REVLIB_ENCODER_PERIOD_MS, REVLIB_FAULT_PERIOD_MS);
+
+  private static final double MILLISECONDS_PER_SECOND = 1000.0;
+
+  /**
+   * The same periods with the encoder frames at the odometry rate, so each odometry sample sees a
+   * new position (a 100 Hz thread reading 20 ms frames repeats every other value).
+   */
+  public SparkSignalPeriods atOdometryRate(double odometryHz) {
+    int odometryPeriodMs = (int) Math.round(MILLISECONDS_PER_SECOND / odometryHz);
+    return new SparkSignalPeriods(outputPeriodMs, odometryPeriodMs, faultPeriodMs);
+  }
 }

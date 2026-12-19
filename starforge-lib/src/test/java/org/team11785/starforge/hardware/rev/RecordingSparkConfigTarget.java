@@ -1,51 +1,51 @@
 package org.team11785.starforge.hardware.rev;
 
 /** Keeps every value the factory writes, one field per setting, slots indexed by number. */
-class RecordingSparkConfigTarget implements SparkConfigTarget {
+public class RecordingSparkConfigTarget implements SparkConfigTarget {
   private static final int SLOTS = SparkConfigFactory.MAX_SLOTS;
 
-  boolean inverted;
-  boolean brakeWhenIdle;
-  int smartCurrentLimitAmps;
-  double nominalVolts;
-  double positionFactor;
-  double velocityFactor;
-  boolean hallSensor;
-  int measurementPeriodMs;
-  int averageDepth;
-  double absolutePositionFactor;
-  double absoluteVelocityFactor;
-  double absoluteZeroOffset;
-  boolean absoluteInverted;
-  SparkFeedbackSensor feedbackSensor = SparkFeedbackSensor.MOTOR_ENCODER;
-  final double[] kP = new double[SLOTS];
-  final double[] kD = new double[SLOTS];
-  final double[] kS = new double[SLOTS];
-  final double[] kV = new double[SLOTS];
-  final double[] kA = new double[SLOTS];
-  final Double[] kG = new Double[SLOTS];
-  final Double[] kCos = new Double[SLOTS];
-  final double[] kCosRatio = new double[SLOTS];
-  final double[] cruiseVelocity = new double[SLOTS];
-  final double[] maxAcceleration = new double[SLOTS];
-  int slotsWritten;
-  double wrapMin;
-  double wrapMax;
-  boolean wrapping;
-  double reverseSoftLimit;
-  double forwardSoftLimit;
-  boolean softLimitsEnabled;
-  boolean forwardStops;
-  boolean forwardNormallyClosed;
-  boolean forwardSetsPosition;
-  double forwardPosition;
-  boolean reverseStops;
-  boolean reverseNormallyClosed;
-  boolean reverseSetsPosition;
-  double reversePosition;
-  SparkSignalPeriods periods;
-  int followedLeaderId = -1;
-  boolean opposesLeader;
+  public boolean inverted;
+  public boolean brakeWhenIdle;
+  public int smartCurrentLimitAmps;
+  public double nominalVolts;
+  public double positionFactor;
+  public double velocityFactor;
+  public boolean hallSensor;
+  public int measurementPeriodMs;
+  public int averageDepth;
+  public double absolutePositionFactor;
+  public double absoluteVelocityFactor;
+  public double absoluteZeroOffset;
+  public boolean absoluteInverted;
+  public SparkFeedbackSensor feedbackSensor = SparkFeedbackSensor.MOTOR_ENCODER;
+  public final double[] kP = new double[SLOTS];
+  public final double[] kD = new double[SLOTS];
+  public final double[] kS = new double[SLOTS];
+  public final double[] kV = new double[SLOTS];
+  public final double[] kA = new double[SLOTS];
+  public final Double[] kG = new Double[SLOTS];
+  public final Double[] kCos = new Double[SLOTS];
+  public final double[] kCosRatio = new double[SLOTS];
+  public final double[] cruiseVelocity = new double[SLOTS];
+  public final double[] maxAcceleration = new double[SLOTS];
+  public int slotsWritten;
+  public double wrapMin;
+  public double wrapMax;
+  public boolean wrapping;
+  public double reverseSoftLimit;
+  public double forwardSoftLimit;
+  public boolean softLimitsEnabled;
+  public boolean forwardStops;
+  public boolean forwardNormallyClosed;
+  public boolean forwardSetsPosition;
+  public double forwardPosition;
+  public boolean reverseStops;
+  public boolean reverseNormallyClosed;
+  public boolean reverseSetsPosition;
+  public double reversePosition;
+  public SparkSignalPeriods periods;
+  public int followedLeaderId = -1;
+  public boolean opposesLeader;
 
   @Override
   public void motorOutput(boolean inverted, boolean brakeWhenIdle) {

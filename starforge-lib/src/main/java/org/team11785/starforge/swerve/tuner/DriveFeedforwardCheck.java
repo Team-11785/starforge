@@ -18,7 +18,7 @@ public class DriveFeedforwardCheck {
           + " sim at low speed";
   private static final String ROTOR_UNITS_TEXT =
       "Drive kV %.3f looks like volts per motor rot/s (x gear ratio %.2f = %.3f, model %.3f):"
-          + " the drive Talon measures wheel rotations, so multiply kV, kA and kP by the ratio";
+          + " the drive motor controller measures wheel rotations, so multiply kV, kA and kP by the ratio";
 
   /** How close configured kV x gear ratio must be to the model to call it rotor units. */
   private static final double ROTOR_UNITS_TOLERANCE = 0.2;
