@@ -22,7 +22,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 
 ## Contents
 
-### Part 1: Using Starforge (pages 1-7 and 21-25)
+### Part 1: Using Starforge (pages 1-7, 21-25 and 28)
 
 | # | Page | Covers |
 | --- | --- | --- |
@@ -34,6 +34,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | 23 | [Add LEDs and driver feedback](23-add-leds-and-feedback.md) | LED strip, CANdle or Blinkin through a priority arbiter; built-in robot status states; controller rumble; AdvantageScope keys; allocation and timing |
 | 24 | [Add a superstructure](24-add-a-superstructure.md) | States, a state graph and safety rules that move an elevator, pivot and roller together; boot homing, re-home, `starforge graph` |
 | 25 | [Align and vision](25-align-and-vision.md) | Cameras, vision rejection and std-dev rules with the math, tuning trust, drive-to-pose and align assist wiring, AdvantageScope layout |
+| 28 | [Aim and shoot](28-aim-and-shoot.md) | A cable-wrapped turret, shot maps vs physics, shoot-on-the-move with a worked example, the ready gate, tuning with `starforge shotmap` |
 | 4 | [Tune a mechanism](04-tune-a-mechanism.md) | The tuning loop: model gains, step test, SysId, `starforge fit`, `saveback`, `track` |
 | 5 | [Use the tools](05-use-the-tools.md) | Every `starforge` command with a real run and its output; the sim and replay checks robots run (`ds`, `sim-check`, `replay-check`); the older log script |
 | 6 | [Add an IO implementation](06-add-an-io-implementation.md) | Support another motor controller (SparkMax as the example) |

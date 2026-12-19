@@ -221,6 +221,30 @@ L4->Stow      1     1.000    1.000
 Stow->Intake  1     0.000    0.000
 ```
 
+## starforge shotmap
+
+Fits a shot map from logged shots ([page 28](28-aim-and-shoot.md#tuning-workflow-with-starforge-shotmap)).
+Each CSV row is one shot: the distance, the flywheel speed and hood angle used, and where it came
+down through the target's height (`landing`) or whether it scored (`hit`). Three shots per distance
+at a spread of speeds:
+
+```text
+$ starforge shotmap shots.csv --exit-speed-per-flywheel 0.0254 --java
+distance m  speed rad/s  angle rad  tof s   shots  hits  from
+----------  -----------  ---------  ------  -----  ----  -------
+2.00        252.0        1.1800     0.8204  3      -     landing
+3.00        282.6        1.1050     0.9306  3      -     landing
+4.00        308.5        1.0300     0.9917  3      -     landing
+
+new InterpolatedShotMap(
+  List.of(
+    new ShotSolution(2.00, 252.0, 1.1800, 0.820),
+    new ShotSolution(3.00, 282.6, 1.1050, 0.931),
+    new ShotSolution(4.00, 308.5, 1.0300, 0.992)))
+```
+
+Flags are in [appendix C](19-appendix-cli-flags.md#starforge-shotmap-csv).
+
 ## Sim and replay checks
 
 Every robot used to carry its own copy of a scripted Driver Station, a replay comparer and auto

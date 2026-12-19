@@ -46,7 +46,11 @@ public class AlignAssistController {
     headingErrorRadians = MathUtil.angleModulus(goalRadians - headingRadians);
     fieldSpeeds.omegaRadiansPerSecond =
         headingProfile.step(
-            dtSeconds, headingRadians, goalRadians, constraintsSource.constraints());
+            dtSeconds,
+            headingRadians,
+            goalRadians,
+            headingTarget.headingRateRadPerSec(robot),
+            constraintsSource.constraints());
     return fieldSpeeds;
   }
 

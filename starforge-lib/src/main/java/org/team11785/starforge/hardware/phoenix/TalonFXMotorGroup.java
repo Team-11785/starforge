@@ -51,6 +51,7 @@ public class TalonFXMotorGroup {
   private final VelocityRequest velocityRequest;
   private final NeutralOut neutralRequest = new NeutralOut();
   private final MotionMagicRequest motionMagicRequest;
+  private final PositionRequest positionRequest;
 
   /** A group that never runs Motion Magic (flywheels, rollers). */
   public TalonFXMotorGroup(
@@ -74,6 +75,7 @@ public class TalonFXMotorGroup {
     homingVoltageRequest = new VoltageOut(0.0).withEnableFOC(useFoc).withIgnoreSoftwareLimits(true);
     velocityRequest = VelocityRequests.forOutput(motors.output(), useFoc);
     motionMagicRequest = MotionMagicRequests.forShape(profileShape, motors.output(), useFoc);
+    positionRequest = PositionRequests.forOutput(motors.output(), useFoc);
 
     position = leader.getPosition();
     velocity = leader.getVelocity();
@@ -109,6 +111,11 @@ public class TalonFXMotorGroup {
 
   public void runMotionMagic(double mechanismRotations, int slot) {
     leader.setControl(motionMagicRequest.toward(mechanismRotations, slot));
+  }
+
+  /** Position closed loop on slot 0 with kV times the velocity added, for a moving target. */
+  public void runPosition(double mechanismRotations, double mechanismRotationsPerSecond) {
+    leader.setControl(positionRequest.at(mechanismRotations, mechanismRotationsPerSecond));
   }
 
   /**

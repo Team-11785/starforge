@@ -129,6 +129,22 @@ it holds.
 | Sim a new game before maple-sim has its arena | [page 21](21-add-a-swerve-drive.md#the-day-1-field), `simulation/arena/PerimeterArenaFactory.java`, `FieldPerimeter.java`, `WallSegment.java` |
 | Pick between the day-1 field and a season arena | `simulation/arena/ArenaFactory.java` |
 
+## Aim and shoot ([page 28](28-aim-and-shoot.md))
+
+| I want to... | Go to |
+| --- | --- |
+| Add or change a turret | `mechanism/turret/Turret.java`, `TurretConfig.java`, `io/TurretIO*.java` |
+| Change how the turret picks a turn or unwinds | `mechanism/turret/TurretGoalSelector.java` |
+| Change field-relative aim, tracking vs profiled moves | `mechanism/turret/TurretAimPlanner.java`, `TurretFrame.java`, `mechanism/sim/TrackingPositionControl.java` |
+| Change the shot table | `aiming/InterpolatedShotMap.java`, `ShotSolution.java` (interface `ShotMap.java`) |
+| Generate a shot map from physics | `aiming/ballistic/BallisticShotModel.java`, `ProjectileFlight.java`, `DragModel.java`, `LinearHoodSchedule.java` |
+| Change shoot-on-the-move | `aiming/ShootOnTheMove.java`, `MovingShotSolution.java` |
+| Add a reason not to shoot | `aiming/ready/ReadyCheck.java`, `ShotBlocker.java`, `StandardReadyChecks.java` |
+| Wire aiming into a robot | `aiming/ShotAimer.java`, `aiming/adapter/` (`TurretShotAim`, `ShotHeadingTarget`, `ShooterSpinUp`) |
+| Fire sim shots from the solution | `aiming/sim/SimShotLauncher.java`, `ShotExitPose.java` |
+| See a shooting superstructure state | `starforge-lib/src/test/java/org/team11785/starforge/superstructure/TurretShooterSuperstructure.java` |
+| Fit a shot map from logged shots | `tools/starforge_tools/cli/shotmap_command.py`, `analysis/shotmap/` |
+
 ## Testing and tuning
 
 | I want to... | Go to |

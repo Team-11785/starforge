@@ -247,3 +247,29 @@ replaces them.
   constructors default to `ReplayedClock`; tests inject `ManualClock` or `SteppedClock`.
   `SuperstructureReplayTest` and `RobotStatusReplayTest` run a log-then-replay and must stay equal.
   Robots drop their own `LoggedClock`, `LoggedBatteryMonitor` and `ReplayableSuperstructure`.
+
+## D23. Aiming is a shot-map strategy plus an iterated virtual target, in the library
+
+- **Date:** 2026-12-19
+- **Decision:** the library owns aiming and shooting as strategies: a `ShotMap` (an allocation-free
+  `InterpolatedShotMap` table, generated first by the physics `BallisticShotModel` and then fitted
+  from logged shots with `starforge shotmap`), `ShootOnTheMove` that iterates a virtual target
+  `T − v·t(d)` to convergence and feeds the heading rate forward, a `ReadyToShootGate` built from
+  one `ReadyCheck` per blocker, and a `Turret` mechanism with cable-wrap goal selection and a
+  field-relative aim. A robot with no turret aims the drive through `ShotHeadingTarget` and
+  `AlignAssist`. The hood angle is the launch angle above the horizon.
+- **Why:** every shooter game (2020, 2022, 2026) needs the same pieces, and teams that score on the
+  move all converge on a table plus a virtual target. A table is what the robot really did; physics
+  alone depends on the exit-speed factor and drag, which are the least certain numbers, so physics
+  only seeds the table. Iterating instead of one correction keeps the virtual target consistent
+  with the time of flight at its own distance; the sim test shows every in-range shot hitting up to
+  3 m/s with drag. One check per blocker makes `Aiming/BlockedBy` say why the robot is not
+  shooting, and a new rule is a new class, not a new branch.
+- **Consequences:** `HeadingTarget` gained a default `headingRateRadPerSec` and `HeadingProfile` a
+  moving goal, used by `AlignAssistController`; other targets keep 0. `TalonFXMotorGroup` gained a
+  position-plus-velocity request (`PositionRequest`) for tracking. The superstructure keeps fixed
+  goals per state; continuous aim is a joint that follows the live solution (the test example uses
+  NaN as "follow"), not a new superstructure feature. The compensation ignores drag on the robot's
+  share of the velocity (about 0.1 m of miss per m/s in sim) and assumes the velocity holds through
+  the flight, so the gate limits robot speed and acceleration. Open items are on
+  [page 16](16-open-questions.md#aim-and-shoot).
