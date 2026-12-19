@@ -245,6 +245,16 @@ new InterpolatedShotMap(
 
 Flags are in [appendix C](19-appendix-cli-flags.md#starforge-shotmap-csv).
 
+## starforge cad
+
+Reads an Onshape robot assembly and writes mechanism constants, an AdvantageScope robot and a
+report. Not yet run on a real document. See [page 30](30-from-cad-to-sim.md).
+
+```bash
+.venv/bin/starforge cad "https://cad.onshape.com/documents/DID/w/WID/e/EID" --out ../cad-out
+.venv/bin/starforge cad --diff old-cad-out ../cad-out
+```
+
 ## Sim and replay checks
 
 Every robot used to carry its own copy of a scripted Driver Station, a replay comparer and auto

@@ -218,6 +218,25 @@ accepted, not that they behave.
   (distance, speed, angle at release) yet, so it is written by hand or exported from
   AdvantageScope. A `ShotRecorder` and a wpilog input would close the loop.
 
+## CAD to sim
+
+- **`starforge cad` has never read a real Onshape document.** Known: it passes on recorded
+  responses for a synthetic robot written from the documented schemas (`test_cad_pipeline.py`), and
+  the HMAC signature matches an independent `openssl` HMAC. Unproven until API keys exist: the
+  signature against the live server, the mate limit parameter ids (`limitsEnabled`,
+  `limitAxialZMin/Max`, `limitZMin/Max`) and their expressions, whether `matedCS` is in the
+  occurrence's frame, whether part inertia is about the center of mass, the configuration response
+  shape, and the translation body (`formatName: GLTF`, `partIds`, `configuration`). Would answer
+  it: one run on the robot's document with `--save-responses`, then turn those responses into a
+  regression fixture.
+- **glTF frame and orientation.** The GLB composer assumes each part export is in its Part Studio
+  frame, z up. If Onshape exports glTF y-up, every part sits wrong; `rotations` in `config.json`
+  cannot fix a per-part error. Would answer it: open the first real `Robot_<Name>/` in AdvantageScope.
+- **Export time.** One translation per distinct part; a 300-part robot may take minutes. An
+  assembly-level export split by occurrence would be faster *(not tried)*.
+- **Elevator stage order.** `ElevatorStageComponent(poses, k)` uses the stage index from the base;
+  Manta's layout numbers stages in pickup order. Check against the robot's `StageKinematics`.
+
 ## Tools
 
 - **NT4 chooser client.** `starforge ds` publishes the chooser pick with a minimal NT4 client
