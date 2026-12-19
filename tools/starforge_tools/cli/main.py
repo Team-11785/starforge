@@ -5,6 +5,7 @@ from starforge_tools.cli.ds_command import DsCommand
 from starforge_tools.cli.fit_command import FitCommand
 from starforge_tools.cli.graph_command import GraphCommand
 from starforge_tools.cli.keys_command import KeysCommand
+from starforge_tools.cli.operator_relay_command import OperatorRelayCommand
 from starforge_tools.cli.replay_check_command import ReplayCheckCommand
 from starforge_tools.cli.saveback_command import SavebackCommand
 from starforge_tools.cli.sim_check_command import SimCheckCommand
@@ -23,6 +24,7 @@ COMMANDS = (
     SimRunCommand(),
     ReplayCheckCommand(),
     SimCheckCommand(),
+    OperatorRelayCommand(),
 )
 USAGE_ERROR_EXIT = 2
 
