@@ -11,6 +11,10 @@ IDLE_SLEEP_S = 1.0
 NO_ADB_MESSAGE = "adb not on PATH: run `adb reverse tcp:{device} tcp:{laptop}` yourself"
 
 
+def flushed_print(text: str) -> None:
+    print(text, flush=True)
+
+
 def chosen_robot_host(args) -> str:
     if args.robot_host:
         return args.robot_host
@@ -19,7 +23,7 @@ def chosen_robot_host(args) -> str:
     return SIM_HOST
 
 
-def set_up_adb_reverse(args, log=print) -> None:
+def set_up_adb_reverse(args, log=flushed_print) -> None:
     adb = find_adb()
     if adb is None:
         log(NO_ADB_MESSAGE.format(device=args.device_port, laptop=args.port))
@@ -50,7 +54,7 @@ class OperatorRelayCommand(Command):
     def run(self, args):
         if not args.no_adb:
             set_up_adb_reverse(args)
-        with TcpRelay(LISTEN_HOST, args.port, chosen_robot_host(args), args.robot_port) as relay:
+        with TcpRelay(LISTEN_HOST, args.port, chosen_robot_host(args), args.robot_port, flushed_print) as relay:
             print(f"relaying laptop :{relay.port} -> robot {relay.robot_text()}; Ctrl+C to stop", flush=True)
             wait_for_interrupt()
         return 0

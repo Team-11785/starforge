@@ -13,24 +13,31 @@ class HeartbeatWatchTest {
 
   @Test
   void aliveWhileTheBeatKeepsChanging() {
-    assertTrue(watch.isAlive(1, 0));
-    assertTrue(watch.isAlive(2, 300_000));
-    assertTrue(watch.isAlive(3, 600_000));
+    watch.isAlive(NO_BEAT, 0);
+
+    assertTrue(watch.isAlive(1, 100_000));
+    assertTrue(watch.isAlive(2, 400_000));
+    assertTrue(watch.isAlive(3, 700_000));
   }
 
   @Test
   void deadOnceTheBeatStops() {
-    watch.isAlive(1, 0);
+    watch.isAlive(NO_BEAT, 0);
+    watch.isAlive(1, 100_000);
 
-    assertTrue(watch.isAlive(1, 500_000));
-    assertFalse(watch.isAlive(1, 500_001));
+    assertTrue(watch.isAlive(1, 600_000));
+    assertFalse(watch.isAlive(1, 600_001));
   }
 
   @Test
-  void deadBeforeTheFirstChange() {
-    HeartbeatWatch fresh = new HeartbeatWatch(TIMEOUT_SECONDS);
+  void deadUntilTheFirstChange() {
+    assertFalse(watch.isAlive(NO_BEAT, 0));
+    assertFalse(watch.isAlive(NO_BEAT, 300_000));
+  }
 
-    assertTrue(fresh.isAlive(NO_BEAT, 0));
-    assertFalse(fresh.isAlive(NO_BEAT, 600_000));
+  @Test
+  void aBeatLeftOnTheServerByAGoneAppIsNotAlive() {
+    assertFalse(watch.isAlive(41, 0));
+    assertFalse(watch.isAlive(41, 100_000));
   }
 }
