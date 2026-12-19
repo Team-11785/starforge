@@ -23,8 +23,9 @@ missing, and what would answer it. When one is answered, move the answer to the 
 - **LaserCAN.** There is a `PieceSensorIO` interface but no LaserCAN class, because the
   GrappleHook vendordep is not a Starforge dependency. Would answer it: decide whether to add it as
   `compileOnly` like Phoenix.
-- **SparkMax and other controllers.** Only Talon FX IOs exist ([page 6](06-add-an-io-implementation.md)).
-  Whether Orion will use REV motors is open.
+- **Other motor controllers.** Talon FX and REV Spark IOs exist ([page 27](27-use-rev-motors.md));
+  anything else follows [page 6](06-add-an-io-implementation.md). Whether Orion will use REV motors
+  is open.
 - **Orion's drive kV units.** Known: the library sets the drive `SensorToMechanismRatio` to the
   drive ratio, so drive Slot0 is per wheel rotation, and the startup check prints an expected kV of
   0.879 V/(rot/s) for Orion's Kraken X60 at 7.36:1 while `TunerConstants` has 0.124 (a per-rotor
@@ -45,6 +46,39 @@ missing, and what would answer it. When one is answered, move the answer to the 
   and how many CAN frames per loop a rendered pattern can send before it hurts the bus.
 - **Blinkin values.** The PWM table is copied from the REV Blinkin manual and not checked on a
   Blinkin.
+
+## REV hardware
+
+Everything in `hardware.rev` and `swerve.io.rev` is untested on a real Spark
+([page 27](27-use-rev-motors.md), D22). The mapping is unit tested (`SparkConfigFactoryTest`,
+`SparkUnitsTest`, `SparkSwerveConfigFactoryTest`); a scratch robot with an elevator, wrist, roller,
+flywheel and MAXSwerve drive on Sparks compiled and started in desktop sim with REVLib's sim backend
+without an exception (the retry alerts were not inspected). That shows the REVLib calls are
+accepted, not that they behave.
+
+- **kP and kD units on hardware.** Known: REV's units table gives kP in duty cycle per unit and kD in
+  duty cycle × ms per unit, so Starforge divides by the nominal voltage and multiplies kD by 1000.
+  Missing: a step test confirming a Spark with the converted gains matches the sim with the volt
+  gains. Would answer it: one elevator or pivot step test on a Spark next to the sim.
+- **kCos on the motor encoder.** The Spark applies kCos to the feedback position times the ratio.
+  Missing: whether it uses the motor encoder's seeded angle the same way as the absolute encoder's.
+- **Soft-limit bypass for homing.** `SparkSoftLimitToggle` sends a config with only the two enable
+  flags, asynchronously. Missing: how long the Spark takes to apply it (the first homing loop may
+  still be limited) and whether the persisted limits come back after a brownout.
+- **Data-port limit switches with set-position.** `kStopMovingMotorAndSetPosition` is new in REVLib
+  2026; it has not closed on a robot.
+- **CAN load.** The frame counts on [page 27](27-use-rev-motors.md#can-load) are worked out from the
+  periods, not measured. Would answer it: the roboRIO's CAN utilization with four MAXSwerve modules.
+- **Spark odometry timing.** Samples are stamped with roboRIO time at read; the true age (frame
+  period plus CAN latency) is not measured, and the pose may lag a Talon robot's.
+- **Supply current estimate.** `supplyCurrentAmps` on a Spark is motor current × duty cycle; not
+  checked against a PDH channel.
+- **MAXSwerve steering without a profile.** The sim steers with the Expo profile, the Spark with PID
+  only. Missing: whether real steering needs lower gains or a profile to match the sim.
+- **Optional vendordep list.** The task asked for REVLib in the vendordep's "optional" list, but
+  `Starforge.json` has no such list (maple-sim and PathPlanner are not listed anywhere either). An
+  extra key was not added because no one checked that GradleRIO and the VS Code vendordep manager
+  ignore unknown keys.
 
 ## Simulation
 

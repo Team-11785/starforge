@@ -75,6 +75,20 @@ it holds.
 | Change gains or constraints on a running Talon | `hardware/phoenix/TalonFXLiveConfig.java` |
 | Change boot retries or what happens when they all fail | `hardware/phoenix/PhoenixRetry.java`, `RetryFailureAlarm.java`, `AlertRetryFailureAlarm.java` |
 
+## REV Spark (REVLib)
+
+| I want to... | Go to |
+| --- | --- |
+| Wire a mechanism or a swerve drive on Sparks | [page 27](27-use-rev-motors.md), `mechanism/*/io/*IOSpark.java`, `swerve/io/rev/SparkSwerve.java` |
+| Change how Spark configs are built from records | `hardware/rev/SparkConfigFactory.java`, `SparkConfigTarget.java`, `SparkBaseConfigTarget.java` |
+| Change unit conversion (factors, kP, kD, zero offset) | `hardware/rev/SparkUnits.java` |
+| Change leader/follower control and readings | `hardware/rev/SparkMotorGroup.java`, `SparkFollower.java`, `NoSparkFollower.java` |
+| Change MAXMotion vs roboRIO-profiled moves | `hardware/rev/SparkPositionControls.java`, `MaxMotionPositionControl.java`, `RioProfiledSparkPositionControl.java`, `SparkFeedforwardPlacement.java` |
+| Change frame periods (CAN load) | `hardware/rev/SparkSignalPeriods.java`, `SparkSettings.java` |
+| Change boot retries or the failure alert | `hardware/rev/SparkRetry.java`, `SparkConfigurationAttempt.java`, `AlertSparkRetryAlarm.java` |
+| Change homing past soft limits | `hardware/rev/SoftLimitBypass.java`, `SparkSoftLimitToggle.java` |
+| Change the Spark swerve module | `swerve/io/rev/ModuleIOSpark.java`, `SparkSwerveConfigFactory.java`, `DataPortSteerEncoder.java`, `CANcoderSteerEncoder.java` |
+
 ## Simulation
 
 | I want to... | Go to |
@@ -96,7 +110,7 @@ it holds.
 | Wire a swerve drive into a robot | [page 21](21-add-a-swerve-drive.md), `swerve/tuner/TunerSwerve.java`, `swerve/SwerveDriveFactory.java` |
 | Change what commands can ask the drive | `swerve/Drive.java` |
 | Change how modules log and run | `swerve/Module.java`, `swerve/io/ModuleIOInputs.java` |
-| Change the real module or gyro hardware | `swerve/io/phoenix/ModuleIOTalonFX.java`, `ModuleIOTalonFXS.java`, `GyroIOPigeon2.java`; `swerve/io/t265/GyroIOT265.java`; `swerve/io/navx/GyroIONavX.java` |
+| Change the real module or gyro hardware | `swerve/io/phoenix/ModuleIOTalonFX.java`, `ModuleIOTalonFXS.java`, `swerve/io/rev/ModuleIOSpark.java`, `GyroIOPigeon2.java`; `swerve/io/t265/GyroIOT265.java`; `swerve/io/navx/GyroIONavX.java` |
 | Change the heading chain built from the gyro list | `swerve/SwerveDriveFactory.java`, `swerve/heading/GyroHeading.java`, `heading/HeadingChain.java` |
 | Change the pose estimator | `swerve/odometry/SwerveOdometry.java` |
 | Change the maple-sim drivetrain | `swerve/sim/MapleDrivetrainFactory.java`, `ChassisPhysics.java`, `SimulatedField.java` |

@@ -247,3 +247,29 @@ replaces them.
   constructors default to `ReplayedClock`; tests inject `ManualClock` or `SteppedClock`.
   `SuperstructureReplayTest` and `RobotStatusReplayTest` run a log-then-replay and must stay equal.
   Robots drop their own `LoggedClock`, `LoggedBatteryMonitor` and `ReplayableSuperstructure`.
+
+## D22. REV Sparks are a second hardware vendor, in mechanism units, REVLib optional
+
+- **Date:** 2026-12-19
+- **Decision:** `hardware.rev` and `swerve.io.rev` add SPARK MAX / SPARK Flex IOs for the
+  elevator, pivot, roller, flywheel and swerve module, built from the same config records as the
+  Talon FX IOs. REVLib 2026.0.5 is `compileOnly`, like Phoenix, and stays out of the vendordep's
+  `requires` (D13): a CTRE-only robot never installs it. The Spark's conversion factors make it
+  count mechanism units (m, rad), so only kP (÷ nominal volts), kD (× 1000 ÷ nominal volts) and RPM
+  need converting, and voltage compensation is always on. Feedforward runs on the Spark (REVLib
+  2026's `FeedForwardConfig`) with MAXMotion for a trapezoid; an exponential profile, which MAXMotion
+  lacks, runs on the roboRIO with the library's model feedforward as the arbitrary feedforward. The
+  config mapping goes through the `SparkConfigTarget` adapter so it is tested without REVLib's
+  native library. Spark odometry rides the existing `PhoenixOdometryThread` as generic signals.
+- **Why:** teams that build a REV robot (or a past REV robot such as a 2023 one) can reuse every
+  subsystem, command, sim and tool; only the IO line changes. Mechanism units on the device remove
+  the per-rotation conversion that caused the CTRE drive-gain bugs. REVLib's config objects need the
+  native library to flatten, so testing the values through an adapter is the only JNI-free way.
+- **Consequences:** Talon-only features have no Spark form and are documented as such on
+  [page 27](27-use-rev-motors.md): supply current limits, torque-current FOC, fused CANcoder,
+  Motion Magic jerk and Expo, device timestamps (REVLib 2026 Spark frames have none, so samples are
+  stamped at read time). `LimitSwitchSourceType.SPARK_DATA_PORT` and
+  `PivotEncoderType.SPARK_ABSOLUTE` are Spark-only and the Talon IOs refuse them; the Spark IOs
+  refuse CTRE remote sources. A Spark robot still needs Phoenix 6 installed for the odometry thread
+  class, which the vendordep already requires. Nothing has run on a real Spark yet
+  ([page 16](16-open-questions.md#rev-hardware)).

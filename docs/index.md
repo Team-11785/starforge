@@ -34,6 +34,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | 23 | [Add LEDs and driver feedback](23-add-leds-and-feedback.md) | LED strip, CANdle or Blinkin through a priority arbiter; built-in robot status states; controller rumble; AdvantageScope keys; allocation and timing |
 | 24 | [Add a superstructure](24-add-a-superstructure.md) | States, a state graph and safety rules that move an elevator, pivot and roller together; boot homing, re-home, `starforge graph` |
 | 25 | [Align and vision](25-align-and-vision.md) | Cameras, vision rejection and std-dev rules with the math, tuning trust, drive-to-pose and align assist wiring, AdvantageScope layout |
+| 27 | [Use REV motors](27-use-rev-motors.md) | SPARK MAX / Flex with NEO, Vortex and NEO 550 for each mechanism, MAXSwerve, units on the Spark, CTRE vs REV differences, CAN load |
 | 4 | [Tune a mechanism](04-tune-a-mechanism.md) | The tuning loop: model gains, step test, SysId, `starforge fit`, `saveback`, `track` |
 | 5 | [Use the tools](05-use-the-tools.md) | Every `starforge` command with a real run and its output; the sim and replay checks robots run (`ds`, `sim-check`, `replay-check`); the older log script |
 | 6 | [Add an IO implementation](06-add-an-io-implementation.md) | Support another motor controller (SparkMax as the example) |
@@ -47,7 +48,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | 9 | [Code map](09-code-map.md) | Generated: every package with its purpose, files and tests; "start here by topic" |
 | 10 | [Where is X?](10-where-is-x.md) | Task to file, for every package and tool |
 | 11 | [Phoenix and sim internals](11-phoenix-and-sim-internals.md) | Talon FX configuration and signals; the simulated motor controller, limits, plants and profiles |
-| 12 | [Decisions](12-decisions.md) | Decision log: name, scope, Java, Maven, licensing, tools, maple-sim, heading, steer gains, superstructure (D10, replaced by D18), swerve in the library, Tuner X adapter, optional vendordeps, superstructure state graph (D18), LED and rumble arbiter, seed and check, hardware limits, vision and align in the library, shared sim tooling in the library (D19), replayed time for control logic (D20) |
+| 12 | [Decisions](12-decisions.md) | Decision log: name, scope, Java, Maven, licensing, tools, maple-sim, heading, steer gains, superstructure (D10, replaced by D18), swerve in the library, Tuner X adapter, optional vendordeps, superstructure state graph (D18), LED and rumble arbiter, seed and check, hardware limits, vision and align in the library, shared sim tooling in the library (D19), replayed time for control logic (D20), REV Sparks as a second vendor (D22) |
 | 13 | [Java API](13-java-api.md) | The generated Javadoc reference and how it is built |
 | 14 | [For AI agents](14-for-ai-agents.md) | The `CLAUDE.md` rules: commands, coding rules, traps, how to verify, commit style |
 
