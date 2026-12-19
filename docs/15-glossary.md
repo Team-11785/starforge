@@ -20,6 +20,7 @@ Words used in the code and in this Book, in alphabetical order.
 | **Belt skip** | A belt or chain jumping teeth: the motor turns but the mechanism does not follow, so the rotor encoder drifts. `ExternalPositionSeed` raises an alert |
 | **Blinkin** | REV's LED driver that takes a PWM value and runs a built-in pattern (`BlinkinPattern`) |
 | **Bumper side** | Which side of the robot an intake zone sits on (`IntakeZoneSpec.side`: front, back, left, right) |
+| **Cable wrap** | The range a turret may turn before its cables bind, often more than a full circle; its `SoftLimits` (`TurretConfig.cableWrap`) |
 | **CAN / CAN FD** | The wiring bus motor controllers and sensors talk on. CAN FD is the faster version a CANivore supports |
 | **CANdle** | CTRE's CAN LED controller with 8 onboard LEDs and on-device animations; in Phoenix 6 since 2026 |
 | **CANivore** | CTRE's USB-to-CAN FD adapter: a second, faster CAN bus with its own name (the `busName` in `CanMotorIds`) |
@@ -35,8 +36,11 @@ Words used in the code and in this Book, in alphabetical order.
 | **Feedback** | Voltage computed from the error between setpoint and measurement (kP, kD) |
 | **Feedback request** | What a subsystem holds to ask for an LED or rumble state: `setActive`, `activateFor`, `clear` (`FeedbackRequest`) |
 | **Feedforward** | Voltage computed from physics (kS, kG, kV, kA) before any error exists |
+| **Field-relative aim** | Pointing a turret at a field direction: subtract the robot heading and feed the robot's spin forward (`Turret.aimFieldRelative`, [page 28](28-aim-and-shoot.md)) |
 | **FOC** | Field-oriented control: a Talon FX mode (Phoenix Pro license) that gives more torque. `PhoenixSettings.useFoc` |
 | **FPGA time** | The roboRIO's microsecond clock, read live by `FpgaClock`; for measurements only, since replay does not reproduce it |
+| **Hood** | The adjustable plate or pivot that sets a shooter's launch angle; Starforge drives it as a pivot whose angle is the launch angle |
+| **Ready gate** | The checks that must all pass, debounced, before the robot feeds a shot; logs `Aiming/Ready` and `Aiming/BlockedBy` (`ReadyToShootGate`) |
 | **Replayed time** | AdvantageKit's loop timestamp (`Logger.getTimestamp()`, `ReplayedClock`): the FPGA time at the start of the loop on the robot, the logged time in replay. Control logic reads it (D20) |
 | **Hardware limit** | A limit switch read by the Talon FX itself; it cuts output toward the switch in the Talon's own loop (`HardwareLimits`) |
 | **Held-piece sensor** | A simulated beam break or LaserCAN: says whether the sim holder has a piece (`HeldPieceSensor`) |
@@ -83,6 +87,8 @@ Words used in the code and in this Book, in alphabetical order.
 | **Sensor refresh group** | The list of roboRIO sensors read once per loop at the top of `robotPeriodic` (`SensorRefreshGroup`) |
 | **Setpoint** | Where the controller wants the mechanism to be right now. The goal is where it ends up |
 | **Settle time** | Time after which the value stays within tolerance |
+| **Shoot on the move** | Scoring while driving by aiming at a virtual target (`ShootOnTheMove`, [page 28](28-aim-and-shoot.md)) |
+| **Shot map** | A table from distance to flywheel speed, hood angle and time of flight (`ShotMap`, `InterpolatedShotMap`); fitted by `starforge shotmap` |
 | **Slip current** | The drive stator current at which the wheels start to slip; Tuner X uses it as the drive current limit |
 | **Soft limit** | A position the controller will not drive past (`SoftLimits`) |
 | **Stator current** | Current through the motor windings; sets torque. Limited per motor (`CurrentLimits`) |
@@ -96,8 +102,12 @@ Words used in the code and in this Book, in alphabetical order.
 | **Systemcore** | The new FRC robot controller planned to replace the roboRIO |
 | **T265** | An Intel RealSense tracking camera that reports its own pose. Orion's backup heading source (`T265Trust`) |
 | **Talon FX** | CTRE's motor controller built into Kraken X60 and Falcon 500 motors |
+| **Time of flight** | How long a launched piece takes to reach the target; shoot-on-the-move multiplies the robot's velocity by it |
 | **Trapezoid profile** | Speed up at a fixed acceleration, cruise, slow down |
 | **Tuner X / TunerConstants** | CTRE's tuning app and the swerve constants file it generates; `TunerSwerve` reads it |
+| **Turret** | A shooter base that turns on the robot so the shot can be aimed without turning the drive (`mechanism/turret/Turret.java`) |
 | **Twin check** | `starforge twin`: rolls a sim model forward from logged volts and finds where it misses the log |
+| **Unwind** | A turret turning the long way round because the short way would cross its cable-wrap limit (`TurretGoalSelector`) |
 | **Vendordep** | A JSON file in a robot's `vendordeps/` folder telling GradleRIO where to get a library |
+| **Virtual target** | The point a moving robot aims at: the real target minus the robot's velocity times the time of flight, iterated until it stops moving |
 | **Vision standard deviation** | How far off a vision pose might be; bigger means the estimator trusts it less. Starforge uses `b · d² / n` ([page 25](25-align-and-vision.md)) |

@@ -177,6 +177,21 @@ break. A LaserCAN has no class (its vendordep is not a Starforge dependency); im
 | `toleranceRadiansPerSecond` | rad/s |
 | `gains` | `MechanismGains` per rad/s (kP, kS, kV used) |
 
+### `TurretConfig` (`mechanism/turret/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `name` | log prefix, e.g. `"Turret"` |
+| `motors` | `MotorGroupConfig` |
+| `momentOfInertiaKgMetersSquared` | kg·m² about the turret axis |
+| `cableWrap` | `SoftLimits`, rad; may span more than 2π (±270°) |
+| `startingAngleRadians` | rad at boot; the rotor sensor is seeded with it |
+| `toleranceRadians` | rad, at goal |
+| `trackingWindowRadians` | rad; closer goals are tracked with a velocity feedforward, farther ones use Motion Magic |
+| `mountYawRadians` | rad, which way turret 0 points on the robot (0 front, π back) |
+| `gains` | `MechanismGains` per rad (kG unused) |
+| `motion` | `MotionConstraints`, rad/s and rad/s² |
+
 ### `HardwareLimits` and `LimitSwitchSource` (`mechanism/config/`)
 
 `HardwareLimits(forward, reverse)`; `HardwareLimits.NONE`; `HardwareLimits.reverseHome(normallyClosed, position)`.
@@ -347,6 +362,17 @@ FPGA seconds, blue-alliance `Pose3d`, 0 to 1, count, m, `PoseObservationType`.
 | `AlignConstraints` | `maxLinearVelocityMetersPerSec`, `maxLinearAccelerationMetersPerSecSq`, `maxAngularVelocityRadPerSec`, `maxAngularAccelerationRadPerSecSq`; `slow()` 1 m/s, 1.5 m/s², π rad/s, 2π rad/s²; `fast()` 3.5, 4, 2π, 4π |
 | `AlignGains` | `translationKp` (m/s per m, 3), `rotationKp` (rad/s per rad, 4), `feedforwardFadeStartMeters` (0.02), `feedforwardFadeEndMeters` (0.1) |
 | `AlignTolerance` | `translationMeters` (0.02), `rotationRadians` (1.5°), `debounceSeconds` (0.1) |
+
+### Aiming (`aiming/`, [page 28](28-aim-and-shoot.md))
+
+| Record | Fields |
+| --- | --- |
+| `ShotSolution` | `distanceMeters`, `flywheelRadiansPerSecond`, `hoodRadians` (launch angle above the horizon), `timeOfFlightSeconds`; rows of `InterpolatedShotMap`, increasing distance |
+| `ShotTarget` | `center` (`Translation2d`, flipped for the alliance by the robot), `radiusMeters` (how far off center still scores) |
+| `VirtualTargetSettings` | `maxIterations` (10), `convergenceMeters` (0.001); `DEFAULT` |
+| `LaunchGeometry` (`ballistic/`) | `exitHeightMeters`, `targetHeightMeters`, `exitSpeedPerFlywheelSpeed` (m/s per rad/s: wheel radius × fraction kept, about 0.5) |
+| `DragModel` (`ballistic/`) | `dragCoefficient`, `crossSectionSquareMeters`, `massKg`, `airDensityKgPerCubicMeter`; `NONE`, `ball(diameter, mass, cd)` at 1.225 kg/m³ |
+| `ReadyGateSettings` (`ready/`) | `flywheelToleranceRadiansPerSecond`, `hoodToleranceRadians`, `usableTargetFraction` (0-1), `minimumAimToleranceRadians`, `maxRobotSpeedMetersPerSec`, `maxRobotAccelerationMetersPerSecSquared`, `debounceSeconds` |
 
 ## Swerve records
 

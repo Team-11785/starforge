@@ -143,6 +143,27 @@ missing, and what would answer it. When one is answered, move the answer to the 
   sims, but `Elevator`, `PivotArm`, `Roller`, `Flywheel` and the commands need HAL and the command
   library, which the test classpath does not have. Would answer it: a robot-sim test harness.
 
+## Aim and shoot
+
+- **Nothing in aiming has run on a shooter.** Known: the turret, map, shoot-on-the-move and gate
+  pass in JUnit with made-up numbers (`HubShooter`, `TurretTestConfigs`), and every in-range sim
+  shot hits ([page 28](28-aim-and-shoot.md#sim-results)). Missing: a real exit-speed factor, drag
+  and time of flight. Would answer it: log shots and run `starforge shotmap`.
+- **Turret tracking on a Talon FX.** `TurretIOTalonFX.trackAngle` uses PositionVoltage with its
+  Velocity field so the Talon adds kV·velocity; whether that is enough while the robot spins hard,
+  and the right tracking window, is untested *(inferred from the Phoenix 6 docs)*.
+- **Absolute turret position over more than a turn.** One absolute encoder cannot tell the turns of
+  a ±270° wrap apart. Options: boot in a known pose, a limit switch at center, or two encoders with
+  different ratios (Chinese remainder). No class for the two-encoder way yet.
+- **Drag in the moving-shot compensation.** The virtual target corrects with v·t; drag slows the
+  robot's share of the piece's velocity too, leaving about 0.1 m of miss per m/s in sim. A
+  drag-aware correction (fly the piece in the solver) would remove it; not needed under 3 m/s.
+- **Hood angle vs launch angle.** The library assumes the hood pivot's angle is the launch angle.
+  A hood whose exit angle is a linkage function of the motor angle needs a mapping strategy.
+- **Logging shots for `starforge shotmap`.** The tool reads a CSV; nothing logs a shot event
+  (distance, speed, angle at release) yet, so it is written by hand or exported from
+  AdvantageScope. A `ShotRecorder` and a wpilog input would close the loop.
+
 ## Tools
 
 - **NT4 chooser client.** `starforge ds` publishes the chooser pick with a minimal NT4 client
@@ -152,4 +173,5 @@ missing, and what would answer it. When one is answered, move the answer to the 
   server only answers pings)*. Would answer it: a 3-minute plan that changes the chooser at the end.
 - **Manta still has its own sim scripts.** Orion and the template use the library CLI; Manta was
   being edited elsewhere and keeps the old 20 ms copies until it is switched.
-- **NIS and shot maps** are planned tools ([page 12](12-decisions.md), D6) with no design yet.
+- **NIS** is a planned tool ([page 12](12-decisions.md), D6) with no design yet. Shot maps are
+  done (`starforge shotmap`, D23).

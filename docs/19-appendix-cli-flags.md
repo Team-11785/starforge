@@ -88,6 +88,23 @@ Prints the visited path (`State (time s) -> ...`), one row per edge run (`start 
 when the log ended on the edge) and a summary per edge (`runs`, `total s`, `max s`). Exit code: 0,
 or 2 when the keys are missing.
 
+## `starforge shotmap CSV`
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `CSV` | required | one row per shot: `distance` (m), `speed` (flywheel rad/s), `angle` (hood rad), and `hit` (1/0, true/false, yes/no, hit/miss) and/or `landing` (m, where it came down through the target's height); optional `tof` (s) |
+| `--bin M` | 0.25 | distance bin width; shots go to the nearest multiple |
+| `--min-shots N` | 2 | skip bins with fewer shots |
+| `--exit-speed-per-flywheel K` | none | m/s per rad/s; gives rows without a `tof` column a vacuum time of flight |
+| `--java` | off | also print `new InterpolatedShotMap(List.of(new ShotSolution(...), ...))`; needs a time of flight for every row |
+| `--json PATH` | none | write rows and skipped bins as JSON (`-` for stdout) |
+
+With a `landing` column each bin fits landing = a + b·speed and solves for the speed that lands at
+the bin's distance (√ scaling with one speed); with only `hit`, the middle of the scoring speeds and
+the mean scoring angle. Prints one row per bin (`distance m`, `speed rad/s`, `angle rad`, `tof s`,
+`shots`, `hits`, `from`) and a `skipped` line per bin without a row. Exit code: 0, or 2 for a
+missing column, no rows, or `--java` without times ([page 28](28-aim-and-shoot.md#tuning-workflow-with-starforge-shotmap)).
+
 ## `starforge ds`
 
 | Flag | Default | Meaning |

@@ -74,6 +74,7 @@ nav:
       - 23. Add LEDs and driver feedback: 23-add-leds-and-feedback.md
       - 24. Add a superstructure: 24-add-a-superstructure.md
       - 25. Align and vision: 25-align-and-vision.md
+      - 28. Aim and shoot: 28-aim-and-shoot.md
       - 4. Tune a mechanism: 04-tune-a-mechanism.md
       - 5. Use the tools: 05-use-the-tools.md
       - 6. Add an IO implementation: 06-add-an-io-implementation.md

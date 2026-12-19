@@ -20,7 +20,7 @@ STALE_EXIT = 1
 
 TOOLS_PURPOSES = {
     "starforge_tools": "Package root; `__main__` runs the CLI.",
-    "starforge_tools/cli": "argparse and printing: one `Command` per subcommand (fit, track, saveback, keys, graph, ds, sim-run, replay-check, sim-check), table renderers.",
+    "starforge_tools/cli": "argparse and printing: one `Command` per subcommand (fit, track, saveback, keys, graph, ds, sim-run, replay-check, sim-check, shotmap), table renderers.",
     "starforge_tools/cli/simcheck": "`starforge-sim.toml` loading, `SimSession` (record a DS plan, replay a log) and the sim-check stage runner.",
     "starforge_tools/analysis": "Pure math on numpy arrays: resampling, time windows, statistics.",
     "starforge_tools/analysis/derivatives": "Strategy `DerivativeEstimator`: Savitzky-Golay, central difference.",
@@ -28,6 +28,7 @@ TOOLS_PURPOSES = {
     "starforge_tools/analysis/gravity": "Strategy `GravityModel`: none, elevator, arm.",
     "starforge_tools/analysis/motors": "DC motor catalog and kA-to-inertia plant estimation.",
     "starforge_tools/analysis/replay": "Replay comparison: every `ReplayOutputs/` key against `RealOutputs/` at the same timestamps.",
+    "starforge_tools/analysis/shotmap": "Shot map fitting from logged shots: distance bins, strategy `RowFit` (landing regression, hit window), time of flight.",
     "starforge_tools/analysis/simcheck": "Sim-check grading: longest auto window, step tests, strategy `Criterion` (pose, value) with `ValueSampler`.",
     "starforge_tools/analysis/superstructure": "Superstructure edge timeline from logged strings: visited path, time per edge.",
     "starforge_tools/analysis/tracking": "Step detection, step metrics, per-mechanism summaries, regression detection.",

@@ -89,6 +89,9 @@ org.team11785.starforge
 │   │                    PieceSensorIOInputs, read once per loop
 │   ├── flywheel         Flywheel, FlywheelConfig
 │   │   └── io           FlywheelIO, FlywheelIOInputs, TalonFX / Sim / None
+│   ├── turret           Turret, TurretConfig, TurretGoalSelector (cable wrap, unwind),
+│   │                    TurretFrame, TurretAimPlanner (track with feedforward / profiled move)
+│   │   └── io           TurretIO, TurretIOInputs, TalonFX / Sim / None
 │   ├── command          MoveToHeight, MoveToAngle, RunRollerUntilPiece, RunRollerAtVolts,
 │   │                    EjectUntilClear, SpinUpFlywheel, HomeToHardStop, RunHoming,
 │   │                    UseMotionConstraints
@@ -124,6 +127,14 @@ org.team11785.starforge
 │   └── ArenaFactory             strategy: PerimeterArenaFactory (robots add a season factory)
 ├── runtime
 │   └── RobotMode                REAL / SIM / REPLAY; ROBOT_SIM_MODE=REPLAY is set by starforge replay-check
+├── aiming               aim and shoot (page 28)
+│   ├── ShotMap                  strategy: InterpolatedShotMap (rows of ShotSolution, no allocation)
+│   ├── ballistic                BallisticShotModel (HoodSchedule, DragModel, ProjectileFlight) -> a map
+│   ├── ShootOnTheMove           virtual target T − v·t(d), iterated; heading rate feedforward
+│   ├── ready                    ReadyToShootGate over ReadyChecks, first failing ShotBlocker, debounce
+│   ├── ShotAimer                facade: solve, fill ShotConditions from ShotMeasurements, gate, AimingRecorder
+│   ├── adapter                  TurretShotAim, ShotHeadingTarget (no turret), ShooterSpinUp, measurements
+│   └── sim                      ShotExitPose, SimShotLauncher -> PieceLauncher
 ├── superstructure       safe coordination of several mechanisms (page 24)
 │   ├── SuperstructureState, StateGraphBuilder -> StateGraph (BFS next-hop table, built once)
 │   ├── EdgePlan                 joint order inside an edge: parallel / first(...).then(...)
@@ -261,6 +272,7 @@ starforge_tools
 │   ├── motors                   DcMotor catalog, MotorDrive, plant_estimation (kA → inertia)
 │   ├── superstructure           edge_timeline: visited path and time per edge
 │   ├── replay                   compare ReplayOutputs/ with RealOutputs/ per key
+│   ├── shotmap                  bin logged shots; strategy: RowFit (LandingFit, HitWindowFit); flight_time
 │   ├── simcheck                 longest auto window, step tests; strategy: Criterion (PoseCriterion, ValueCriterion)
 │   │                            with ValueSampler (WindowEnd, Extreme, Event)
 │   └── tracking                 step_detection → step_analysis → step_summary → regression_detection

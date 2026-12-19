@@ -221,6 +221,35 @@ Logged by `Drive`, `Module`, `GyroHeading` and their helpers (`swerve/`). The th
 | `Align/ProfileState/HeadingRadians`, `TurnRateRadPerSec` | output | heading setpoint (unwrapped), rad and rad/s |
 | `Align/Assist/HeadingErrorRadians` | output | rad |
 
+## Turret (`TurretIOInputs`, `Turret`)
+
+| Key | Kind | Unit |
+| --- | --- | --- |
+| `<Name>/PositionRadians` | input | rad, counter-clockwise, 0 along the mount yaw; may pass ±π inside the cable wrap |
+| `<Name>/VelocityRadiansPerSecond` | input | rad/s |
+| `<Name>/GoalRadians` | output | rad, the selected turn inside the wrap; NaN when open loop or stopped |
+| `<Name>/GoalRateRadPerSec` | output | rad/s fed forward while tracking (field rate − robot spin) |
+| `<Name>/Tracking` | output | bool, position loop with feedforward (true) or Motion Magic move (false) |
+| `<Name>/GoalReachable` | output | bool, false when the goal was in the wrap's dead zone |
+| `<Name>/AtGoal` | output | bool |
+
+## Aiming (`ShotAimer`)
+
+Written by `AdvantageKitAimingRecorder` ([page 28](28-aim-and-shoot.md)).
+
+| Key | Kind | Unit |
+| --- | --- | --- |
+| `Aiming/Solution/DistanceMeters` | output | m, launcher to virtual target (where the map is read) |
+| `Aiming/Solution/FieldHeadingRadians` | output | rad, field direction the shot must leave toward |
+| `Aiming/Solution/HeadingRateRadPerSec` | output | rad/s, the aim feedforward |
+| `Aiming/Solution/FlywheelRadPerSec`, `HoodRadians`, `TimeOfFlightSeconds` | output | the shot from the map |
+| `Aiming/Solution/Iterations`, `Converged` | output | virtual-target refinements this loop, and whether it settled within 1 mm |
+| `Aiming/VirtualTarget/XMeters`, `YMeters` | output | m, field |
+| `Aiming/Ready` | output | bool, every check passed for the debounce |
+| `Aiming/BlockedBy` | output | `ShotBlocker` name: `NONE`, `OUT_OF_RANGE`, `ROBOT_SPEED`, `ROBOT_ACCELERATION`, `FLYWHEEL`, `HOOD`, `AIM`, `SETTLING` |
+| `Aiming/Conditions/AimErrorRadians`, `AimToleranceRadians` | output | rad, wrapped aim error and the distance-scaled tolerance |
+| `Aiming/Conditions/RobotSpeedMetersPerSec`, `RobotAccelerationMetersPerSecSq` | output | m/s, m/s² |
+
 ## LEDs and rumble
 
 Recorded every loop by `AdvantageKitLedRecorder` (`feedback/led/AdvantageKitLedRecorder.java:31`)
