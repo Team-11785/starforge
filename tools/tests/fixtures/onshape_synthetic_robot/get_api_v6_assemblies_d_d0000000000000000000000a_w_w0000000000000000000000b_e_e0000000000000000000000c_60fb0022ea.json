@@ -1,0 +1,852 @@
+{
+  "parts": [],
+  "rootAssembly": {
+    "documentId": "d0000000000000000000000a",
+    "documentMicroversion": "m0000000000000000000000e",
+    "elementId": "e0000000000000000000000c",
+    "features": [
+      {
+        "featureData": {
+          "mateType": "FASTENED",
+          "matedEntities": [
+            {
+              "matedCS": {
+                "origin": [
+                  0,
+                  0,
+                  0
+                ],
+                "xAxis": [
+                  1,
+                  0,
+                  0
+                ],
+                "yAxis": [
+                  0,
+                  1,
+                  0
+                ],
+                "zAxis": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "matedOccurrence": [
+                "i_frame"
+              ]
+            },
+            {
+              "matedCS": {
+                "origin": [
+                  0,
+                  0,
+                  0
+                ],
+                "xAxis": [
+                  1,
+                  0,
+                  0
+                ],
+                "yAxis": [
+                  0,
+                  1,
+                  0
+                ],
+                "zAxis": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "matedOccurrence": [
+                "i_intake"
+              ]
+            }
+          ],
+          "name": "Intake mount"
+        },
+        "featureType": "mate",
+        "id": "M1",
+        "suppressed": false
+      },
+      {
+        "featureData": {
+          "mateType": "SLIDER",
+          "matedEntities": [
+            {
+              "matedCS": {
+                "origin": [
+                  0.1,
+                  0,
+                  0.05
+                ],
+                "xAxis": [
+                  1,
+                  0,
+                  0
+                ],
+                "yAxis": [
+                  0,
+                  1,
+                  0
+                ],
+                "zAxis": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "matedOccurrence": [
+                "i_frame"
+              ]
+            },
+            {
+              "matedCS": {
+                "origin": [
+                  0,
+                  0,
+                  0
+                ],
+                "xAxis": [
+                  1,
+                  0,
+                  0
+                ],
+                "yAxis": [
+                  0,
+                  1,
+                  0
+                ],
+                "zAxis": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "matedOccurrence": [
+                "i_stage1"
+              ]
+            }
+          ],
+          "name": "Elevator"
+        },
+        "featureType": "mate",
+        "id": "M2",
+        "suppressed": false
+      },
+      {
+        "featureData": {
+          "mateType": "SLIDER",
+          "matedEntities": [
+            {
+              "matedCS": {
+                "origin": [
+                  0,
+                  0,
+                  0.05
+                ],
+                "xAxis": [
+                  1,
+                  0,
+                  0
+                ],
+                "yAxis": [
+                  0,
+                  1,
+                  0
+                ],
+                "zAxis": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "matedOccurrence": [
+                "i_stage1"
+              ]
+            },
+            {
+              "matedCS": {
+                "origin": [
+                  0,
+                  0,
+                  0
+                ],
+                "xAxis": [
+                  1,
+                  0,
+                  0
+                ],
+                "yAxis": [
+                  0,
+                  1,
+                  0
+                ],
+                "zAxis": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "matedOccurrence": [
+                "i_carriage"
+              ]
+            }
+          ],
+          "name": "Elevator stage 2"
+        },
+        "featureType": "mate",
+        "id": "M3",
+        "suppressed": false
+      },
+      {
+        "featureData": {
+          "mateType": "REVOLUTE",
+          "matedEntities": [
+            {
+              "matedCS": {
+                "origin": [
+                  0.05,
+                  0,
+                  0.3
+                ],
+                "xAxis": [
+                  1,
+                  0,
+                  0
+                ],
+                "yAxis": [
+                  0,
+                  0,
+                  -1
+                ],
+                "zAxis": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "matedOccurrence": [
+                "i_carriage"
+              ]
+            },
+            {
+              "matedCS": {
+                "origin": [
+                  0,
+                  0,
+                  0
+                ],
+                "xAxis": [
+                  1,
+                  0,
+                  0
+                ],
+                "yAxis": [
+                  0,
+                  0,
+                  -1
+                ],
+                "zAxis": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "matedOccurrence": [
+                "i_wrist"
+              ]
+            }
+          ],
+          "name": "Wrist"
+        },
+        "featureType": "mate",
+        "id": "M4",
+        "suppressed": false
+      },
+      {
+        "featureData": {
+          "mateType": "FASTENED",
+          "matedEntities": [
+            {
+              "matedCS": {
+                "origin": [
+                  0.2,
+                  0,
+                  0
+                ],
+                "xAxis": [
+                  1,
+                  0,
+                  0
+                ],
+                "yAxis": [
+                  0,
+                  1,
+                  0
+                ],
+                "zAxis": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "matedOccurrence": [
+                "i_wrist"
+              ]
+            },
+            {
+              "matedCS": {
+                "origin": [
+                  0,
+                  0,
+                  0
+                ],
+                "xAxis": [
+                  1,
+                  0,
+                  0
+                ],
+                "yAxis": [
+                  0,
+                  1,
+                  0
+                ],
+                "zAxis": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "matedOccurrence": [
+                "i_roller"
+              ]
+            }
+          ],
+          "name": "Roller mount"
+        },
+        "featureType": "mate",
+        "id": "M5",
+        "suppressed": false
+      },
+      {
+        "featureData": {
+          "mateType": "REVOLUTE",
+          "matedEntities": [
+            {
+              "matedCS": {
+                "origin": [
+                  -0.2,
+                  0,
+                  0.3
+                ],
+                "xAxis": [
+                  1,
+                  0,
+                  0
+                ],
+                "yAxis": [
+                  0,
+                  1,
+                  0
+                ],
+                "zAxis": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "matedOccurrence": [
+                "i_frame"
+              ]
+            },
+            {
+              "matedCS": {
+                "origin": [
+                  0,
+                  0,
+                  0
+                ],
+                "xAxis": [
+                  1,
+                  0,
+                  0
+                ],
+                "yAxis": [
+                  0,
+                  1,
+                  0
+                ],
+                "zAxis": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "matedOccurrence": [
+                "i_turret",
+                "i_ring"
+              ]
+            }
+          ],
+          "name": "Turret"
+        },
+        "featureType": "mate",
+        "id": "M6",
+        "suppressed": false
+      },
+      {
+        "featureData": {
+          "mateType": "BALL",
+          "matedEntities": [
+            {
+              "matedCS": {
+                "origin": [
+                  0,
+                  0.2,
+                  0.2
+                ],
+                "xAxis": [
+                  1,
+                  0,
+                  0
+                ],
+                "yAxis": [
+                  0,
+                  1,
+                  0
+                ],
+                "zAxis": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "matedOccurrence": [
+                "i_frame"
+              ]
+            },
+            {
+              "matedCS": {
+                "origin": [
+                  0,
+                  0,
+                  0
+                ],
+                "xAxis": [
+                  1,
+                  0,
+                  0
+                ],
+                "yAxis": [
+                  0,
+                  1,
+                  0
+                ],
+                "zAxis": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "matedOccurrence": [
+                "i_shock"
+              ]
+            }
+          ],
+          "name": "Gas shock"
+        },
+        "featureType": "mate",
+        "id": "M7",
+        "suppressed": false
+      }
+    ],
+    "fullConfiguration": "default",
+    "instances": [
+      {
+        "configuration": "default",
+        "documentId": "d0000000000000000000000a",
+        "documentMicroversion": "m0000000000000000000000e",
+        "elementId": "e0000000000000000000000d",
+        "fullConfiguration": "default",
+        "id": "i_frame",
+        "name": "Frame",
+        "partId": "JHA",
+        "suppressed": false,
+        "type": "Part"
+      },
+      {
+        "configuration": "default",
+        "documentId": "d0000000000000000000000a",
+        "documentMicroversion": "m0000000000000000000000e",
+        "elementId": "e0000000000000000000000d",
+        "fullConfiguration": "default",
+        "id": "i_intake",
+        "name": "Intake",
+        "partId": "JHB",
+        "suppressed": false,
+        "type": "Part"
+      },
+      {
+        "configuration": "default",
+        "documentId": "d0000000000000000000000a",
+        "documentMicroversion": "m0000000000000000000000e",
+        "elementId": "e0000000000000000000000d",
+        "fullConfiguration": "default",
+        "id": "i_shock",
+        "name": "Shock",
+        "partId": "JHC",
+        "suppressed": false,
+        "type": "Part"
+      },
+      {
+        "configuration": "default",
+        "documentId": "d0000000000000000000000a",
+        "documentMicroversion": "m0000000000000000000000e",
+        "elementId": "e0000000000000000000000d",
+        "fullConfiguration": "default",
+        "id": "i_stage1",
+        "name": "Stage 1",
+        "partId": "JHD",
+        "suppressed": false,
+        "type": "Part"
+      },
+      {
+        "configuration": "default",
+        "documentId": "d0000000000000000000000a",
+        "documentMicroversion": "m0000000000000000000000e",
+        "elementId": "e0000000000000000000000d",
+        "fullConfiguration": "default",
+        "id": "i_carriage",
+        "name": "Carriage",
+        "partId": "JHE",
+        "suppressed": false,
+        "type": "Part"
+      },
+      {
+        "configuration": "default",
+        "documentId": "d0000000000000000000000a",
+        "documentMicroversion": "m0000000000000000000000e",
+        "elementId": "e0000000000000000000000d",
+        "fullConfiguration": "default",
+        "id": "i_wrist",
+        "name": "Wrist",
+        "partId": "JHF",
+        "suppressed": false,
+        "type": "Part"
+      },
+      {
+        "configuration": "default",
+        "documentId": "d0000000000000000000000a",
+        "documentMicroversion": "m0000000000000000000000e",
+        "elementId": "e0000000000000000000000d",
+        "fullConfiguration": "default",
+        "id": "i_roller",
+        "name": "Wrist roller",
+        "partId": "JHG",
+        "suppressed": false,
+        "type": "Part"
+      },
+      {
+        "configuration": "default",
+        "documentId": "d0000000000000000000000a",
+        "documentMicroversion": "m0000000000000000000000e",
+        "elementId": "e0000000000000000000000f",
+        "fullConfiguration": "default",
+        "id": "i_turret",
+        "name": "Turret assy",
+        "suppressed": false,
+        "type": "Assembly"
+      }
+    ],
+    "occurrences": [
+      {
+        "fixed": true,
+        "hidden": false,
+        "path": [
+          "i_frame"
+        ],
+        "transform": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "fixed": false,
+        "hidden": false,
+        "path": [
+          "i_intake"
+        ],
+        "transform": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "fixed": false,
+        "hidden": false,
+        "path": [
+          "i_shock"
+        ],
+        "transform": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0.2,
+          0,
+          0,
+          1,
+          0.2,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "fixed": false,
+        "hidden": false,
+        "path": [
+          "i_stage1"
+        ],
+        "transform": [
+          1,
+          0,
+          0,
+          0.1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0.05,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "fixed": false,
+        "hidden": false,
+        "path": [
+          "i_carriage"
+        ],
+        "transform": [
+          1,
+          0,
+          0,
+          0.1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0.1,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "fixed": false,
+        "hidden": false,
+        "path": [
+          "i_wrist"
+        ],
+        "transform": [
+          1,
+          0,
+          0,
+          0.15,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0.4,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "fixed": false,
+        "hidden": false,
+        "path": [
+          "i_roller"
+        ],
+        "transform": [
+          1,
+          0,
+          0,
+          0.35,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0.4,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "fixed": false,
+        "path": [
+          "i_turret"
+        ],
+        "transform": [
+          1,
+          0,
+          0,
+          -0.2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0.3,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "fixed": false,
+        "hidden": false,
+        "path": [
+          "i_turret",
+          "i_ring"
+        ],
+        "transform": [
+          1,
+          0,
+          0,
+          -0.2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0.3,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "fixed": false,
+        "hidden": false,
+        "path": [
+          "i_turret",
+          "i_plate"
+        ],
+        "transform": [
+          1,
+          0,
+          0,
+          -0.2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0.35,
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "subAssemblies": [
+    {
+      "documentId": "d0000000000000000000000a",
+      "documentMicroversion": "m0000000000000000000000e",
+      "elementId": "e0000000000000000000000f",
+      "features": [],
+      "fullConfiguration": "default",
+      "instances": [
+        {
+          "configuration": "default",
+          "documentId": "d0000000000000000000000a",
+          "documentMicroversion": "m0000000000000000000000e",
+          "elementId": "e0000000000000000000000d",
+          "fullConfiguration": "default",
+          "id": "i_ring",
+          "name": "Turret ring",
+          "partId": "JHH",
+          "suppressed": false,
+          "type": "Part"
+        },
+        {
+          "configuration": "default",
+          "documentId": "d0000000000000000000000a",
+          "documentMicroversion": "m0000000000000000000000e",
+          "elementId": "e0000000000000000000000d",
+          "fullConfiguration": "default",
+          "id": "i_plate",
+          "name": "Turret plate",
+          "partId": "JHI",
+          "suppressed": false,
+          "type": "Part"
+        }
+      ]
+    }
+  ]
+}

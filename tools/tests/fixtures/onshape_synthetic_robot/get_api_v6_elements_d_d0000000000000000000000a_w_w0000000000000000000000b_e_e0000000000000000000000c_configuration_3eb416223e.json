@@ -1,0 +1,38 @@
+{
+  "configurationParameters": [
+    {
+      "btType": "BTMConfigurationParameterQuantity-1826",
+      "parameterId": "p_wrist",
+      "parameterName": "ratio_wrist",
+      "quantityType": "REAL",
+      "rangeAndDefault": {
+        "btType": "BTQuantityRange-181",
+        "defaultValue": 30.0,
+        "maxValue": 200,
+        "minValue": 1,
+        "units": ""
+      }
+    },
+    {
+      "btType": "BTMConfigurationParameterQuantity-1826",
+      "parameterId": "p_elevator",
+      "parameterName": "ratio_elevator",
+      "quantityType": "REAL",
+      "rangeAndDefault": {
+        "btType": "BTQuantityRange-181",
+        "defaultValue": 4.0,
+        "maxValue": 200,
+        "minValue": 1,
+        "units": ""
+      }
+    }
+  ],
+  "currentConfiguration": [
+    {
+      "btType": "BTMParameterQuantity-147",
+      "expression": "5",
+      "parameterId": "p_elevator",
+      "value": 5.0
+    }
+  ]
+}
