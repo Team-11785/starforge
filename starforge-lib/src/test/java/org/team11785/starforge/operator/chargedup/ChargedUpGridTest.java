@@ -4,8 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.math.geometry.Pose2d;
+import java.io.IOException;
+import java.io.InputStream;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.operator.OperatorTarget;
 import org.team11785.starforge.operator.TargetGrid;
@@ -16,6 +19,7 @@ class ChargedUpGridTest {
   private static final int TARGETS = 27;
   private static final int CUBE_TAG = 7;
   private static final int MIDDLE_COLUMN = 4;
+  private static final String GOLDEN_JSON = "charged-up-grid.json";
 
   private final AprilTagFieldLayout layout = ChargedUpGrid.fieldLayout();
   private final TargetGrid grid = ChargedUpGrid.build(layout);
@@ -55,6 +59,19 @@ class ChargedUpGridTest {
           target(column - 1, ChargedUpGrid.HIGH_ROW).bluePose().getY()
               - target(column, ChargedUpGrid.HIGH_ROW).bluePose().getY();
       assertEquals(ChargedUpGrid.COLUMN_SPACING_METERS, step, EPSILON);
+    }
+  }
+
+  /**
+   * The checked-in JSON is what the app's tests read and what page 26 shows. If this fails after a
+   * deliberate change, rewrite the file from {@code TargetGridJson.write(ChargedUpGrid.build())}
+   * and copy it to the app.
+   */
+  @Test
+  void jsonMatchesTheCheckedInExample() throws IOException {
+    ObjectMapper mapper = new ObjectMapper();
+    try (InputStream golden = getClass().getResourceAsStream(GOLDEN_JSON)) {
+      assertEquals(mapper.readTree(golden), mapper.readTree(TargetGridJson.write(grid)));
     }
   }
 

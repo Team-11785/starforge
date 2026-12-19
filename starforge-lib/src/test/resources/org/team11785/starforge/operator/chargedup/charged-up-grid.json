@@ -1,0 +1,379 @@
+{
+  "format": 1,
+  "name": "ChargedUp2023",
+  "columns": 9,
+  "rows": 3,
+  "mirroredForRed": true,
+  "pieces": [
+    {
+      "id": "Cone",
+      "color": "#FFC800"
+    },
+    {
+      "id": "Cube",
+      "color": "#8000FF"
+    }
+  ],
+  "targets": [
+    {
+      "id": "C1-Hybrid",
+      "column": 0,
+      "row": 0,
+      "group": "Left",
+      "pieces": [
+        "Cone",
+        "Cube"
+      ],
+      "x": 1.82795,
+      "y": 4.983226,
+      "headingDegrees": 180.0,
+      "state": "Hybrid"
+    },
+    {
+      "id": "C1-Mid",
+      "column": 0,
+      "row": 1,
+      "group": "Left",
+      "pieces": [
+        "Cone"
+      ],
+      "x": 1.82795,
+      "y": 4.983226,
+      "headingDegrees": 180.0,
+      "state": "ConeMid"
+    },
+    {
+      "id": "C1-High",
+      "column": 0,
+      "row": 2,
+      "group": "Left",
+      "pieces": [
+        "Cone"
+      ],
+      "x": 1.82795,
+      "y": 4.983226,
+      "headingDegrees": 180.0,
+      "state": "ConeHigh"
+    },
+    {
+      "id": "C2-Hybrid",
+      "column": 1,
+      "row": 0,
+      "group": "Left",
+      "pieces": [
+        "Cone",
+        "Cube"
+      ],
+      "x": 1.82795,
+      "y": 4.424426,
+      "headingDegrees": 180.0,
+      "state": "Hybrid"
+    },
+    {
+      "id": "C2-Mid",
+      "column": 1,
+      "row": 1,
+      "group": "Left",
+      "pieces": [
+        "Cube"
+      ],
+      "x": 1.82795,
+      "y": 4.424426,
+      "headingDegrees": 180.0,
+      "state": "CubeMid"
+    },
+    {
+      "id": "C2-High",
+      "column": 1,
+      "row": 2,
+      "group": "Left",
+      "pieces": [
+        "Cube"
+      ],
+      "x": 1.82795,
+      "y": 4.424426,
+      "headingDegrees": 180.0,
+      "state": "CubeHigh"
+    },
+    {
+      "id": "C3-Hybrid",
+      "column": 2,
+      "row": 0,
+      "group": "Left",
+      "pieces": [
+        "Cone",
+        "Cube"
+      ],
+      "x": 1.82795,
+      "y": 3.8656260000000007,
+      "headingDegrees": 180.0,
+      "state": "Hybrid"
+    },
+    {
+      "id": "C3-Mid",
+      "column": 2,
+      "row": 1,
+      "group": "Left",
+      "pieces": [
+        "Cone"
+      ],
+      "x": 1.82795,
+      "y": 3.8656260000000007,
+      "headingDegrees": 180.0,
+      "state": "ConeMid"
+    },
+    {
+      "id": "C3-High",
+      "column": 2,
+      "row": 2,
+      "group": "Left",
+      "pieces": [
+        "Cone"
+      ],
+      "x": 1.82795,
+      "y": 3.8656260000000007,
+      "headingDegrees": 180.0,
+      "state": "ConeHigh"
+    },
+    {
+      "id": "C4-Hybrid",
+      "column": 3,
+      "row": 0,
+      "group": "Coop",
+      "pieces": [
+        "Cone",
+        "Cube"
+      ],
+      "x": 1.82795,
+      "y": 3.306826,
+      "headingDegrees": 180.0,
+      "state": "Hybrid"
+    },
+    {
+      "id": "C4-Mid",
+      "column": 3,
+      "row": 1,
+      "group": "Coop",
+      "pieces": [
+        "Cone"
+      ],
+      "x": 1.82795,
+      "y": 3.306826,
+      "headingDegrees": 180.0,
+      "state": "ConeMid"
+    },
+    {
+      "id": "C4-High",
+      "column": 3,
+      "row": 2,
+      "group": "Coop",
+      "pieces": [
+        "Cone"
+      ],
+      "x": 1.82795,
+      "y": 3.306826,
+      "headingDegrees": 180.0,
+      "state": "ConeHigh"
+    },
+    {
+      "id": "C5-Hybrid",
+      "column": 4,
+      "row": 0,
+      "group": "Coop",
+      "pieces": [
+        "Cone",
+        "Cube"
+      ],
+      "x": 1.82795,
+      "y": 2.748026,
+      "headingDegrees": 180.0,
+      "state": "Hybrid"
+    },
+    {
+      "id": "C5-Mid",
+      "column": 4,
+      "row": 1,
+      "group": "Coop",
+      "pieces": [
+        "Cube"
+      ],
+      "x": 1.82795,
+      "y": 2.748026,
+      "headingDegrees": 180.0,
+      "state": "CubeMid"
+    },
+    {
+      "id": "C5-High",
+      "column": 4,
+      "row": 2,
+      "group": "Coop",
+      "pieces": [
+        "Cube"
+      ],
+      "x": 1.82795,
+      "y": 2.748026,
+      "headingDegrees": 180.0,
+      "state": "CubeHigh"
+    },
+    {
+      "id": "C6-Hybrid",
+      "column": 5,
+      "row": 0,
+      "group": "Coop",
+      "pieces": [
+        "Cone",
+        "Cube"
+      ],
+      "x": 1.82795,
+      "y": 2.1892259999999997,
+      "headingDegrees": 180.0,
+      "state": "Hybrid"
+    },
+    {
+      "id": "C6-Mid",
+      "column": 5,
+      "row": 1,
+      "group": "Coop",
+      "pieces": [
+        "Cone"
+      ],
+      "x": 1.82795,
+      "y": 2.1892259999999997,
+      "headingDegrees": 180.0,
+      "state": "ConeMid"
+    },
+    {
+      "id": "C6-High",
+      "column": 5,
+      "row": 2,
+      "group": "Coop",
+      "pieces": [
+        "Cone"
+      ],
+      "x": 1.82795,
+      "y": 2.1892259999999997,
+      "headingDegrees": 180.0,
+      "state": "ConeHigh"
+    },
+    {
+      "id": "C7-Hybrid",
+      "column": 6,
+      "row": 0,
+      "group": "Right",
+      "pieces": [
+        "Cone",
+        "Cube"
+      ],
+      "x": 1.82795,
+      "y": 1.630426,
+      "headingDegrees": 180.0,
+      "state": "Hybrid"
+    },
+    {
+      "id": "C7-Mid",
+      "column": 6,
+      "row": 1,
+      "group": "Right",
+      "pieces": [
+        "Cone"
+      ],
+      "x": 1.82795,
+      "y": 1.630426,
+      "headingDegrees": 180.0,
+      "state": "ConeMid"
+    },
+    {
+      "id": "C7-High",
+      "column": 6,
+      "row": 2,
+      "group": "Right",
+      "pieces": [
+        "Cone"
+      ],
+      "x": 1.82795,
+      "y": 1.630426,
+      "headingDegrees": 180.0,
+      "state": "ConeHigh"
+    },
+    {
+      "id": "C8-Hybrid",
+      "column": 7,
+      "row": 0,
+      "group": "Right",
+      "pieces": [
+        "Cone",
+        "Cube"
+      ],
+      "x": 1.82795,
+      "y": 1.071626,
+      "headingDegrees": 180.0,
+      "state": "Hybrid"
+    },
+    {
+      "id": "C8-Mid",
+      "column": 7,
+      "row": 1,
+      "group": "Right",
+      "pieces": [
+        "Cube"
+      ],
+      "x": 1.82795,
+      "y": 1.071626,
+      "headingDegrees": 180.0,
+      "state": "CubeMid"
+    },
+    {
+      "id": "C8-High",
+      "column": 7,
+      "row": 2,
+      "group": "Right",
+      "pieces": [
+        "Cube"
+      ],
+      "x": 1.82795,
+      "y": 1.071626,
+      "headingDegrees": 180.0,
+      "state": "CubeHigh"
+    },
+    {
+      "id": "C9-Hybrid",
+      "column": 8,
+      "row": 0,
+      "group": "Right",
+      "pieces": [
+        "Cone",
+        "Cube"
+      ],
+      "x": 1.82795,
+      "y": 0.512826,
+      "headingDegrees": 180.0,
+      "state": "Hybrid"
+    },
+    {
+      "id": "C9-Mid",
+      "column": 8,
+      "row": 1,
+      "group": "Right",
+      "pieces": [
+        "Cone"
+      ],
+      "x": 1.82795,
+      "y": 0.512826,
+      "headingDegrees": 180.0,
+      "state": "ConeMid"
+    },
+    {
+      "id": "C9-High",
+      "column": 8,
+      "row": 2,
+      "group": "Right",
+      "pieces": [
+        "Cone"
+      ],
+      "x": 1.82795,
+      "y": 0.512826,
+      "headingDegrees": 180.0,
+      "state": "ConeHigh"
+    }
+  ]
+}
