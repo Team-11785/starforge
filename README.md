@@ -1,12 +1,36 @@
 # Starforge
 
-Starforge is FRC team 11785 Orion's robot-code suite: a pure-Java library of tested,
-robot-independent building blocks (`starforge-lib/`), and Python log tools (`tools/`, the
-`starforge` command: `fit`, `track`, `twin`, `saveback`, `keys`, `graph`, and the sim tooling `ds`,
-`sim-run`, `replay-check`, `sim-check`). Its first user is the Orion swerve robot.
+**Tested building blocks and tools for FRC robot code, from FRC team 11785 Orion.**
 
-**Read the Book of Starforge** for everything else: start at [`docs/index.md`](docs/index.md), or
-build the site (below). AI agents: read [`CLAUDE.md`](CLAUDE.md) first.
+📖 **The Book of Starforge (docs): https://team-11785.github.io/starforge/**
+
+Starforge lets a team go from robot CAD to a tuned robot that is verified in simulation, and keeps
+what works in sim working on the real robot. Every season you write only what is new about the
+game (mechanism numbers, superstructure states, scoring positions, autos); everything else is a
+tested library part.
+
+| Part | What it gives you |
+| --- | --- |
+| Drive | Swerve on CTRE (Tuner X adapter) or REV (MAXSwerve), heading chain (Pigeon 2, T265, encoders), drive-to-pose, align assist |
+| Mechanisms | Elevator (staged), pivot, roller, flywheel, turret, each with real, sim and replay IO, homing and live tuning |
+| Coordination | Superstructure: states, a state graph with safety rules, boot homing |
+| Sensing | AprilTag vision (Limelight, PhotonVision) with rejection rules, distance sensors, encoders, limit switches |
+| Scoring | Shot maps, shoot-on-the-move, a ready-to-shoot gate; operator target grid and an Android operator app |
+| Feedback | LEDs (CANdle, addressable strip, Blinkin) and rumble through one priority arbiter |
+| Simulation | Physics for every mechanism, maple-sim field and game pieces, a day-1 field for a new game |
+| Tools | `starforge` CLI: `fit`, `track`, `twin`, `saveback`, `graph`, `shotmap`, scripted sim and replay checks |
+
+Everything runs the same code on the robot, in sim and in AdvantageKit replay.
+
+## Status: v0.9, complete in simulation
+
+Starforge is proven in simulation, not yet on a real robot. Its proof robot is **Manta**, FRC 6328's
+2025 robot rebuilt in sim entirely on the library: step tests, an L4 auto, floor intake,
+superstructure, align, vision and LEDs all pass, and replay matches exactly. The
+[test record](https://team-11785.github.io/starforge/29-test-record.html) lists what ran on which
+robot at which level. v1.0 follows the first robot day on Orion.
+
+AI agents: read [`CLAUDE.md`](CLAUDE.md) first.
 
 | Path | What it is |
 | --- | --- |
@@ -95,3 +119,8 @@ docs/build-site.sh                           # site/ with the Javadoc in site/ap
 python3 -I tools/book_markdown.py            # build/Book_of_Starforge.md
 .docs-venv/bin/python tools/book_html.py     # build/Book_of_Starforge.html (one file, works offline)
 ```
+
+## License
+
+Swerve and odometry code adapted from AdvantageKit's templates is under its BSD license
+([`AdvantageKit-License.md`](AdvantageKit-License.md)); those files keep its header.
