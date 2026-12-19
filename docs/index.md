@@ -54,12 +54,13 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | 13 | [Java API](13-java-api.md) | The generated Javadoc reference and how it is built |
 | 14 | [For AI agents](14-for-ai-agents.md) | The `CLAUDE.md` rules: commands, coding rules, traps, how to verify, commit style |
 
-### Reference (pages 15-16)
+### Reference (pages 15, 16 and 29)
 
 | # | Page | Covers |
 | --- | --- | --- |
 | 15 | [Glossary](15-glossary.md) | FRC, controls and sim terms |
 | 16 | [Open questions](16-open-questions.md) | What is unknown, unmeasured or undecided, with what would answer it |
+| 29 | [Test record](29-test-record.md) | What ran on which robot (Manta, Orion, template) at which level: unit, sim, replay, hardware |
 
 ### Appendices: full reference tables (pages 17-20)
 

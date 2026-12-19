@@ -92,6 +92,7 @@ nav:
   - Reference:
       - 15. Glossary: 15-glossary.md
       - 16. Open questions: 16-open-questions.md
+      - 29. Test record: 29-test-record.md
   - Appendices:
       - A. Config records: 17-appendix-config-records.md
       - B. Logged keys: 18-appendix-logged-keys.md
