@@ -11,9 +11,10 @@ java {
 }
 
 /**
- * WPILib, AdvantageKit, Phoenix 6, maple-sim, PathPlannerLib, Studica and PhotonLib are compileOnly: every
- * robot project already has them through GradleRIO and its vendordeps, so the robot's own versions
- * are the ones that run. Versions match the Orion robot's vendordeps.
+ * WPILib, AdvantageKit, Phoenix 6, REVLib, maple-sim, PathPlannerLib, Studica and PhotonLib are
+ * compileOnly: every robot project already has them through GradleRIO and its vendordeps, so the
+ * robot's own versions are the ones that run. Versions match the Orion robot's vendordeps; REVLib
+ * matches REV's 2026 vendordep (REVLib-2026.json), the release built for WPILib 2026.
  */
 dependencies {
     compileOnly "edu.wpi.first.wpimath:wpimath-java:$wpilibVersion"
@@ -29,6 +30,7 @@ dependencies {
     compileOnly "org.photonvision:photontargeting-java:$photonlibVersion"
     compileOnly "org.littletonrobotics.akit:akit-java:$advantageKitVersion"
     compileOnly "com.ctre.phoenix6:wpiapi-java:$phoenix6Version"
+    compileOnly "com.revrobotics.frc:REVLib-java:$revlibVersion"
     compileOnly "org.ironmaple:maplesim-java:$mapleSimVersion"
     compileOnly "org.dyn4j:dyn4j:$dyn4jVersion"
     compileOnly "com.pathplanner.lib:PathplannerLib-java:$pathplannerVersion"
@@ -46,6 +48,7 @@ dependencies {
     testImplementation "edu.wpi.first.apriltag:apriltag-java:$wpilibVersion"
     testImplementation "org.ejml:ejml-simple:$ejmlVersion"
     testImplementation "com.ctre.phoenix6:wpiapi-java:$phoenix6Version"
+    testImplementation "com.revrobotics.frc:REVLib-java:$revlibVersion"
     testImplementation "us.hebi.quickbuf:quickbuf-runtime:$quickbufVersion"
     testImplementation "com.fasterxml.jackson.core:jackson-annotations:$jacksonVersion"
     testImplementation "org.junit.jupiter:junit-jupiter:$junitVersion"
