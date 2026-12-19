@@ -75,17 +75,25 @@ check, D15). A single absolute encoder cannot tell the turns of a wrap wider tha
 [page 16](16-open-questions.md#aim-and-shoot).
 
 ```java
+static final double TURRET_INERTIA_KG_METERS_SQUARED = 0.15;
+static final double WRAP_RADIANS = Math.toRadians(270);
+static final double START_ANGLE_RADIANS = 0.0;
+static final double AT_GOAL_TOLERANCE_RADIANS = Math.toRadians(1.0);
+static final double TRACKING_WINDOW_RADIANS = Math.toRadians(20.0);
+static final double ZERO_IS_ROBOT_FORWARD_RADIANS = 0.0;
+
 TurretConfig turretConfig =
     new TurretConfig(
         "Turret",
         new MotorGroupConfig(CanMotorIds.single("rio", 30), gearbox, false, true, limits),
-        0.15,                                         // kg·m², turret + shooter
-        new SoftLimits(-Math.toRadians(270), Math.toRadians(270)),
-        0.0,                                          // starts facing forward
-        Math.toRadians(1.0),                          // at-goal tolerance
-        Math.toRadians(20.0),                         // tracking window
-        0.0,                                          // turret 0 = robot forward
-        FeedforwardFromModel.flywheel(gearbox, 0.15).withFeedback(60.0, 2.0, 0.0),
+        TURRET_INERTIA_KG_METERS_SQUARED,
+        new SoftLimits(-WRAP_RADIANS, WRAP_RADIANS),
+        START_ANGLE_RADIANS,
+        AT_GOAL_TOLERANCE_RADIANS,
+        TRACKING_WINDOW_RADIANS,
+        ZERO_IS_ROBOT_FORWARD_RADIANS,
+        FeedforwardFromModel.flywheel(gearbox, TURRET_INERTIA_KG_METERS_SQUARED)
+            .withFeedback(60.0, 2.0, 0.0),
         new MotionConstraints(10.0, 60.0, 0.0, ProfileShape.TRAPEZOID));
 Turret turret = new Turret(turretConfig, new TurretIOTalonFX(turretConfig, phoenix));
 ```
@@ -211,15 +219,23 @@ not wait for a tolerance the turret cannot hold. `ReadyToShootGateTest` covers e
 debounce.
 
 ```java
+static final double FLYWHEEL_TOLERANCE_RAD_PER_SEC = 8.0;
+static final double HOOD_TOLERANCE_RADIANS = Math.toRadians(1.0);
+static final double TARGET_RADIUS_FRACTION = 0.5;
+static final double AIM_TOLERANCE_FLOOR_RADIANS = Math.toRadians(0.5);
+static final double MAX_ROBOT_SPEED_METERS_PER_SEC = 3.0;
+static final double MAX_ROBOT_ACCEL_METERS_PER_SEC_SQ = 4.0;
+static final double DEBOUNCE_SECONDS = 0.1;
+
 ReadyGateSettings gate =
     new ReadyGateSettings(
-        8.0,                  // flywheel rad/s
-        Math.toRadians(1.0),  // hood
-        0.5,                  // use half the target radius
-        Math.toRadians(0.5),  // aim tolerance floor
-        3.0,                  // max robot speed, m/s
-        4.0,                  // max robot acceleration, m/s²
-        0.1);                 // debounce, s
+        FLYWHEEL_TOLERANCE_RAD_PER_SEC,
+        HOOD_TOLERANCE_RADIANS,
+        TARGET_RADIUS_FRACTION,
+        AIM_TOLERANCE_FLOOR_RADIANS,
+        MAX_ROBOT_SPEED_METERS_PER_SEC,
+        MAX_ROBOT_ACCEL_METERS_PER_SEC_SQ,
+        DEBOUNCE_SECONDS);
 ShootOnTheMove solver =
     new ShootOnTheMove(map, hub, turretOnRobot, VirtualTargetSettings.DEFAULT);
 ShotAimer aimer =
