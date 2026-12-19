@@ -6,6 +6,7 @@ Words used in the code and in this Book, in alphabetical order.
 | --- | --- |
 | **`.wpilog`** | WPILib's binary log format. AdvantageKit writes it; the Starforge tools read it |
 | **Absolute encoder** | An encoder that knows its angle at power-on (duty-cycle, analog, CANcoder). `AbsoluteEncoderIO` |
+| **`adb reverse`** | An Android debug bridge command that makes a port on the phone or pad reach a port on the computer over the USB cable. The operator app's route to the robot ([page 26](26-operator-input-and-apps.md)) |
 | **AdvantageKit (AKit)** | A logging library by team 6328. Logs every input so a match can be replayed. Starforge builds against 26.0.2 |
 | **AdvantageScope** | The app for viewing `.wpilog` files: graphs, 3D robot, mechanism component poses |
 | **Align assist** | The driver translates while the robot aims itself (`AlignAssist`); optionally snapped to a lane (`LaneSnap`) |
@@ -20,6 +21,7 @@ Words used in the code and in this Book, in alphabetical order.
 | **Belt skip** | A belt or chain jumping teeth: the motor turns but the mechanism does not follow, so the rotor encoder drifts. `ExternalPositionSeed` raises an alert |
 | **Blinkin** | REV's LED driver that takes a PWM value and runs a built-in pattern (`BlinkinPattern`) |
 | **Bumper side** | Which side of the robot an intake zone sits on (`IntakeZoneSpec.side`: front, back, left, right) |
+| **Button box** | A board of buttons (Arduino or Pico as a USB HID joystick) on the Driver Station; `OperatorSelectionIOButtonBox` maps its buttons to targets |
 | **CAN / CAN FD** | The wiring bus motor controllers and sensors talk on. CAN FD is the faster version a CANivore supports |
 | **CANdle** | CTRE's CAN LED controller with 8 onboard LEDs and on-device animations; in Phoenix 6 since 2026 |
 | **CANivore** | CTRE's USB-to-CAN FD adapter: a second, faster CAN bus with its own name (the `busName` in `CanMotorIds`) |
@@ -62,6 +64,8 @@ Words used in the code and in this Book, in alphabetical order.
 | **Multi-tag** | A pose solved from two or more tags at once; it has no single-tag ambiguity |
 | **Normally closed (NC)** | A switch whose contact is closed until pressed; a cut wire reads pressed, so it fails safe |
 | **Odometry** | Tracking the robot's position from wheel encoders and the heading |
+| **Operator relay** | `starforge operator-relay`: forwards the operator app's connection from the Driver Station laptop to the robot's NT4 server, bytes unchanged |
+| **Operator selection** | The target and piece the operator chose, logged as inputs so replay sees it (`OperatorSelection`, decision D21) |
 | **Overshoot** | How far a mechanism goes past its target |
 | **Phoenix 6** | CTRE's library for Talon FX, CANcoder, Pigeon 2 and CANivore. Starforge builds against 26.1.2 |
 | **Physics sub-tick** | One step of maple-sim inside a 20 ms robot loop (about 1 ms). The sim steer loop runs once per sub-tick |
@@ -96,6 +100,7 @@ Words used in the code and in this Book, in alphabetical order.
 | **Systemcore** | The new FRC robot controller planned to replace the roboRIO |
 | **T265** | An Intel RealSense tracking camera that reports its own pose. Orion's backup heading source (`T265Trust`) |
 | **Talon FX** | CTRE's motor controller built into Kraken X60 and Falcon 500 motors |
+| **Target grid** | A season's scoring targets as data: id, cell, pieces, blue scoring pose and superstructure state (`TargetGrid`); sent to the app as JSON |
 | **Trapezoid profile** | Speed up at a fixed acceleration, cruise, slow down |
 | **Tuner X / TunerConstants** | CTRE's tuning app and the swerve constants file it generates; `TunerSwerve` reads it |
 | **Twin check** | `starforge twin`: rolls a sim model forward from logged volts and finds where it misses the log |

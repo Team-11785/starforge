@@ -178,6 +178,21 @@ it holds.
 | Change what is logged for LEDs | `feedback/led/AdvantageKitLedRecorder.java` |
 | Rumble the controller | `feedback/rumble/RumbleStatus.java`, `DefaultRumbleStates.java`, `PulseRumble.java`, `GenericHidRumbleOutput.java` |
 
+## Operator input ([page 26](26-operator-input-and-apps.md))
+
+| I want to... | Go to |
+| --- | --- |
+| Describe a season's scoring targets | `operator/TargetGridBuilder.java`, `TargetGrid.java`, `OperatorTarget.java`, `PieceType.java`; example `src/test/java/.../operator/chargedup/ChargedUpGrid.java` |
+| Change the grid JSON the app reads | `operator/TargetGridJson.java` (bump `FORMAT` on a breaking change) |
+| Change how a selection is accepted | `operator/OperatorSelection.java` |
+| Take selections from the app, a script or nothing | `operator/io/OperatorSelectionIONT4.java`, `OperatorSelectionIOSim.java`, `OperatorSelectionIONone.java` |
+| Change the topics shared with the app | `operator/io/OperatorTopics.java` (and the app's `data/OperatorTopics.kt`) |
+| Use a button box | `operator/buttonbox/OperatorSelectionIOButtonBox.java`, `ButtonBoxConfig.java` |
+| Drive to the selected target or go to its state | `operator/SelectedTargetGoal.java`, `SelectedState.java`, `command/AlignAndScoreSelected.java`, `GoToSelectedState.java` |
+| Show the selected piece on the LEDs | `operator/SelectedPieceLeds.java` |
+| Send status back to the app | `operator/status/OperatorStatusPublisher.java`, `OperatorStatusOutputNT4.java` |
+| Forward the app over USB to the robot | `tools/starforge_tools/cli/operator_relay_command.py`, `io/relay/tcp_relay.py` |
+
 ## Tools (Python)
 
 | I want to... | Go to |
@@ -194,6 +209,7 @@ it holds.
 | Check log health (overruns, brownouts) | `tools/logcheck/check_health.py` |
 | Check that replay matches | `starforge replay-check` ([page 5](05-use-the-tools.md#sim-and-replay-checks)): `tools/starforge_tools/analysis/replay/replay_comparison.py` |
 | Drive a sim with a scripted Driver Station | `tools/starforge_tools/io/driverstation/` (`scripted_driver_station.py`, `packet_schedule.py`, `nt4_string_publisher.py`) |
+| Forward the operator app to the robot (`operator-relay`) | `tools/starforge_tools/io/relay/` (`tcp_relay.py`, `adb_reverse.py`, `robot_address.py`) |
 | Run the robot jar headless or in replay | `tools/starforge_tools/io/robotsim/`, `cli/simcheck/sim_session.py` |
 | Add a sim-check criterion kind | `tools/starforge_tools/analysis/simcheck/criterion.py` (see `pose_criterion.py`, `value_criterion.py`), `cli/simcheck/criterion_parsing.py` |
 | Change how the auto run is found | `tools/starforge_tools/analysis/simcheck/auto_window.py` |

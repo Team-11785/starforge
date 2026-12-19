@@ -120,6 +120,22 @@ Shared flags:
 | `replay-check` | `--plan NAME` (default `[replay] plan`), or `--log LOG`, or `--compare REPLAY_LOG` | 0 PASS, 1 replay differs or compared nothing, 2 setup error |
 | `sim-check` | `--stage NAME` (repeatable) | 0 when every stage passes, 1 otherwise, 2 setup error |
 
+## `starforge operator-relay`
+
+Forwards the operator app from the Driver Station laptop to the robot's NetworkTables server
+([page 26](26-operator-input-and-apps.md)). Runs until Ctrl+C.
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--team N` | | the robot is at `10.TE.AM.2` (11785 gives `10.117.85.2`) |
+| `--robot-host HOST` | `localhost` (the sim) | robot address; not with `--team` |
+| `--port N` | `5811` | laptop port the relay listens on (127.0.0.1 only) |
+| `--robot-port N` | `5810` | robot NetworkTables 4 port |
+| `--device-port N` | `5810` | the port the app connects to on the pad, for `adb reverse` |
+| `--no-adb` | off | do not run `adb reverse tcp:<device-port> tcp:<port>` (it is skipped with a message when `adb` is not on PATH) |
+
+Exit code: 0 after Ctrl+C, 2 when the port is taken or the arguments are wrong.
+
 ## `starforge-sim.toml`
 
 ```toml

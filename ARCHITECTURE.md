@@ -122,6 +122,18 @@ org.team11785.starforge
 │   ├── PerimeterFieldMap        one maple-sim border line per wall
 │   ├── NewSeasonArena           SimulatedArena on that map, no game pieces
 │   └── ArenaFactory             strategy: PerimeterArenaFactory (robots add a season factory)
+├── operator             operator input as data and a logged selection (page 26, D21)
+│   ├── TargetGrid, TargetGridBuilder, OperatorTarget, PieceType   the season's targets as data
+│   ├── TargetGridJson           the grid as the app's JSON, written once
+│   ├── OperatorSelection        logged inputs -> accepted target and piece (SensorRefresh)
+│   ├── SelectedTargetGoal, SelectedState, StatesByName   AlignGoal and superstructure state
+│   ├── FilledTargets, SelectedPieceLeds, OperatorTargeting (facade)
+│   ├── io                       strategy: OperatorSelectionIO (NT4, Sim, None); @AutoLog inputs;
+│   │                            SelectionMessage, HeartbeatWatch, OperatorTopics
+│   ├── buttonbox                OperatorSelectionIOButtonBox; ButtonPresses strategy (GenericHID)
+│   ├── status                   OperatorStatusPublisher -> strategy OperatorStatusOutput (NT4);
+│   │                            SuperstructureStatus, HeldPiece
+│   └── command                  AlignAndScoreSelected, GoToSelectedState, MarkSelectedFilled
 ├── runtime
 │   └── RobotMode                REAL / SIM / REPLAY; ROBOT_SIM_MODE=REPLAY is set by starforge replay-check
 ├── superstructure       safe coordination of several mechanisms (page 24)
@@ -252,6 +264,7 @@ starforge_tools
 │   ├── source_files, tracking_baseline
 │   ├── tuned_values             strategy: TunedValueSource (FitJsonSource, KeyValueSource, LogTunableSource)
 │   ├── driverstation            scripted DS: packets on a fixed 10 ms schedule, DsPlan, NT4 chooser publisher
+│   ├── relay                    TcpRelay (operator app -> robot NT4), adb reverse, 10.TE.AM.2 address
 │   └── robotsim                 build the robot jar, run it headless or in replay, find its logs
 ├── analysis              pure math on numpy arrays
 │   ├── resampling, time_window, statistics
@@ -271,7 +284,7 @@ starforge_tools
 │   └── java_literals, unified_diff, tuned_value_naming
 └── cli                   argparse and printing
     ├── command                  strategy: one Command per subcommand (fit, track, saveback, keys, twin, graph,
-    │                            ds, sim-run, replay-check, sim-check)
+    │                            ds, sim-run, replay-check, sim-check, operator-relay)
     ├── simcheck                 starforge-sim.toml loading, SimSession (record and replay), stage runner
     └── table_renderer           strategy: PlainTableRenderer, MarkdownTableRenderer
 ```

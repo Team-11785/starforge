@@ -305,6 +305,23 @@ PASS: sim check
 A new auto adds `[[stages.criteria]]` to the toml, not a new script. A new kind of check is a new
 `Criterion` strategy in `analysis/simcheck/` plus one parser entry.
 
+## `starforge operator-relay`: the operator app over USB
+
+Forwards the operator app's NetworkTables connection from the Driver Station laptop to the robot,
+so a pad on a USB cable reaches the robot with no wireless
+([page 26](26-operator-input-and-apps.md)). It runs `adb reverse tcp:5810 tcp:5811` when `adb` is
+on PATH, then forwards laptop port 5811 to the robot's port 5810, bytes unchanged:
+
+```text
+$ starforge operator-relay --team 11785
+adb reverse: the pad's localhost:5810 -> laptop :5811
+relaying laptop :5811 -> robot 10.117.85.2:5810; Ctrl+C to stop
+app 127.0.0.1:50732 <-> robot 10.117.85.2:5810
+```
+
+Without `--team` it forwards to the sim on `localhost`. Flags are in
+[appendix C](19-appendix-cli-flags.md#starforge-operator-relay).
+
 ## Older scripts
 
 Python 3 only, no packages:

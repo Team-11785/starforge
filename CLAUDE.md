@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repo. People read the same rul
 Starforge (`docs/`, page 14).
 
 **Start here:** `docs/09-code-map.md` (generated) to find files, then read only what you need. The
-Book home is `docs/index.md`; how-tos are pages 3-7, 21 (swerve), 22 (sensors), 23 (LEDs), 24 (superstructure) and 25 (align and vision), internals page 11, open questions page 16.
+Book home is `docs/index.md`; how-tos are pages 3-7, 21 (swerve), 22 (sensors), 23 (LEDs), 24 (superstructure), 25 (align and vision) and 26 (operator input and apps), internals page 11, open questions page 16.
 
 ## What this repo is
 
@@ -13,7 +13,7 @@ robot-independent building blocks (generic elevator, pivot, roller and flywheel 
 / None IO, a 1 kHz simulated motor controller, feedforward from the motor model, step tests, loop
 timing, heading fallback, AprilTag vision with rejection and trust strategies, drive-to-pose). `tools/` is a Python package with the
 `starforge` command (`fit`, `track`, `saveback`, `keys`, `graph`, and the sim tooling every robot shares: `ds`, `sim-run`,
-`replay-check`, `sim-check`) plus one older dependency-free script. The first
+`replay-check`, `sim-check`, and `operator-relay` for the operator app) plus one older dependency-free script. The first
 user is the Orion swerve robot; the repo is private for now.
 
 ## Build and test
@@ -71,6 +71,7 @@ comments, docstrings only for non-obvious constraints; layers depend downward on
 | `.../starforge/feedback/` | LEDs (`led`: arbiter, patterns, AddressableLED / CANdle / Blinkin IO, built-in status states) and controller `rumble`, all through `FeedbackRequest`s |
 | `.../starforge/simulation/gamepiece/` | season-free maple-sim game pieces: intake zone, holder, launcher |
 | `.../starforge/simulation/arena/` | the day-1 field: outer walls from the AprilTag JSON plus game walls, no pieces |
+| `.../starforge/operator/` | operator input: `TargetGrid` (targets as data, JSON for the app), logged `OperatorSelection` (NT4 app, button box, sim script), status back to the app, `AlignAndScoreSelected` |
 | `.../starforge/runtime/` | `RobotMode` (REAL/SIM/REPLAY from `ROBOT_SIM_MODE`) |
 | `starforge-lib/src/test/java/...` | JUnit 5 tests; `mechanism/MantaLikeConfigs.java` holds shared test configs |
 | `tools/starforge_tools/{cli,analysis,source,io}/` | `starforge` command layers |

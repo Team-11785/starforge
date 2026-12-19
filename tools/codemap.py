@@ -20,7 +20,7 @@ STALE_EXIT = 1
 
 TOOLS_PURPOSES = {
     "starforge_tools": "Package root; `__main__` runs the CLI.",
-    "starforge_tools/cli": "argparse and printing: one `Command` per subcommand (fit, track, saveback, keys, graph, ds, sim-run, replay-check, sim-check), table renderers.",
+    "starforge_tools/cli": "argparse and printing: one `Command` per subcommand (fit, track, saveback, keys, graph, ds, sim-run, replay-check, sim-check, operator-relay), table renderers.",
     "starforge_tools/cli/simcheck": "`starforge-sim.toml` loading, `SimSession` (record a DS plan, replay a log) and the sim-check stage runner.",
     "starforge_tools/analysis": "Pure math on numpy arrays: resampling, time windows, statistics.",
     "starforge_tools/analysis/derivatives": "Strategy `DerivativeEstimator`: Savitzky-Golay, central difference.",
@@ -34,6 +34,7 @@ TOOLS_PURPOSES = {
     "starforge_tools/analysis/tracking/differences": "Strategy `DifferenceRule`: linear or wrapped angle.",
     "starforge_tools/io": "Files in and out, no math: .wpilog reader and writer, log keys, baselines.",
     "starforge_tools/io/driverstation": "Scripted Driver Station: DS-socket packets on a fixed 10 ms schedule, plans, NT4 chooser publisher.",
+    "starforge_tools/io/relay": "The operator relay: forward the operator app's NT4 connection to the robot, `adb reverse`, the 10.TE.AM.2 address.",
     "starforge_tools/io/robotsim": "Build the robot jar, run it headless or in replay, find its logs.",
     "starforge_tools/io/tuned_values": "Strategy `TunedValueSource`: fit JSON, log tunables, NAME=VALUE.",
     "starforge_tools/source": "Pure text patching of Java for saveback: patchers, planning, diffs.",

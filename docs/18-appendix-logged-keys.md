@@ -96,6 +96,19 @@ All outputs, logged every loop by `superstructure/AdvantageKitSuperstructureReco
 | `Superstructure/BlockedBy` | string, a rule's name, `Homing:<Name>`, `TimedOut`, `NoPath` or empty |
 | `Superstructure/Homed` | bool, every listed mechanism homed |
 
+## Operator selection (`OperatorSelectionIOInputs`)
+
+Inputs, under the key the robot passes to `AdvantageKitInputsLog` (`Operator/Selection` on
+[page 26](26-operator-input-and-apps.md)). Replay fills them from the log, so the robot's accepted
+targets replay exactly (decision D21).
+
+| Key | Unit / meaning |
+| --- | --- |
+| `<prefix>/SelectedTargetId` | string, the target the source reported this loop (the robot may refuse it) |
+| `<prefix>/PieceType` | string, the piece id |
+| `<prefix>/Sequence` | count, one more for every choice |
+| `<prefix>/Connected` | bool, the app's heartbeat changed in the last 0.5 s, or the button box is plugged in |
+
 ## Live tuning (`LoggedTunableNumbers`)
 
 With `MechanismTuning.live(name, ...)` each number is an AdvantageKit `LoggedNetworkNumber`

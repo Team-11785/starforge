@@ -93,6 +93,26 @@ missing, and what would answer it. When one is answered, move the answer to the 
 - **Perpendicular speed at hand-off.** `DriveToPose` picks up the driver's speed toward the goal;
   the sideways part is dropped at once *(inferred: fine at driver speeds)*.
 
+## Operator input
+
+- **The app has not run on the Autel pad.** It builds (debug APK) and its NT4 client and
+  repository ran against the template sim through the relay (`RobotSimInteropTest`), but nothing
+  ran on the Autel Smart Controller V3 itself: its Android version and whether it allows developer
+  mode, USB debugging and sideloading, whether `adb reverse` works over its USB-C port while it is
+  in controller mode, and whether its screen is readable from the operator's position are all
+  unchecked *(inferred: it is an Android 11 device sold for third-party apps)*. Would answer it: one
+  hour with the pad, a laptop and the template sim, following the app's README.
+- **Is the pad allowed at events?** It contains Wi-Fi, Bluetooth and Autel's SkyLink drone radio.
+  The season's operator-console and wireless rules and the Q&A were not checked for 2026 or 2027.
+  Would answer it: the game manual plus a Q&A question naming the device, before the first event;
+  the button box is the fallback.
+- **Field network latency of the relay.** Forwarding adds one TCP hop on the laptop; not measured.
+  Would answer it: a practice-field log of `/Operator/App/Heartbeat` arrival times.
+- **Filled targets are bookkeeping, not sensing.** `FilledTargets` marks a node after
+  `AlignAndScoreSelected` finishes its action, whether the piece stayed or not.
+- **2023 scoring offsets.** The 13.8 in tag-to-grid-edge distance and the 0.45 m half robot length in
+  `ChargedUpGrid` are from drawings and a made-up robot, not measured *(inferred)*.
+
 ## Design
 
 - **Kotlin trial.** Not decided whether to try Kotlin for the library. Would answer it: measure
@@ -150,6 +170,11 @@ missing, and what would answer it. When one is answered, move the answer to the 
   sim (the template log shows `Tuning T4: Ten Spin Test` selected), and it sends no RTT pings;
   whether a robot server drops it during a long plan is not checked *(inferred: the ntcore 2026
   server only answers pings)*. Would answer it: a 3-minute plan that changes the chooser at the end.
+- **The chooser client stamps values with local time.** The operator app's client had to wait for
+  the NT4 time sync before sending anything: a value stamped ahead of the robot's clock hid every
+  later value ([page 26](26-operator-input-and-apps.md#the-app)). `nt4_string_publisher.py` sends
+  the chooser pick stamped with `time.monotonic_ns()` and no sync. It works for one pick per run;
+  a second pick in the same run may be dropped *(inferred, not tested)*.
 - **Manta still has its own sim scripts.** Orion and the template use the library CLI; Manta was
   being edited elsewhere and keeps the old 20 ms copies until it is switched.
 - **NIS and shot maps** are planned tools ([page 12](12-decisions.md), D6) with no design yet.
