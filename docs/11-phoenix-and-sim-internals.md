@@ -156,8 +156,9 @@ position. A rotor sensor still reads the configured value; a CANcoder pivot read
 
 `SimEnvironment.nominal()` uses `NominalBattery` (always 12 V) and `SimStepping.talonRate()`
 (`SimEnvironment.java:6`). On a robot sim with a battery model, build
-`new SimEnvironment(new RobotControllerBattery(), SimStepping.talonRate())` so motors see the
-sagging voltage.
+`new SimEnvironment(new DrivetrainBattery(), SimStepping.talonRate())`: the mechanisms then see the
+drive's sagging voltage and pull it down themselves (`SimMotorDriver` is an `ElectricalLoad`).
+`RobotControllerBattery` only reads the voltage.
 
 !!! note "Not modelled"
     Motor temperature, CAN latency, backlash and the Talon's jerk. Friction and mismatch are off by

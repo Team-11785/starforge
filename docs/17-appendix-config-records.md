@@ -298,7 +298,7 @@ pivot, or an elevator's carriage), `ElevatorStageComponent(poses, index)`, `Fixe
 
 | Field | Meaning |
 | --- | --- |
-| `battery` | `BatteryVoltage`: `NominalBattery` (12 V) or `RobotControllerBattery` |
+| `battery` | `BatteryVoltage`: `NominalBattery` (12 V), `RobotControllerBattery`, or `DrivetrainBattery` (shared with the simulated drive) |
 | `stepping` | `SimStepping(loopPeriodSeconds, stepsPerLoop)`; `talonRate()` is 0.02 s / 20 |
 
 ### `SimPlantOptions` (`mechanism/sim/`)

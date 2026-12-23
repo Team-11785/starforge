@@ -95,7 +95,7 @@ it holds.
 | --- | --- |
 | Change the simulated motor controller loop | `mechanism/sim/SimMotorDriver.java` |
 | Change the sub-step rate | `mechanism/sim/SimStepping.java` |
-| Change the battery model | `mechanism/sim/BatteryVoltage.java`, `NominalBattery.java`, `RobotControllerBattery.java`, `SimEnvironment.java` |
+| Change the battery model | `mechanism/sim/BatteryVoltage.java`, `NominalBattery.java`, `RobotControllerBattery.java`, `SimEnvironment.java`; `simulation/arena/DrivetrainBattery.java` shares the drive's |
 | Change the current limit model | `mechanism/sim/StatorCurrentClamp.java`, `SupplyCurrentClamp.java` |
 | Change a control mode | `mechanism/sim/ProfiledPositionControl.java`, `VelocityControl.java`, `VoltageControl.java`, `NeutralControl.java` (brake), `CoastControl.java`, `TorqueCurrentControl.java` |
 | Add friction, model mismatch or a boot offset to a sim | `mechanism/sim/SimPlantOptions.java`, `SimFriction.java`, `PlantMismatch.java` |

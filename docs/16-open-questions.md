@@ -105,8 +105,8 @@ accepted, not that they behave.
 - **The batteries.** `SimBattery`'s volts and ohms are typical values, and the drive's 40 A supply limit was
   chosen with them. Would answer it: log voltage and total current in a match, or use a battery tester;
   resistance is the voltage drop divided by the current.
-- **Mechanisms do not load the simulated battery.** Only the swerve motors do, so the sim's lowest voltage is
-  too high when an elevator and the drive move together.
+- **What else draws current.** The simulated battery feeds the drive, the steering and the mechanisms, not the
+  controller, radio, cameras and lights. Would answer it: total current of an enabled robot standing still.
 - **Jerk and the Expo cruise cap are not simulated** (`MotionConstraints.java:9`,
   `ExponentialSetpoints.java:10`).
 - **Pose allocation while moving.** The sim profiles no longer allocate. `ElevatorPoses` and

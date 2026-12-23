@@ -187,7 +187,8 @@ new CurrentLimitsConfigs()
 | 40 A (the template) | 7.32 V | 9.58 V | 18.7 m |
 | 30 A | 8.17 V | not run | not run |
 
-Leave room for the mechanisms, which do not load the simulated battery. Switch batteries with
+These runs only drove. Leave room for the mechanisms; with `DrivetrainBattery` as their battery they pull the
+same voltage down. Switch batteries with
 `SimConstants.BATTERY` (`SimBattery.FRESH` or `WORN`). Why the limit is in the motor and not in the
 setpoints: D31 on [page 12](12-decisions.md).
 

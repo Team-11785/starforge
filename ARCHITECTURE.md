@@ -137,6 +137,7 @@ org.team11785.starforge
 │   ├── PerimeterFieldMap        one maple-sim border line per wall
 │   ├── NewSeasonArena           SimulatedArena on that map, no game pieces
 │   ├── SimBattery               fresh or worn battery for the simulated drive
+│   ├── DrivetrainBattery        the same battery for the mechanisms (BatteryVoltage, ElectricalLoad)
 │   └── ArenaFactory             strategy: PerimeterArenaFactory (robots add a season factory)
 ├── operator             operator input as data and a logged selection (page 26, D21)
 │   ├── TargetGrid, TargetGridBuilder, OperatorTarget, PieceType   the season's targets as data

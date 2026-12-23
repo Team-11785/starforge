@@ -9,7 +9,7 @@ import org.team11785.starforge.mechanism.config.SoftLimits;
  * voltage, in the order a Talon FX would. Like a Talon, it reads an encoder that can be set
  * anywhere ({@link #resetPosition}) without moving the mechanism.
  */
-public class SimMotorDriver {
+public class SimMotorDriver implements ElectricalLoad {
   private final SimPlant plant;
   private final BatteryVoltage battery;
   private final SimStepping stepping;
@@ -47,6 +47,7 @@ public class SimMotorDriver {
     supplyClamp = new SupplyCurrentClamp(plant, motors.currentLimits(), motorCount);
     neutralControl = SimOutputs.neutral(motors.brakeWhenIdle(), plant);
     activeControl = neutralControl;
+    battery.connect(this);
   }
 
   /** Switches to a control mode. Re-selecting the active mode keeps its state, like retargeting. */
@@ -113,6 +114,11 @@ public class SimMotorDriver {
   /** Battery current of one motor: its stator current scaled by the duty cycle. */
   public double supplyCurrentAmpsPerMotor() {
     return statorCurrentAmpsPerMotor() * Math.abs(appliedVolts) / battery.volts();
+  }
+
+  @Override
+  public double supplyAmps() {
+    return plant.statorCurrentAmps() * appliedVolts / battery.volts();
   }
 
   private double limitedVolts(double stepSeconds) {
