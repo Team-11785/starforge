@@ -6,7 +6,7 @@ like a motor. Paths are relative to `starforge-lib/src/main/java/org/team11785/s
 
 ## The pattern
 
-Each roboRIO-side sensor is three objects: an IO (the hardware or the sim), its inputs (the
+Each Systemcore-side sensor is three objects: an IO (the hardware or the sim), its inputs (the
 `...AutoLogged` class on the robot), and an `InputsLog` that logs them. A small wrapper
 (`DistanceSensor`, `AbsoluteEncoder`, `RelativeEncoder`, `LimitSwitch`) holds the three. Add every
 wrapper to one `SensorRefreshGroup` and call `refreshAll()` once at the top of `robotPeriodic`,
@@ -39,7 +39,6 @@ In replay use the `...IONone` class: `processInputs` fills the inputs from the l
 | Sensor | Class | Status |
 | --- | --- | --- |
 | Analog ultrasonic (MaxBotix MB10xx/MB12xx) | `sensor/distance/DistanceSensorIOAnalogUltrasonic` | implemented; unplugged reads ~0 V and counts as disconnected |
-| Ping ultrasonic on 2 DIOs (HC-SR04 style) | `sensor/distance/DistanceSensorIOPingUltrasonic` | implemented (WPILib `Ultrasonic`, automatic mode) |
 | CANrange as a distance sensor | `sensor/distance/DistanceSensorIOCANrange` | implemented; valid when signals are fresh and health is not Bad |
 | LaserCAN | `sensor/distance/DistanceSensorIOLaserCan` | stub: needs GrappleLib; Javadoc has the robot-side class |
 | Playing With Fusion TOF | `sensor/distance/DistanceSensorIOPlayingWithFusionTof` | stub: needs the PlayingWithFusion vendordep |
@@ -48,7 +47,7 @@ In replay use the `...IONone` class: `processInputs` fills the inputs from the l
 | Duty-cycle absolute encoder (REV Through Bore, MA3, CTRE Mag PWM) | `sensor/encoder/AbsoluteEncoderIODutyCycle` | implemented; no pulses or frequency < 100 Hz is disconnected |
 | Analog absolute encoder | `sensor/encoder/AbsoluteEncoderIOAnalog` | implemented; always reports connected |
 | Potentiometer | `sensor/encoder/AbsoluteEncoderIOPotentiometer` | implemented; use `NoWrap` |
-| CANcoder read on the roboRIO | `sensor/encoder/AbsoluteEncoderIOCANcoder` | implemented |
+| CANcoder read on the Systemcore | `sensor/encoder/AbsoluteEncoderIOCANcoder` | implemented |
 | Sim absolute encoder | `sensor/encoder/AbsoluteEncoderIOSim` | implemented: noise, counts per revolution, calibration error |
 | Quadrature encoder on 2 DIOs | `sensor/encoder/RelativeEncoderIOQuadrature` | implemented (WPILib `Encoder`, 4x) |
 | Sim quadrature encoder | `sensor/encoder/RelativeEncoderIOSim` | implemented |
@@ -67,17 +66,17 @@ Every class has a `...IONone` partner. None of the Real classes has been run on 
 - **Analog ultrasonic:** analog output (MaxBotix pin 3) to an analog input. A LV-MaxSonar gives
   Vcc/512 per inch, about 2.6 m/V at 5 V.
 - **Ping ultrasonic:** trigger to one DIO, echo to another.
-- **Limit switch:** between a DIO's S pin and ground (the roboRIO pulls it high). Normally closed is
+- **Limit switch:** between a DIO's S pin and ground (an open input reads high, *inferred* for Systemcore). Normally closed is
   recommended (below).
 - **Quadrature:** A and B to two DIOs, power from either.
 
-## A Talon cannot run its loop on a roboRIO sensor
+## A Talon cannot run its loop on a Systemcore sensor
 
-!!! warning "A Talon FX cannot close its 1 kHz loop on a roboRIO-wired sensor"
+!!! warning "A Talon FX cannot close its 1 kHz loop on a Systemcore-wired sensor"
     A Talon FX closes its position loop at 1 kHz on a sensor it reads itself: its rotor, a CANcoder,
-    a CANdi. A sensor wired to a roboRIO DIO or analog input is read once per 20 ms loop and reaches
+    a CANdi. A sensor wired to a Systemcore DIO or analog input is read once per 20 ms loop and reaches
     the Talon only as a new setpoint, 20 ms or more late. Do not try to make it the Talon's feedback.
-    Use **seed and check** (the default) or, when nothing else works, **roboRIO-side control**.
+    Use **seed and check** (the default) or, when nothing else works, **Systemcore-side control**.
 
 ### Seed and check (default)
 
@@ -103,18 +102,18 @@ PivotArm wrist =
 
 `PivotArm` calls `seed.update(this)` right after its inputs are logged (`mechanism/pivot/PivotArm.java:96`;
 `Elevator.java:93`). For an elevator, the source is a `LinearAbsolutePosition` (an absolute encoder
-geared to under one turn of travel) or a `LimitSwitchPosition` (a roboRIO switch: the elevator is at
+geared to under one turn of travel) or a `LimitSwitchPosition` (a Systemcore switch: the elevator is at
 the switch while it is pressed). Keep `skipAlertThreshold` above top speed × 20 ms: the external
 reading is one loop older than the Talon's.
 
-### roboRIO-side control (option)
+### Systemcore-side control (option)
 
 `PivotIORioControl` and `ElevatorIORioControl` wrap any pivot or elevator IO. A WPILib
 `ProfiledPIDController` plus the same feedforward the Talon would use (`MechanismFeedforward` with
-cosine gravity, or the staged elevator feedforward) runs on the roboRIO every loop and drives the
+cosine gravity, or the staged elevator feedforward) runs on the Systemcore every loop and drives the
 Talon in voltage mode (`mechanism/riocontrol/RioProfiledPositionControl.java:60`). It runs at the
 loop rate, 50 Hz: Motion Magic's gains oscillate here (`RioControlTest` uses kP 8 instead of 40).
-Use it only for a mechanism whose only trustworthy sensor is on the roboRIO. With the sensor
+Use it only for a mechanism whose only trustworthy sensor is on the Systemcore. With the sensor
 disconnected it stops instead of driving blind.
 
 ## Piece detection from distance
@@ -128,7 +127,7 @@ either change must hold `debounceLoops` loops in a row. An invalid reading count
 DistanceSensorIOInputsAutoLogged intakeRangeInputs = new DistanceSensorIOInputsAutoLogged();
 DistanceSensor intakeRange =
     sensors.add(new DistanceSensor(
-        new DistanceSensorIOCANrange(new CANrangeDistanceConfig("rio", 40, new DistanceRange(0.0, 1.0)), phoenix),
+        new DistanceSensorIOCANrange(new CANrangeDistanceConfig("can_s0", 40, new DistanceRange(0.0, 1.0)), phoenix),
         intakeRangeInputs,
         new AdvantageKitInputsLog("Intake/Range", intakeRangeInputs)));
 RollerIO intakeIO =
@@ -144,11 +143,11 @@ use a `DistanceSensorIOSim` over a `HeldPieceDistanceSource` inside a `DistanceP
 
 ## Limit switches
 
-| | Talon hardware limit (`HardwareLimits`) | roboRIO DIO switch (`LimitSwitchIODigital`) |
+| | Talon hardware limit (`HardwareLimits`) | Systemcore DIO switch (`LimitSwitchIODigital`) |
 | --- | --- | --- |
 | Wiring | Talon FX limit pins (through a breakout), or a CANdi S1/S2, CANcoder or CANrange as a remote source | a DIO's S pin and ground |
-| Who stops the motor | the Talon, in its own loop | `ElevatorIOSwitchGuard`/`PivotIOSwitchGuard` on the roboRIO |
-| Speed | 1 kHz, no roboRIO involved | once per 20 ms loop, about 20 ms slower |
+| Who stops the motor | the Talon, in its own loop | `ElevatorIOSwitchGuard`/`PivotIOSwitchGuard` on the Systemcore |
+| Speed | 1 kHz, no Systemcore involved | once per 20 ms loop, about 20 ms slower |
 | Re-zeroing | auto-set: the Talon sets its position each time the switch closes | `LimitSwitchHoming` or a `LimitSwitchPosition` seed |
 | Use it for | end-of-travel protection and zeroing an elevator or arm | switches the Talon cannot reach; homing |
 | Logged as | `<Name>/ForwardLimit`, `<Name>/ReverseLimit` | the switch's own `Pressed`, `DioHigh` |
@@ -171,7 +170,7 @@ toward the switch and zeroes there; run it with the `RunHoming` command
 (`LimitSwitchHomingTest`). Expect the zero to land up to one loop of homing travel late.
 
 !!! tip "Use normally-closed switches"
-    The roboRIO and the Talon both pull the line high; a closed switch pulls it to ground. A
+    The Systemcore and the Talon both pull the line high; a closed switch pulls it to ground. A
     normally-closed switch is closed until pressed, so a cut or unplugged wire reads **pressed**: the
     mechanism stops and the health check sees a switch that never opens. A normally-open switch with a
     cut wire reads released forever and the mechanism drives through the stop
@@ -179,7 +178,7 @@ toward the switch and zeroes there; run it with the `RunHoming` command
 
 ## Health check
 
-`tools/logcheck/check_health.py` reports the share of enabled time each `*/Connected` key was false
+`starforge health` reports the share of enabled time each `*/Connected` key was false
 (a breach above 2%), the largest `ExternalEncoder/Disagreement*` per mechanism (a breach if
 `SkipDetected` was ever true), and a Talon limit switch that never closed even though the mechanism
 came within `--switch-margin` of that end. The ends come from the logged

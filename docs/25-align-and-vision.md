@@ -9,7 +9,7 @@ bindings. Everything on this page runs in sim and in JUnit; none of it has run o
 | --- | --- |
 | `vision` | `Vision` (the subsystem), `VisionFactory`, `CameraConfig`, `CameraSetup`, `LatencyCompensation`, `VisionMeasurementSink` |
 | `vision.io` | `VisionIO`, `VisionIOInputs` (`@AutoLog`), `VisionIONone` (replay) |
-| `vision.limelight` | `VisionIOLimelight` (NetworkTables only, no vendor library), `LimelightBotpose` |
+| `vision.limelight` | `VisionIOLimelight` (WPILib's driver, no vendor library), `LimelightObservations` |
 | `vision.photon` | `VisionIOPhotonVision`, `VisionIOPhotonVisionSim` (need the photonlib vendordep) |
 | `vision.sim` | `VisionIOTagSim`: a native-free simulated camera for tests |
 | `vision.reject` | one `RejectionRule` per reason, `RejectionPipeline`, `StandardRejectionRules` |
@@ -43,14 +43,14 @@ replay makes the same accept/reject decisions the robot made.
 
 1. In the Limelight web UI set the camera's name (it is the NetworkTables table name), its pose on
    the robot (*robot space*), and an AprilTag pipeline with the season's field map.
-2. Turn on MegaTag2. `VisionIOLimelight` reads both `botpose_wpiblue` (MegaTag1) and
-   `botpose_orb_wpiblue` (MegaTag2) every loop and sends the robot heading on
-   `robot_orientation_set`, flushing NetworkTables right away as Limelight recommends.
-3. The robot needs no Limelight vendor library. The camera is "connected" while `tl` keeps
-   changing (0.25 s timeout).
+2. Turn on MegaTag2. `VisionIOLimelight` reads every frame since the last loop through WPILib's
+   built-in driver (`org.wpilib.drivers.vision.limelight.Limelight`), takes both the MegaTag1 and
+   the MegaTag2 pose from it, and sends the robot heading every loop.
+3. The robot needs no vendor library: `new VisionIOLimelight(new Limelight("limelight-front",
+   robotToCamera), yawSource)`. A USB camera plugged into Systemcore uses the same driver.
 
-The Limelight already subtracts its own latency: the capture time is the NetworkTables publish time
-minus `botpose[6]` ms (`LimelightBotpose`).
+The capture time is when the frame arrived minus the camera's capture and targeting latency. Poses
+use the field center as the origin (`LimelightObservations`).
 
 ### PhotonVision
 
@@ -60,10 +60,10 @@ minus `botpose[6]` ms (`LimelightBotpose`).
    tag's field pose.
 3. Measure `robotToCamera`: from the robot center on the floor to the lens, x forward, y left, z
    up, then the camera's roll, pitch and yaw. This is the `Transform3d` in `CameraConfig`.
-4. Add the photonlib vendordep at **v2026.3.4** (the version Starforge builds against). Do not take
-   the 2027 alpha update.
+4. Add the photonlib vendordep. No release for the 2027 beta was out on 2026-12-23, so this code is
+   switched off until there is one ([page 31](31-wpilib-2027.md#vendors)).
 
-PhotonVision timestamps are already capture times in FPGA seconds.
+PhotonVision timestamps are already capture times in WPILib-time seconds.
 
 ### Sim and replay
 
@@ -201,7 +201,7 @@ another direction it takes 1.56 s.
 
 ```java
 FieldSymmetry symmetry =
-    new RotationalFieldSymmetry(fieldLayout.getFieldLength(), fieldLayout.getFieldWidth());
+    new RotationalFieldSymmetry();
 AlignGoal nearestReefFace =
     new AllianceFlippedGoal(new NearestGoal(BLUE_REEF_POSES), symmetry, new DriverStationAlliance());
 AlignConstraintsSource constraints =
@@ -230,8 +230,8 @@ robot:
 ```java
 AlignAssistController aim =
     new AlignAssistController(
-        new AimAtPoint(SPEAKER, Rotation2d.kPi),
-        new LaneSnap(LANE_POINT, Rotation2d.kZero, LANE_KP, LANE_MAX_CORRECTION),
+        new AimAtPoint(SPEAKER, Rotation2d.PI),
+        new LaneSnap(LANE_POINT, Rotation2d.ZERO, LANE_KP, LANE_MAX_CORRECTION),
         AlignGains.defaults(),
         new FixedAlignConstraints(AlignConstraints.fast()));
 driver.leftBumper().whileTrue(new AlignAssist(drive, driverInput, aim, new DriverStationAlliance()));

@@ -14,7 +14,7 @@ Everything about one mechanism goes into one config record. Start the gains from
 
 ```java
 public final class ElevatorConstants {
-  private static final String BUS = "rio";
+  private static final String BUS = "can_s0";
   private static final int LEADER_ID = 17;
   private static final int FOLLOWER_ID = 9;
   private static final boolean FOLLOWER_OPPOSES_LEADER = true;
@@ -112,7 +112,7 @@ public final class WristConstants {
       new PivotConfig(
           "Wrist",
           new MotorGroupConfig(
-              CanMotorIds.single("rio", MOTOR_ID),
+              CanMotorIds.single("can_s0", MOTOR_ID),
               GEARBOX,
               false,
               true,
@@ -133,7 +133,7 @@ public final class WristConstants {
 
   public static final PivotVisualization VISUALS =
       new PivotVisualization(
-          new Transform3d(new Translation3d(0.1, 0.0, 0.2), Rotation3d.kZero),
+          new Transform3d(new Translation3d(0.1, 0.0, 0.2), Rotation3d.ZERO),
           SAME_DIRECTION,
           NO_PITCH_OFFSET);
 
@@ -241,7 +241,7 @@ sensor, give `RollerIOTalonFX` a `PieceSensorIO` and use `SensorPieceDetector`:
 new RollerIOTalonFX(
     TunnelConstants.CONFIG,
     phoenix,
-    new PieceSensorIOCANrange(new CANrangeConfig("rio", TUNNEL_CANRANGE_ID, 0.1, 0.02), phoenix));
+    new PieceSensorIOCANrange(new CANrangeConfig("can_s0", TUNNEL_CANRANGE_ID, 0.1, 0.02), phoenix));
 ```
 
 `PieceSensorIODigital(channel, trippedWhenLow)` reads a DIO beam break. In sim, share one

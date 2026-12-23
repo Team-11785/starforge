@@ -6,16 +6,16 @@ from starforge_tools.analysis.simcheck.step_test_grading import grade_step_tests
 from starforge_tools.cli.simcheck.config_loading import parse_config
 from starforge_tools.cli.simcheck.criterion_parsing import parse_criterion
 from starforge_tools.io.wpilog_writer import WpilogWriter
-from tests.sim_logs import append_auto_flags, append_booleans, append_poses, read_back
+from tests.sim_logs import AUTONOMOUS, TELEOPERATED, append_auto_flags, append_booleans, append_poses, read_back
 
 MICROS = 1_000_000
 SCORE_POSE = (3.5, 2.5, math.pi / 2)
 
 
-def auto_log(enabled_changes, autonomous_changes=((0.0, True),)):
+def auto_log(enabled_changes, mode_changes=((0.0, AUTONOMOUS),)):
     """A log whose auto drives to the scoring pose, raises the elevator and ejects at 4 s."""
     writer = WpilogWriter()
-    append_auto_flags(writer, enabled_changes, autonomous_changes)
+    append_auto_flags(writer, enabled_changes, mode_changes)
     append_poses(writer, "RealOutputs/Auto/ScoringPose", [1.0], [SCORE_POSE])
     append_poses(writer, "RealOutputs/FieldSimulation/RobotPosition", [1.0, 3.0, 5.0, 9.0],
                  [(2.0, 2.0, 0.0), (3.47, 2.5, math.pi / 2 - 0.01), (3.5, 2.5, math.pi / 2), (3.5, 2.5, math.pi / 2)])
@@ -37,7 +37,7 @@ class AutoWindowTest(unittest.TestCase):
         window = longest_auto_window(auto_log([(0.0, False), (1.0, True), (11.0, False)]))
         self.assertEqual((window.start_us, window.end_us, window.restarts), (1 * MICROS, 11 * MICROS, 0))
 
-    def test_a_dropped_packet_restart_grades_the_longest_run(self):
+    def test_a_disabled_loop_restart_grades_the_longest_run(self):
         log = auto_log([(0.0, False), (1.0, True), (1.5, False), (1.52, True), (11.0, False)])
         self.assertEqual(len(auto_stretches(log)), 2)
         window = longest_auto_window(log)
@@ -48,7 +48,7 @@ class AutoWindowTest(unittest.TestCase):
         self.assertEqual(window.end_us, 12 * MICROS)
 
     def test_teleop_is_not_autonomous(self):
-        log = auto_log([(0.0, False), (1.0, True)], [(0.0, False)])
+        log = auto_log([(0.0, False), (1.0, True)], [(0.0, TELEOPERATED)])
         with self.assertRaises(ValueError):
             longest_auto_window(log)
 
@@ -101,7 +101,7 @@ class CriteriaTest(unittest.TestCase):
 
     def test_an_event_that_never_happens_fails(self):
         result = criterion(name="never", key="Elevator/PositionMeters", sample="event",
-                           event_key="DriverStation/Autonomous", event="first_change", expected=0.0).evaluate(self.log)
+                           event_key="Clock", event="first_change", expected=0.0).evaluate(self.log)
         self.assertFalse(result.passed)
         self.assertIn("had no first change", result.detail)
 

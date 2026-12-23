@@ -176,7 +176,7 @@ way up to L4 turns back to Stow without the dispenser moving
 **Enable and disable** follow `HoldOnEnable` ([page 3](03-add-a-mechanism.md)): disabled mid-edge it
 pauses in `HOLDING`; on an enable with no request this enable it forgets the old goal and stays put
 (`GraphFollowerTest.disablingMidEdgeHoldsAndEnablingDoesNotResume`). A request made in
-`autonomousInit` counts, so the auto's first state goes ahead. A request made while disabled is
+`autonomousStart` counts, so the auto's first state goes ahead. A request made while disabled is
 dropped (`requestWhileDisabledIsDroppedOnEnable`).
 
 ## Step 5: homing
@@ -231,7 +231,7 @@ The `Superstructure` subsystem runs one `SuperstructureCycle` in `periodic`: `fo
 the injected clock's seconds, then the recorder logs (`SuperstructureCycle.java:22`). The clock is
 `ReplayedClock`, AdvantageKit's loop timestamp, so an AdvantageKit replay reproduces every edge,
 settle and timeout; `new Superstructure(follower)` uses it too. Never give it `FpgaClock` or read
-`Timer.getFPGATimestamp()` for it: replay would differ on `EdgeElapsedSeconds`, `Edge` and `Next`,
+`Timer.getMonotonicTimestamp()` for it: replay would differ on `EdgeElapsedSeconds`, `Edge` and `Next`,
 as Manta's did (decision D20 on [page 12](12-decisions.md)). A third constructor argument swaps the
 `SuperstructureRecorder` for a robot that logs elsewhere.
 

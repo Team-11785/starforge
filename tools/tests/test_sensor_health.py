@@ -7,7 +7,7 @@ import unittest
 from starforge_tools.io.wpilog_writer import WpilogWriter
 
 TOOLS_DIRECTORY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEALTH_SCRIPT = os.path.join(TOOLS_DIRECTORY, "logcheck", "check_health.py")
+HEALTH_COMMAND = (sys.executable, "-m", "starforge_tools.cli.main", "health")
 LOOP_SECONDS = 0.02
 SAMPLE_COUNT = 500
 SAMPLE_TIMES_S = [index * LOOP_SECONDS for index in range(SAMPLE_COUNT)]
@@ -59,8 +59,8 @@ class SensorHealthTest(unittest.TestCase):
 
     def run_health(self, writer, *options):
         writer.save(self.log_path)
-        return subprocess.run([sys.executable, "-I", HEALTH_SCRIPT, self.log_path, *options],
-                              capture_output=True, text=True)
+        return subprocess.run([*HEALTH_COMMAND, self.log_path, *options],
+                              capture_output=True, text=True, cwd=TOOLS_DIRECTORY)
 
     def test_dropout_fraction_counts_enabled_time_only(self):
         writer = base_writer()

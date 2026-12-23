@@ -2,7 +2,7 @@ package org.team11785.starforge.mechanism.enable;
 
 /**
  * Decides when a mechanism should hold where it is: on the first loop of an enable, unless a
- * command already gave it a goal during this enable (an auto scheduled in {@code autonomousInit}
+ * command already gave it a goal during this enable (an auto scheduled in {@code autonomousStart}
  * runs before the subsystem's first enabled periodic). Call {@link #commanded()} whenever the
  * mechanism is given an output and {@link #shouldHold()} exactly once per loop.
  */

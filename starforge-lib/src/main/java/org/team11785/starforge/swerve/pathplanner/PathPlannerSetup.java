@@ -12,7 +12,7 @@ import org.team11785.starforge.swerve.DriveConfig;
 
 /**
  * Connects PathPlanner to the drive. Each callback PathPlanner needs is a small named class in this
- * package. Call {@link #configure} once, before building the auto chooser.
+ * package. Call {@link #configure} once, before building the autos.
  */
 public final class PathPlannerSetup {
   private static final double NO_GAIN = 0.0;

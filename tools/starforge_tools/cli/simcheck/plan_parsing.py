@@ -1,9 +1,8 @@
-from starforge_tools.io.driverstation.chooser_selection import DEFAULT_CHOOSER_KEY, ChooserSelection
 from starforge_tools.io.driverstation.ds_mode import DsMode
 from starforge_tools.io.driverstation.ds_plan import DsPlan
 from starforge_tools.io.driverstation.joystick_state import JoystickState
 from starforge_tools.io.driverstation.plan_step import IDLE_JOYSTICK, PlanStep
-from starforge_tools.io.driverstation.xbox_layout import axis_index, button_number
+from starforge_tools.io.driverstation.xbox_layout import axis_index, button_index
 
 BUTTONS_FIELD = "buttons"
 TIMELINE_STEP_SEPARATOR = ","
@@ -16,7 +15,7 @@ def parse_joystick(table: dict) -> JoystickState:
     if not table:
         return IDLE_JOYSTICK
     axes = {axis_index(name): float(value) for name, value in table.items() if name != BUTTONS_FIELD}
-    buttons = tuple(button_number(name) for name in table.get(BUTTONS_FIELD, ()))
+    buttons = tuple(button_index(name) for name in table.get(BUTTONS_FIELD, ()))
     return JoystickState(axes, buttons)
 
 
@@ -29,19 +28,11 @@ def parse_step(table: dict) -> PlanStep:
     )
 
 
-def parse_chooser(value):
-    if value is None:
-        return None
-    if isinstance(value, str):
-        return ChooserSelection(value)
-    return ChooserSelection(value["option"], value.get("key", DEFAULT_CHOOSER_KEY))
-
-
 def parse_plan(name: str, table: dict) -> DsPlan:
     steps = tuple(parse_step(step) for step in table["steps"])
     if not steps:
         raise ValueError(f"plan {name!r} has no steps")
-    return DsPlan(name, steps, parse_chooser(table.get("chooser")))
+    return DsPlan(name, steps, table.get("op_mode"))
 
 
 def parse_timeline(text: str) -> DsPlan:

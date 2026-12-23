@@ -168,7 +168,7 @@ replaces them.
   auto-set re-zeroes an elevator every time it reaches the bottom, so belt skips never accumulate
   and no homing command is needed. Normally closed fails safe on a cut wire.
 - **Consequences:** sim mimics the switch (trigger position, hysteresis, auto-set) from the true
-  position. `check_health.py` flags a switch that never closed while the mechanism reached its end.
+  position. `starforge health` flags a switch that never closed while the mechanism reached its end.
 
 ## D17. Vision and auto-align live in the library, as strategies
 
@@ -347,3 +347,25 @@ replaces them.
   sub-assemblies and linkages are not modelled. Until a real document has been read, the glTF
   frame, the translation request fields and the mate limit parameter names are unproven
   ([page 16](16-open-questions.md#cad-to-sim)).
+
+## D25. Build on the 2027 beta now, with late vendors switched off
+
+- **Date:** 2026-12-23
+- **Decision:** the library moves to WPILib 2027.1-1.0-beta before kickoff. Code for a vendor without
+  a beta release stays in the repo and is left out of the build by `starforgeVendors`. maple-sim's
+  season-free core is ported into `maple-sim/`, and AdvantageKit is built from its `main` branch.
+- **Why:** the season runs on Systemcore, and the field frame, clock units and swerve math changed in
+  ways that compile and misbehave. Those are cheaper to find now than in build week. Waiting for every
+  vendor would leave no time to find them.
+- **Consequences:** REV, PathPlanner, PhotonVision and navX code is not compiled or tested on 2027 yet.
+  The ported maple-sim must be dropped when upstream releases one. A robot still on 2026 stays on
+  Starforge 0.9.
+
+## D26. One class knows which way the driver faces
+
+- **Date:** 2026-12-23
+- **Decision:** `field.DriverPerspective` turns the alliance into the driver's forward heading. The
+  joystick, snap-to-angle, heading reset and align commands all ask it.
+- **Why:** the four of them each had their own copy of "red is flipped", and in 2027 the flipped
+  alliance is blue. A missed copy would drive the robot backward on one alliance only.
+- **Consequences:** another change of field frame is one edit and one test.

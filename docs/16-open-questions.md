@@ -47,6 +47,19 @@ missing, and what would answer it. When one is answered, move the answer to the 
 - **Blinkin values.** The PWM table is copied from the REV Blinkin manual and not checked on a
   Blinkin.
 
+## WPILib 2027 and Systemcore
+
+- **Nothing has run on a Systemcore.** Known: the library compiles and its unit tests pass against the
+  beta on a laptop. Missing: loop time, CAN load and memory on the real controller. Would answer it:
+  a robot day with a Systemcore.
+- **Input pull-ups.** The limit switch wiring assumes an open input reads high, as on the roboRIO
+  *(inferred)*. Would answer it: read an unconnected input on a Systemcore.
+- **I2C behavior.** Whether an I2C device that stops answering can stall the loop is not known.
+- **Pigeon 3 and the Limelight driver on hardware.** The Pigeon 3 IO copies the Pigeon 2's signals, and
+  the Limelight frames are tested through WPILib's decoder with a hand-made frame, not a recorded one.
+- **Late vendors.** REV, PathPlanner, PhotonVision and navX code is not compiled against the beta
+  ([page 31](31-wpilib-2027.md#vendors)).
+
 ## REV hardware
 
 Everything in `hardware.rev` and `swerve.io.rev` is untested on a real Spark
@@ -239,16 +252,10 @@ accepted, not that they behave.
 
 ## Tools
 
-- **NT4 chooser client.** `starforge ds` publishes the chooser pick with a minimal NT4 client
-  (WebSocket and MessagePack written on the standard library). It was checked against the 2026.2.1
-  sim (the template log shows `Tuning T4: Ten Spin Test` selected), and it sends no RTT pings;
-  whether a robot server drops it during a long plan is not checked *(inferred: the ntcore 2026
-  server only answers pings)*. Would answer it: a 3-minute plan that changes the chooser at the end.
-- **The chooser client stamps values with local time.** The operator app's client had to wait for
-  the NT4 time sync before sending anything: a value stamped ahead of the robot's clock hid every
-  later value ([page 26](26-operator-input-and-apps.md#the-app)). `nt4_string_publisher.py` sends
-  the chooser pick stamped with `time.monotonic_ns()` and no sync. It works for one pick per run;
-  a second pick in the same run may be dropped *(inferred, not tested)*.
+- **The scripted Driver Station skips the real protocol.** `starforge ds` sets the sim's Driver
+  Station state over the HAL WebSocket. The 2027 `halsim_ds_socket` extension hands packets to a
+  closed library, so nothing here tests what the real Driver Station sends. Would answer it: drive a sim
+  from the 2027 Driver Station app once.
 - **Manta still has its own sim scripts.** Orion and the template use the library CLI; Manta was
   being edited elsewhere and keeps the old 20 ms copies until it is switched.
 - **NIS** is a planned tool ([page 12](12-decisions.md), D6) with no design yet. Shot maps are

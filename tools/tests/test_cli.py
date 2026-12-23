@@ -142,14 +142,6 @@ class CliTest(unittest.TestCase):
         self.assertEqual(exit_code, 2)
         self.assertIn("Shooter/AppliedVolts", error.getvalue())
 
-    def test_old_health_script_still_runs_through_the_shim(self):
-        write_flywheel_log(self.path("shooter.wpilog"))
-        script = os.path.join(TOOLS_DIRECTORY, "logcheck", "check_health.py")
-        result = subprocess.run([sys.executable, "-I", script, self.path("shooter.wpilog")],
-                                capture_output=True, text=True)
-        self.assertNotIn("Traceback", result.stderr)
-        self.assertIn(self.path("shooter.wpilog"), result.stdout)
-
 
 if __name__ == "__main__":
     unittest.main()

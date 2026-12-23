@@ -43,7 +43,7 @@ Words used in the code and in this Book, in alphabetical order.
 | **Feedforward** | Voltage computed from physics (kS, kG, kV, kA) before any error exists |
 | **Field-relative aim** | Pointing a turret at a field direction: subtract the robot heading and feed the robot's spin forward (`Turret.aimFieldRelative`, [page 28](28-aim-and-shoot.md)) |
 | **FOC** | Field-oriented control: a Talon FX mode (Phoenix Pro license) that gives more torque. `PhoenixSettings.useFoc` |
-| **FPGA time** | The roboRIO's microsecond clock, read live by `FpgaClock`; for measurements only, since replay does not reproduce it |
+| **FPGA time** | The Systemcore's microsecond clock, read live by `FpgaClock`; for measurements only, since replay does not reproduce it |
 | **Hardware limit** | A limit switch read by the Talon FX itself; it cuts output toward the switch in the Talon's own loop (`HardwareLimits`) |
 | **Held-piece sensor** | A simulated beam break or LaserCAN: says whether the sim holder has a piece (`HeldPieceSensor`) |
 | **Homing** | Driving a mechanism slowly into its hard stop and zeroing the encoder there (`HardStopHoming`). The superstructure homes on the first enable |
@@ -92,12 +92,12 @@ Words used in the code and in this Book, in alphabetical order.
 | **Replay** | See deterministic replay |
 | **Replayed time** | AdvantageKit's loop timestamp (`Logger.getTimestamp()`, `ReplayedClock`): the FPGA time at the start of the loop on the robot, the logged time in replay. Control logic reads it (D20) |
 | **Rise time** | Time from 10% to 90% of a step (`starforge track`) |
-| **roboRIO** | The NI robot controller used through 2026 |
-| **roboRIO-side control** | A position loop computed on the roboRIO at 50 Hz that drives the Talon in voltage mode (`PivotIORioControl`) |
+| **Systemcore** | The NI robot controller used through 2026 |
+| **Systemcore-side control** | A position loop computed on the Systemcore at 50 Hz that drives the Talon in voltage mode (`PivotIORioControl`) |
 | **Runge-Kutta** | A numerical way to step a differential equation. Starforge's flywheel and roller sims use it to avoid native code |
 | **Safety constraint** | A rule checked before a superstructure joint moves, such as "the pivot is stowed below 0.4 m" (`SafetyConstraint`) |
 | **Seed and check** | The Talon runs on its rotor sensor; an external sensor sets (seeds) its position at boot and when still, and checks it while moving (`ExternalPositionSeed`) |
-| **Sensor refresh group** | The list of roboRIO sensors read once per loop at the top of `robotPeriodic` (`SensorRefreshGroup`) |
+| **Sensor refresh group** | The list of Systemcore sensors read once per loop at the top of `robotPeriodic` (`SensorRefreshGroup`) |
 | **Setpoint** | Where the controller wants the mechanism to be right now. The goal is where it ends up |
 | **Settle time** | Time after which the value stays within tolerance |
 | **Shoot on the move** | Scoring while driving by aiming at a virtual target (`ShootOnTheMove`, [page 28](28-aim-and-shoot.md)) |
@@ -114,7 +114,7 @@ Words used in the code and in this Book, in alphabetical order.
 | **Supply current** | Current drawn from the battery |
 | **Swerve drive** | A drivetrain whose wheels each steer, so the robot moves in any direction while turning (`swerve/Drive.java`, [page 21](21-add-a-swerve-drive.md)) |
 | **SysId** | WPILib's system identification: run voltage ramps and steps, then fit kS, kV, kA (kG) |
-| **Systemcore** | The new FRC robot controller planned to replace the roboRIO |
+| **Systemcore** | The new FRC robot controller planned to replace the Systemcore |
 | **T265** | An Intel RealSense tracking camera that reports its own pose. Orion's backup heading source (`T265Trust`) |
 | **Talon FX** | CTRE's motor controller built into Kraken X60 and Falcon 500 motors |
 | **Target grid** | A season's scoring targets as data: id, cell, pieces, blue scoring pose and superstructure state (`TargetGrid`); sent to the app as JSON |

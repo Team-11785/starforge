@@ -20,8 +20,8 @@ org.team11785.starforge
 │   ├── LoopStageTimer           times stages with no allocation per loop
 │   ├── MicrosecondClock         strategy: time source
 │   ├── ReplayedClock            AdvantageKit loop time; the default for control logic (D20)
-│   └── FpgaClock                live roboRIO FPGA time; measurements only
-├── field                AllianceFlip, AllianceSource (DriverStationAlliance), FieldSymmetry
+│   └── FpgaClock                live Systemcore FPGA time; measurements only
+├── field                AllianceFlip, AllianceSource (DriverStationAlliance), DriverPerspective, FieldSymmetry
 │                        (Rotational / Mirrored)
 ├── feedback             LEDs and rumble through priority requests; subsystems never touch outputs
 │   ├── FeedbackRequest          what a subsystem holds: setActive / activateFor / clear
@@ -59,6 +59,8 @@ org.team11785.starforge
 │   ├── MotionMagicRequest       strategy: trapezoid or Expo, voltage or torque current, per slot
 │   ├── VelocityRequest          strategy: VelocityVoltage or VelocityTorqueCurrentFOC
 │   └── PhoenixAttempt           one retried call: TalonFX / CANcoder / CANrange configuration
+├── opmode               autos on the Driver Station: OpModeCommands pairs OpModes with commands;
+│                        OpModeRegistry strategy: DriverStationOpModes / a fake in tests
 ├── mechanism
 │   ├── config           records: CanMotorIds, Gearbox, CurrentLimits, MotorGroupConfig,
 │   │                    MechanismGains, MotionConstraints, ProfileShape, SoftLimits, MechanismUnits,
@@ -78,10 +80,10 @@ org.team11785.starforge
 │   │                    alarm) / NoPositionSeed; ExternalPositionSource (absolute encoder,
 │   │                    linear absolute, limit switch)
 │   ├── riocontrol       PivotIORioControl, ElevatorIORioControl: ProfiledPIDController on the
-│   │                    roboRIO from an ExternalPositionSource, Talon in voltage mode
+│   │                    Systemcore from an ExternalPositionSource, Talon in voltage mode
 │   ├── guard            OutputGuard strategy: LimitSwitchGuard; Elevator/PivotIOSwitchGuard decorators
 │   │                    TimedHoming adds a deadline (HomeToHardStop, superstructure)
-│   ├── tunable          TunableNumber strategy (Fixed / LoggedNetworkNumber), TunableGains,
+│   ├── tunable          TunableNumber strategy (Fixed / LoggedTunableNumber), TunableGains,
 │   │                    TunableMotion, MechanismTuning
 │   ├── visualization    ComponentPoseLayout + ComponentPoseLogger: Pose3d[] in config.json order
 │   ├── mount            MechanismMount: pose a mechanism hangs from (FixedMount, Elevator, PivotArm)
@@ -104,7 +106,8 @@ org.team11785.starforge
 │   │                    EjectUntilClear, SpinUpFlywheel, HomeToHardStop, RunHoming,
 │   │                    UseMotionConstraints
 │   └── steptest         MechanismStepTest = HoldStepStart + MeasureStepResponse (PASS/FAIL)
-├── sensor               roboRIO and CAN sensors that are not a motor's encoder
+├── motion               allocation-free profiles: TrapezoidMotion, ExponentialMotion, ProfileState
+├── sensor               Systemcore and CAN sensors that are not a motor's encoder
 │   ├── SensorRefreshGroup       every sensor refreshed once at the top of robotPeriodic
 │   ├── InputsLog                strategy: AdvantageKitInputsLog / NoInputsLog (tests)
 │   ├── MechanismTruth           a sim mechanism's true position for sim sensors
@@ -178,7 +181,7 @@ org.team11785.starforge
 │   ├── odometry                 SwerveOdometry (pose estimator over high-rate samples)
 │   ├── heading                  GyroHeading: a GyroIO as a HeadingSource, logged as Drive/Gyro/<name>
 │   ├── io                       ModuleIO, GyroIO, @AutoLog inputs, None (replay)
-│   │   ├── phoenix              ModuleIOTalonFX, ModuleIOTalonFXS, GyroIOPigeon2, GyroMountPose
+│   │   ├── phoenix              ModuleIOTalonFX, ModuleIOTalonFXS, GyroIOPigeon2, GyroIOPigeon3, GyroMountPose
 │   │   ├── rev                  ModuleIOSpark, SparkSwerve adapter, DataPort / CANcoder steer encoders
 │   │   ├── t265                 GyroIOT265 (t265-bridge over NetworkTables)
 │   │   └── navx                 GyroIONavX (Studica)
@@ -208,7 +211,7 @@ org.team11785.starforge
     ├── RobotPoseSource          where the robot really is (the sim's true pose)
     ├── PoseObservation, PoseObservationType, TargetObservation, CameraConfig
     ├── io                       VisionIO, VisionIOInputs (@AutoLog), VisionIONone (replay)
-    ├── limelight                VisionIOLimelight (NetworkTables), LimelightBotpose
+    ├── limelight                VisionIOLimelight (WPILib's driver), LimelightObservations
     ├── photon                   VisionIOPhotonVision, VisionIOPhotonVisionSim (photonlib)
     ├── sim                      VisionIOTagSim, TagVisibility, SimCameraSpec (no native code)
     ├── reject                   RejectionRule strategies, RejectionPipeline, RejectReason
@@ -255,7 +258,7 @@ Driver commands read a `DriveInput`, so any controller works; `XboxDriveInput` a
 
 ## Rules
 
-- Pure Java 17. No lambdas or method references unless an external API forces it.
+- Pure Java 25. No lambdas or method references unless an external API forces it.
 - One class, record, enum or interface per file.
 - Small focused functions; self-documenting names. No `//` comments; `/** */` only for a
   non-obvious constraint.
@@ -264,7 +267,7 @@ Driver commands read a `DriveInput`, so any controller works; `XboxDriveInput` a
 - Manual dependency injection through constructors. Variation goes behind a strategy interface
   (`MicrosecondClock`, `StageDurationRecorder`, `HeadingSource`), not into branches.
 - Code that runs every loop must not allocate per call. Where a convenience method allocates, an
-  allocation-free form sits next to it (`LimelightBotpose.fillOrientation`).
+  allocation-free form sits next to it (`ChassisSpeedsFrames.toRobotRelative`).
 - WPILib, the WPILib command library, AdvantageKit, Phoenix 6, maple-sim, PathPlannerLib and
   Studica are `compileOnly`; the robot supplies them through its vendordeps.
 - New packages get a `package-info.java` saying what they hold.
@@ -278,12 +281,12 @@ depend downward: `cli` → `analysis`/`source` → `io` types.
 ```
 starforge_tools
 ├── io                    files in and out, no math
-│   ├── wpilog_reader            dependency-free .wpilog parsing (old scripts use it through common/wpilog.py)
+│   ├── wpilog_reader            dependency-free .wpilog parsing
 │   ├── wpilog_writer            synthetic logs for tests
 │   ├── key_selector, log_series, time_series, missing_key_error
 │   ├── source_files, tracking_baseline
 │   ├── tuned_values             strategy: TunedValueSource (FitJsonSource, KeyValueSource, LogTunableSource)
-│   ├── driverstation            scripted DS: packets on a fixed 10 ms schedule, DsPlan, NT4 chooser publisher
+│   ├── driverstation            scripted DS: DsPlan, OpMode picks and joysticks on a fixed 10 ms schedule, over the HAL WebSocket
 │   ├── relay                    TcpRelay (operator app -> robot NT4), adb reverse, 10.TE.AM.2 address
 │   ├── robotsim                 build the robot jar, run it headless or in replay, find its logs
 │   ├── onshape                  strategy: OnshapeApi (LiveOnshapeApi signed, OfflineOnshapeApi, RecordingOnshapeApi);

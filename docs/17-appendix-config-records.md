@@ -9,7 +9,7 @@ Every config record, every field, its unit. Paths are relative to
 
 | Field | Type | Unit / meaning |
 | --- | --- | --- |
-| `busName` | String | `"rio"` for the roboRIO bus, or a CANivore name |
+| `busName` | String | `"can_s0"` to `"can_s4"` for Systemcore's ports, or a CANivore name |
 | `leaderId` | int | CAN id of the motor that runs the closed loop |
 | `followerId` | int | CAN id of the follower, or `CanMotorIds.NO_FOLLOWER` (-1) |
 | `followerOpposesLeader` | boolean | true when the follower spins against the leader |
@@ -135,7 +135,7 @@ elevator switches slot at `startsAtMeters` (6328: 0.57 m and 1.18 m). kP, kD and
 
 | Field | Unit / meaning |
 | --- | --- |
-| `type` | `ROTOR`, `FUSED_CANCODER` (Phoenix Pro), `REMOTE_CANCODER`, `EXTERNAL_ABSOLUTE` (rotor sensor seeded by a roboRIO encoder, [page 22](22-add-a-sensor.md)) or `SPARK_ABSOLUTE` (through-bore on a Spark's data port, [page 27](27-use-rev-motors.md)) |
+| `type` | `ROTOR`, `FUSED_CANCODER` (Phoenix Pro), `REMOTE_CANCODER`, `EXTERNAL_ABSOLUTE` (rotor sensor seeded by a Systemcore encoder, [page 22](22-add-a-sensor.md)) or `SPARK_ABSOLUTE` (through-bore on a Spark's data port, [page 27](27-use-rev-motors.md)) |
 | `canId` | the CANcoder, on the pivot motor's bus |
 | `magnetOffsetRotations` | added to the raw reading; set so the arm reads 0 horizontal |
 | `clockwisePositive` | CANcoder direction, facing its LED |
@@ -212,7 +212,6 @@ Build with `LimitSwitchSource.talonPin(nc)`, `remote(type, id, nc)` or `sparkDat
 | --- | --- |
 | `DistanceRange` | `minimumMeters`, `maximumMeters` |
 | `AnalogUltrasonicConfig` | `channel`, `metersPerVolt` (MaxBotix about 2.6), `offsetMeters`, `range` |
-| `PingUltrasonicConfig` | `pingChannel`, `echoChannel`, `range`, `staleLoops` |
 | `CANrangeDistanceConfig` | `busName`, `canId`, `range` |
 | `SimDistanceSettings` | `noiseMeters` (std dev), `dropoutProbability` (0-1 per loop), `range`, `seed`; `ideal(range)` |
 | `AbsoluteEncoderConfig` | `channel` (DIO, analog or CAN id), `offsetRotations` (raw reading at mechanism 0), `sensorToMechanismRatio` (sensor rotations per mechanism rotation), `inverted`, `wrap` (`WrapFromLowest(lowestRadians)` or `NoWrap`) |
@@ -248,7 +247,7 @@ part's travel plus `offsetMeters`, never below `restingTravelMeters`.
 | `angleOffsetRadians` | added to the component's angle |
 
 The 3-argument constructor keeps the old pitch behaviour. 6328's climber is
-`new PivotVisualization(Transform3d.kZero, ComponentAxis.ROLL, 1, Math.toRadians(-35))`.
+`new PivotVisualization(Transform3d.ZERO, ComponentAxis.ROLL, 1, Math.toRadians(-35))`.
 
 ### `ComponentPoseLayout` (`mechanism/visualization/`)
 
@@ -275,7 +274,7 @@ pivot, or an elevator's carriage), `ElevatorStageComponent(poses, index)`, `Fixe
 | --- | --- |
 | `nominalVolts` | V, voltage compensation; also divides kP and kD into duty cycle |
 | `signals` | `SparkSignalPeriods` |
-| `loopPeriodSeconds` | s, the step of a roboRIO-side Expo profile |
+| `loopPeriodSeconds` | s, the step of a Systemcore-side Expo profile |
 
 `SparkSettings.defaults()`: 12 V, `SparkSignalPeriods.REVLIB_DEFAULTS`, 0.02 s.
 
@@ -351,7 +350,7 @@ superstructure.
 
 `MechanismTuning(TunableGains, TunableMotion)`. `MechanismTuning.fixed(gains, motion)` never
 changes; `MechanismTuning.live(name, gains, motion, numbers)` reads `/Tuning/<name>/kP` and the
-rest from NetworkTables through `LoggedTunableNumbers` (AdvantageKit `LoggedNetworkNumber`, so
+rest from NetworkTables through `LoggedTunableNumbers` (AdvantageKit `LoggedTunableNumber`, so
 replay reads the logged values).
 
 ### `StepTestCriteria` (`mechanism/steptest/`)
@@ -369,7 +368,7 @@ replay reads the logged values).
 ### Vision
 
 `PoseObservation(timestampSeconds, pose, ambiguity, tagCount, averageTagDistanceMeters, type)`:
-FPGA seconds, blue-alliance `Pose3d`, 0 to 1, count, m, `PoseObservationType`.
+WPILib-time seconds, field `Pose3d` (origin at the field center, +X toward the blue wall), 0 to 1, count, m, `PoseObservationType`.
 `MeasurementStdDevs(linearMeters, angularRadians)`; `toMatrix()` gives `[x, y, heading]`.
 
 | Record (`vision/...`) | Fields |
@@ -429,7 +428,7 @@ Paths are under `swerve/`. `TunerSwerve` fills most of them from a Tuner X `Tune
 | `steerMotorInverted` | true for MAXSwerve |
 | `steerEncoder` | `SteerEncoderType`: `SPARK_DATA_PORT` or `CANCODER` |
 | `steerEncoderInverted` | true for MAXSwerve's through-bore |
-| `canBusName` | the bus of the CANcoders (Sparks are always on the roboRIO bus) |
+| `canBusName` | the bus of the CANcoders (Sparks are always on the Systemcore bus) |
 | `speedAt12VoltsMetersPerSec` | m/s, free speed for the drive limits |
 | `driveFrictionVolts`, `steerFrictionVolts` | V, sim friction |
 
@@ -574,7 +573,7 @@ wheelRadiusMeters, robotMassKilograms, moduleCount, wheelInertiaKgMetersSquared)
 | Field | Unit / meaning |
 | --- | --- |
 | `alerts` | `AlertCounts`: `AdvantageKitStatusInputs.alerts(source)` wrapping `NetworkTablesAlertCounts` or `RegisteredAlertCounts`, so replay sees the logged counts |
-| `battery` | `BatteryMonitor`: `AdvantageKitStatusInputs.battery()`, the roboRIO battery logged as inputs |
+| `battery` | `BatteryMonitor`: `AdvantageKitStatusInputs.battery()`, the Systemcore battery logged as inputs |
 | `match` | `MatchState`: `DriverStationMatchState` |
 | `endgame` | `EndgameCountdown(match, endgameSeconds)`; default 20 s |
 | `lowRestingVolts` | V; low battery below this while disabled for `BatteryStatus.LOW_CONFIRM_LOOPS` (10) loops in a row (default 12.3) |
@@ -610,7 +609,7 @@ wheelRadiusMeters, robotMassKilograms, moduleCount, wheelInertiaKgMetersSquared)
 
 | Field | Unit / meaning |
 | --- | --- |
-| `walls` | `List<WallSegment>`, copied and unmodifiable; `outerWalls(layout)` and `rectangle(length, width)` give the four outer walls, blue wall at x = 0 |
+| `walls` | `List<WallSegment>`, copied and unmodifiable; `outerWalls(layout)` and `rectangle(length, width)` give the four outer walls, centered on the origin, blue wall at +x |
 
 ### `ProjectileStart` (`simulation/gamepiece/`)
 

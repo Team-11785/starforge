@@ -8,7 +8,7 @@ Book home is `docs/index.md`; how-tos are pages 3-7, 21 (swerve), 22 (sensors), 
 
 ## What this repo is
 
-Starforge is FRC team 11785 Orion's robot-code suite. `starforge-lib/` is a pure-Java 17 library of
+Starforge is FRC team 11785 Orion's robot-code suite. `starforge-lib/` is a pure-Java 25 library of
 robot-independent building blocks (generic elevator, pivot, roller and flywheel with Talon FX / Sim
 / None IO, a 1 kHz simulated motor controller, feedforward from the motor model, step tests, loop
 timing, heading fallback, AprilTag vision with rejection and trust strategies, drive-to-pose). `tools/` is a Python package with the
@@ -19,8 +19,8 @@ user is the Orion swerve robot; the repo is public under the MIT license (github
 ## Build and test
 
 ```bash
-JAVA_HOME=~/wpilib/2026/jdk ./gradlew spotlessApply build test   # format, compile, spotlessCheck, JUnit
-JAVA_HOME=~/wpilib/2026/jdk ./gradlew publishToMavenLocal        # robot projects pick it up via mavenLocal()
+JAVA_HOME=~/wpilib/2027/jdk ./gradlew spotlessApply build test   # format, compile, spotlessCheck, JUnit
+JAVA_HOME=~/wpilib/2027/jdk ./gradlew publishToMavenLocal        # robot projects pick it up via mavenLocal()
 
 cd tools
 python3 -m venv .venv && .venv/bin/pip install -e '.[test]'      # once; .venv is gitignored
@@ -51,7 +51,7 @@ Java (from `ARCHITECTURE.md`, plus team rules):
   `if`/`switch` branches. No singletons, no static mutable state.
 - No allocation per call in code that runs every loop (periodic, IO `updateInputs`, sim steps).
   Reuse arrays and requests. When a convenience method allocates, add an allocation-free form next
-  to it (`LimelightBotpose.fillOrientation`).
+  to it (`ChassisSpeedsFrames.toRobotRelative`).
 - Layers: `io` (hardware, `@AutoLog` inputs) / domain (subsystem, config, model) / `sim` /
   `command`. Subsystems talk to hardware only through their IO interface.
 
@@ -81,7 +81,6 @@ comments, docstrings only for non-obvious constraints; layers depend downward on
 | `tools/tests/` | pytest/unittest tests; `synthetic_signals.py` builds logs with known answers |
 | `tools/starforge_tools/io/{driverstation,robotsim}/`, `analysis/{replay,simcheck}/`, `cli/simcheck/` | the shared sim tooling: scripted DS, sim process, replay compare, sim-check grading, `starforge-sim.toml` loading |
 | `tools/starforge_tools/io/{onshape,cad,gltf}/`, `analysis/cad/`, `cli/cad/` | `starforge cad`: signed Onshape client (live / offline / recording), joint tree, mechanism numbers, Java and AdvantageScope output |
-| `tools/logcheck/`, `tools/common/` | older standalone script and its shim |
 | `vendordeps/Starforge.json` | vendordep for robots (Maven site not published yet) |
 | `ARCHITECTURE.md` | package tree and rules |
 | `docs/` | the Book of Starforge (MkDocs, nav in `mkdocs.yml`); `docs/10-where-is-x.md` is the task-to-file table |
@@ -125,17 +124,17 @@ Every Java package has a `package-info.java` describing it; the code map reads i
 - Robots run the sim tooling through their own `tools/starforge.sh` wrapper and
   `tools/starforge-sim.toml`. A change to the toml format or the CLI flags breaks Orion, Manta and
   the template: keep old keys working or update all three (D19).
-- Replay safety: control logic never reads `Timer.getFPGATimestamp()`, `RobotController` or
+- Replay safety: control logic never reads `Timer.getMonotonicTimestamp()`, `RobotController` or
   `System.nanoTime()` directly. Inject a `MicrosecondClock` (`ReplayedClock` by default;
-  `FpgaClock` only for measurements such as loop timing) and log any other roboRIO read as
+  `FpgaClock` only for measurements such as loop timing) and log any other Systemcore read as
   `@AutoLog` inputs first, like `LoggedBatteryMonitor` (decision D20). WPILib `Timer` objects
-  replay; `Timer.getFPGATimestamp()` does not.
+  replay; `Timer.getMonotonicTimestamp()` does not.
 - `MechanismStepTest` and `MeasureStepResponse` use the WPILib `Timer`, so they run on a robot or
   in robot sim, not in plain JUnit. Test the grading math through `StepResponseTracker` instead.
 
 ## Verify a change
 
-1. `JAVA_HOME=~/wpilib/2026/jdk ./gradlew spotlessApply build test` passes.
+1. `JAVA_HOME=~/wpilib/2027/jdk ./gradlew spotlessApply build test` passes.
 2. If `tools/` changed: `cd tools && .venv/bin/python -m pytest -q tests` passes.
 3. New behavior has a test next to the matching package under `src/test/java` or `tools/tests`.
 4. New package: add `package-info.java`. New or moved file: run `python3 -I tools/codemap.py`

@@ -2,14 +2,14 @@
 # Builds the Book of Starforge site into site/, with the Java API reference in site/api/.
 # site/repo/ is left free for the Maven repository that will share the GitHub Pages site.
 # Usage, from anywhere: docs/build-site.sh
-# Needs: a JDK 17 (the WPILib one at ~/wpilib/2026/jdk when it exists, else JAVA_HOME) and mkdocs
+# Needs: a JDK 25 (the WPILib one at ~/wpilib/2027/jdk when it exists, else JAVA_HOME) and mkdocs
 # (MKDOCS, default .docs-venv/bin/mkdocs).
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
-wpilib_jdk="$HOME/wpilib/2026/jdk"
+wpilib_jdk="$HOME/wpilib/2027/jdk"
 if [ -d "$wpilib_jdk" ]; then
   export JAVA_HOME="$wpilib_jdk"
 fi

@@ -18,7 +18,7 @@ only if you use the sim, PathPlanner or a NavX ([page 12](12-decisions.md), D13)
 | The subsystem commands talk to | `Drive` | `swerve/Drive.java` |
 | Assembly from IO objects | `SwerveDriveFactory.create` | `swerve/SwerveDriveFactory.java:27` |
 | Tuner X adapter | `TunerSwerve` | `swerve/tuner/TunerSwerve.java:47` |
-| Real modules and gyros | `ModuleIOTalonFX`, `ModuleIOTalonFXS`, `GyroIOPigeon2`, `GyroIOT265`, `GyroIONavX` | `swerve/io/...` |
+| Real modules and gyros | `ModuleIOTalonFX`, `ModuleIOTalonFXS`, `GyroIOPigeon2`, `GyroIOPigeon3`, `GyroIOT265`, `GyroIONavX` | `swerve/io/...` |
 | Physics sim | `MapleDrivetrainFactory`, `SimulatedField`, `ModuleIOSim`, `GyroIOSim` | `swerve/sim/` |
 | Driver commands | `JoystickDrive`, `DriveAtAngle`, `StopWithX`, `ResetHeading` | `swerve/command/` |
 | Tuning tests | T1 `SteerStepTest`, T3 `WheelRadiusTapeTest`, T4 `TenSpinTest` | `swerve/tuning/` |
@@ -76,7 +76,7 @@ stand for all of them.
 | --- | --- | --- |
 | `DriveConfig` (positions, wheel radius, ratio, slip current, top speed) | `driveConfig()` | `TunerSwerve.java:72` |
 | Talon FX + CANcoder module IOs | `talonFXModuleIO(index, phoenix)` | `TunerSwerve.java:83` |
-| Pigeon 2 with its mount pose | `pigeon2(mountPose, phoenix)` | `TunerSwerve.java:97` |
+| The Pigeon 2 or Pigeon 3 Tuner X set up, with its mount pose | `pigeon(mountPose, phoenix)` | `TunerSwerve.java:97` |
 | The steer gains and Expo profile for the sim | `steerControlSpec()` | `TunerSwerve.java:115` |
 | The module as maple-sim builds it | `moduleSimSpec(driveMotor, steerMotor)` | `TunerSwerve.java:127` |
 | The drive motor model and the startup gain check | `driveMotorModel(...)`, `driveFeedforwardCheck(...)` | `TunerSwerve.java:148`, `:164` |
@@ -93,14 +93,14 @@ public static final List<GyroType> GYROS = List.of(GyroType.PIGEON_2, GyroType.T
 
 ```java
 List<NamedGyro> gyros = List.of(
-    new NamedGyro(swerve.pigeon2(PIGEON_MOUNT_POSE, phoenix), "Pigeon2"),
+    new NamedGyro(swerve.pigeon(PIGEON_MOUNT_POSE, phoenix), "Pigeon"),
     new NamedGyro(new GyroIOT265(NetworkTableInstance.getDefault()), "T265"));
 Drive drive = SwerveDriveFactory.create(moduleIOs, gyros, swerve.driveConfig(), odometryLock);
 ```
 
 | Gyro | IO class | Needs |
 | --- | --- | --- |
-| Pigeon 2 | `GyroIOPigeon2` (via `TunerSwerve.pigeon2`) | Phoenix 6 |
+| Pigeon 2 or 3 | `GyroIOPigeon2`, `GyroIOPigeon3` (via `TunerSwerve.pigeon`) | Phoenix 6 |
 | T265 over the t265-bridge | `GyroIOT265` | NetworkTables only |
 | NavX | `GyroIONavX` | the Studica vendordep |
 | maple-sim gyro | `GyroIOSim` | maple-sim |
@@ -126,7 +126,7 @@ private final CommandXboxController controller = new CommandXboxController(0);
 private final DriveInput driverSticks = new XboxDriveInput(controller);
 
 drive.setDefaultCommand(new JoystickDrive(drive, driverSticks));
-controller.a().whileTrue(new DriveAtAngle(drive, driverSticks, Rotation2d.kZero));
+controller.a().whileTrue(new DriveAtAngle(drive, driverSticks, Rotation2d.ZERO));
 controller.x().onTrue(new StopWithX(drive));
 controller.b().onTrue(new ResetHeading(drive));
 ```
@@ -213,13 +213,15 @@ the units of the library's drive Slot0 (`SensorToMechanismRatio` is the drive ra
 
 ## Step 7: run the tuning tests
 
-Add the tests to the auto chooser and run them from the Driver Station. Each grades or reports its
+List the tests as autonomous OpModes and run them from the Driver Station. Each grades or reports its
 result in the log.
 
 ```java
-autoChooser.addOption("Tuning T1: Steer Step Test", new SteerStepTest(drive));
-autoChooser.addOption("Tuning T3: Wheel Radius Tape Test", new WheelRadiusTapeTest(drive));
-autoChooser.addOption("Tuning T4: Ten Spin Test", new TenSpinTest(drive));
+OpModeCommands autos = new OpModeCommands(
+    new DriverStationOpModes(RobotMode.AUTONOMOUS), "Example", new ExampleAuto(drive));
+autos.add("Tuning T1: Steer Step Test", "Tuning", new SteerStepTest(drive));
+autos.add("Tuning T3: Wheel Radius Tape Test", "Tuning", new WheelRadiusTapeTest(drive));
+autos.add("Tuning T4: Ten Spin Test", "Tuning", new TenSpinTest(drive));
 ```
 
 | Test | What it does | Read the result |
@@ -239,11 +241,11 @@ measures the wheel radius by spinning with the gyro.
 
 ```java
 DriveSysId driveSysId = new DriveSysId(drive);
-autoChooser.addOption("Drive SysId (Quasistatic Forward)",
-    driveSysId.quasistatic(SysIdRoutine.Direction.kForward));
+autos.add("Drive SysId (Quasistatic Forward)", "SysId",
+    driveSysId.quasistatic(SysIdRoutine.Direction.FORWARD));
 SteerSysId steerSysId = new SteerSysId(drive);
-autoChooser.addOption("Steer SysId (Dynamic Forward)",
-    steerSysId.dynamic(SysIdRoutine.Direction.kForward));
+autos.add("Steer SysId (Dynamic Forward)", "SysId",
+    steerSysId.dynamic(SysIdRoutine.Direction.FORWARD));
 ```
 
 The routine state is logged under `Drive/SysIdState` and `Drive/SteerSysIdState`; the steer test
@@ -254,7 +256,7 @@ steer kA to the sim so its steer inertia matches.
 ## Step 9: PathPlanner
 
 `PathPlannerSetup.configure(drive, driveConfig, settings)` wires `AutoBuilder` to the drive and
-installs the replayable AD* pathfinder (`LocalADStarAK`). Call it before building the auto chooser.
+installs the replayable AD* pathfinder (`LocalADStarAK`). Call it before building the autos.
 
 ```java
 PathPlannerSetup.configure(drive, driveContainer.getConfig(), new PathPlannerSettings(

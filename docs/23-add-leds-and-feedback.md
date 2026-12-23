@@ -9,9 +9,9 @@ The example code below was compiled against the library while this page was writ
 
 | Hardware | Class | Connection | Status |
 | --- | --- | --- | --- |
-| WS2812-style strip (AddressableLED) | `feedback/led/io/LedIOAddressable.java` | roboRIO PWM; **one strip per roboRIO**, so daisy-chain and split with segments | Written; not run on hardware. Works in robot sim (sim GUI) *(inferred from WPILib docs)* |
+| WS2812-style strip (AddressableLED) | `feedback/led/io/LedIOAddressable.java` | Systemcore PWM; **one strip per Systemcore**, so daisy-chain and split with segments | Written; not run on hardware. Works in robot sim (sim GUI) *(inferred from WPILib docs)* |
 | CTRE CANdle | `feedback/led/io/LedIOCandle.java`, `PhoenixCandleOutput.java`, `CandleConfig.java` | CAN, Phoenix 6 26.1.2 (CANdle is in Phoenix 6 since 2026: `com.ctre.phoenix6.hardware.CANdle`) | Written with on-device animations; translation unit-tested (`LedIOCandleTest`); not run on hardware |
-| REV Blinkin | `feedback/led/io/LedIOBlinkin.java`, `BlinkinPattern.java`, `BlinkinPatternTable.java`, `SparkBlinkinSignal.java` | roboRIO PWM, one Blinkin per segment | Written; table from the REV Blinkin manual; tested with a fake signal (`LedIOBlinkinTest`); not run on hardware |
+| REV Blinkin | `feedback/led/io/LedIOBlinkin.java`, `BlinkinPattern.java`, `BlinkinPatternTable.java`, `SparkBlinkinSignal.java` | Systemcore PWM, one Blinkin per segment | Written; table from the REV Blinkin manual; tested with a fake signal (`LedIOBlinkinTest`); not run on hardware |
 | Sim (in memory) | `feedback/led/LedIOSim.java` | none | Tested |
 | None (replay, no lights) | `feedback/led/LedIONone.java` | none | Trivial |
 | Xbox / PS controller rumble | `feedback/rumble/GenericHidRumbleOutput.java` | Driver Station | Written; logic tested with a fake output (`RumbleStatusTest`) |
@@ -113,9 +113,9 @@ since the request started, so a blink always starts "on" and tests are determini
 | `BreathePattern(color, period)` | off → full → off; 64 brightness steps precomputed (`BreathePattern.java:13`) | table lookup + fill |
 | `ChasePattern(color, background, lit, spacing, ledsPerSecond)` | groups of lit LEDs moving along | one `floorMod` per LED |
 | `ProgressBarPattern(fill, empty, ProgressSource)` | first `fraction` of the segment filled: elevator height, flywheel spin-up | two fills |
-| `WpilibLedPattern(LEDPattern)` | any WPILib 2026 `LEDPattern` (rainbow, gradient, scroll) | WPILib's; may allocate, reads `RobotController` time |
+| `WpilibLedPattern(LEDPattern)` | any WPILib 2027 `LEDPattern` (rainbow, gradient, scroll) | WPILib's; may allocate, reads `RobotController` time |
 
-WPILib 2026 has the `LEDPattern` API (`edu.wpi.first.wpilibj.LEDPattern`, checked in
+WPILib 2027 has the `LEDPattern` API (`edu.wpi.first.wpilibj.LEDPattern`, checked in
 `wpilibj-java-2026.2.1`). Starforge's own patterns do not use it because its factories call
 `HAL.report` (no plain JUnit) and its time comes from `RobotController`. The adapter lets you use
 WPILib's catalog when you want it.
@@ -193,7 +193,7 @@ public class ElevatorHeightProgress implements ProgressSource {
   }
 }
 
-import edu.wpi.first.math.MathUtil;
+import org.wpilib.math.util.MathUtil;
 import org.team11785.starforge.swerve.Drive;
 
 /** Whether the drive faces a target heading within a tolerance. */
@@ -393,14 +393,14 @@ example. Tests: `RumbleStatusTest`.
 10,000 loops with chase, blink, breathe and a moving progress bar all active and requests switching
 every 37 loops, through `LedIOSim`. It reads the thread's allocated bytes with HotSpot's
 `com.sun.management.ThreadMXBean` and asserts at most 1 KiB over the 10,000 loops. Measured while
-writing this page (WPILib 2026 JDK, desktop):
+writing this page (WPILib 2027 JDK, desktop):
 
 | Measure | Result |
 | --- | --- |
 | Allocated over 10,000 loops | 72 bytes total (the measurement itself; 0 per loop) |
 | Time per loop | about 1.7 µs on a desktop |
 
-On a roboRIO expect roughly 10 to 20 times slower *(inferred)*, still well under 0.1 ms. Not
+On a Systemcore expect roughly 10 to 20 times slower *(inferred)*, still well under 0.1 ms. Not
 measured here: AdvantageKit's own cost of recording three `int[40]` outputs per loop, and
 `AddressableLED.setData`. How it stays allocation-free:
 

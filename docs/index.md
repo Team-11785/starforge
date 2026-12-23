@@ -30,7 +30,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | 2 | [Concepts](02-concepts.md) | IO layers, logging and replay, Real/Sim/None IO, units with worked examples, kS/kG/kV/kA/kP/kD, motion profiles, the sim, step tests |
 | 3 | [Add a mechanism](03-add-a-mechanism.md) | Wire an elevator and a wrist on its carriage into a robot, with compiled example code |
 | 21 | [Add a swerve drive](21-add-a-swerve-drive.md) | TunerSwerve wiring, the gyro list, maple-sim, the day-1 field, tuning tests T1/T3/T4, SysId, PathPlanner, `StarforgeAutoLogOutputs.allow()` |
-| 22 | [Add a sensor](22-add-a-sensor.md) | Distance sensors, absolute and relative encoders, limit switches; seed and check vs roboRIO-side control; piece detection from distance |
+| 22 | [Add a sensor](22-add-a-sensor.md) | Distance sensors, absolute and relative encoders, limit switches; seed and check vs Systemcore-side control; piece detection from distance |
 | 23 | [Add LEDs and driver feedback](23-add-leds-and-feedback.md) | LED strip, CANdle or Blinkin through a priority arbiter; built-in robot status states; controller rumble; AdvantageScope keys; allocation and timing |
 | 24 | [Add a superstructure](24-add-a-superstructure.md) | States, a state graph and safety rules that move an elevator, pivot and roller together; boot homing, re-home, `starforge graph` |
 | 25 | [Align and vision](25-align-and-vision.md) | Cameras, vision rejection and std-dev rules with the math, tuning trust, drive-to-pose and align assist wiring, AdvantageScope layout |
@@ -38,6 +38,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | 27 | [Use REV motors](27-use-rev-motors.md) | SPARK MAX / Flex with NEO, Vortex and NEO 550 for each mechanism, MAXSwerve, units on the Spark, CTRE vs REV differences, CAN load |
 | 28 | [Aim and shoot](28-aim-and-shoot.md) | A cable-wrapped turret, shot maps vs physics, shoot-on-the-move with a worked example, the ready gate, tuning with `starforge shotmap` |
 | 30 | [From CAD to sim](30-from-cad-to-sim.md) | `starforge cad`: an Onshape assembly to mechanism constants (mass, center of mass, inertia, limits, gear ratio) and an AdvantageScope robot with moving components; CAD conventions; limits |
+| 31 | [WPILib 2027 and Systemcore](31-wpilib-2027.md) | The changes that compile and then do the wrong thing, pose conversion, renamed classes, vendor status, building AdvantageKit |
 | 4 | [Tune a mechanism](04-tune-a-mechanism.md) | The tuning loop: model gains, step test, SysId, `starforge fit`, `saveback`, `track` |
 | 5 | [Use the tools](05-use-the-tools.md) | Every `starforge` command with a real run and its output; the sim and replay checks robots run (`ds`, `sim-check`, `replay-check`); the older log script |
 | 6 | [Add an IO implementation](06-add-an-io-implementation.md) | Support another motor controller (SparkMax as the example) |

@@ -111,7 +111,7 @@ targets replay exactly (decision D21).
 
 ## Live tuning (`LoggedTunableNumbers`)
 
-With `MechanismTuning.live(name, ...)` each number is an AdvantageKit `LoggedNetworkNumber`
+With `MechanismTuning.live(name, ...)` each number is an AdvantageKit `LoggedTunableNumber`
 under `/Tuning/<name>/`: `kP`, `kD`, `kS`, `kG`, `kV`, `kA`, and for position mechanisms
 `CruiseVelocity`, `Acceleration`, `Jerk`. They are logged as inputs, so replay sees the same
 values. A change is sent to the Talon slot (or the sim) once, on the loop it changes.
@@ -139,7 +139,7 @@ Logged by any `StepTestable` mechanism under `<Name>/StepTest/` (`MeasureStepRes
 
 Each `TimedStage` is recorded by `AdvantageKitStageRecorder` under its own `logKey()` in
 milliseconds, for example `LoopTime/CommandsMs` (`diagnostics/TimedStage.java`).
-`tools/logcheck/check_health.py` looks for `RealOutputs/LoopTime/<Name>Ms` and a `Total` stage.
+`starforge health` looks for `RealOutputs/LoopTime/<Name>Ms` and a `Total` stage.
 
 ## Swerve drive
 
@@ -179,11 +179,11 @@ Logged by `Drive`, `Module`, `GyroHeading` and their helpers (`swerve/`). The th
 | Key | Kind | Unit |
 | --- | --- | --- |
 | `Odometry/Robot` | output, *auto* | `Pose2d` |
-| `SwerveStates/Measured` | output, *auto* | `SwerveModuleState[]` |
-| `SwerveChassisSpeeds/Measured` | output, *auto* | `ChassisSpeeds`, robot-relative |
-| `SwerveStates/Setpoints` | output | `SwerveModuleState[]`, empty when stopped |
-| `SwerveStates/SetpointsOptimized` | output | `SwerveModuleState[]` after optimizing |
-| `SwerveChassisSpeeds/Setpoints` | output | `ChassisSpeeds`, discretized |
+| `SwerveStates/Measured` | output, *auto* | `SwerveModuleVelocity[]` |
+| `SwerveChassisSpeeds/Measured` | output, *auto* | `ChassisVelocities`, robot-relative |
+| `SwerveStates/Setpoints` | output | `SwerveModuleVelocity[]`, empty when stopped |
+| `SwerveStates/SetpointsOptimized` | output | `SwerveModuleVelocity[]` after optimizing |
+| `SwerveChassisSpeeds/Setpoints` | output | `ChassisVelocities`, discretized |
 | `Odometry/Trajectory`, `Odometry/TrajectorySetpoint` | output | PathPlanner's active path and target pose |
 | `FieldSimulation/RobotPosition` | output, sim only | the maple-sim body's true `Pose2d` |
 

@@ -6,7 +6,7 @@ from starforge_tools.io.robotsim.sim_paths import SimPaths
 WORK_DIRECTORY_PREFIX = "starforge-sim-"
 LOGS_DIRECTORY = "logs"
 REPLAY_SUFFIX = "_sim"
-LOG_EXTENSION = ".wpilog"
+LOG_PATTERN = "*.wpilog*"
 
 
 def new_work_directory() -> Path:
@@ -24,7 +24,7 @@ def link_deploy(paths: SimPaths, work_dir: Path) -> None:
 
 
 def newest_log(work_dir: Path) -> Path:
-    logs = sorted((work_dir / LOGS_DIRECTORY).glob("*" + LOG_EXTENSION), key=modified_time)
+    logs = sorted((work_dir / LOGS_DIRECTORY).glob(LOG_PATTERN), key=modified_time)
     if not logs:
         raise OSError(f"the sim wrote no log in {work_dir / LOGS_DIRECTORY}")
     return logs[-1]
@@ -36,4 +36,4 @@ def modified_time(path: Path) -> float:
 
 def replay_output(log: Path) -> Path:
     """AdvantageKit writes the replayed log next to the source with a _sim suffix."""
-    return log.with_name(log.stem + REPLAY_SUFFIX + LOG_EXTENSION)
+    return log.with_name(log.stem + REPLAY_SUFFIX + log.suffix)

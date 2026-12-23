@@ -1,9 +1,7 @@
-#!/usr/bin/env python3
-"""Health report for robot .wpilog files: loop overruns, per-stage loop time, brownouts, battery,
+"""Health report for robot logs: loop overruns, per-stage loop time, brownouts, battery,
 CAN bus utilization, motor temperatures, sensor dropouts, external-encoder disagreement and limit
 switches that never triggered.
 
-Usage: check_health.py LOG.wpilog [LOG.wpilog ...] [--travel NAME=MIN:MAX ...] [--switch-margin X]
 Sensor dropouts are every key ending in `/Connected`, reported as the fraction of enabled time it
 was false (time-weighted, because AdvantageKit logs only changes). Limit switches are
 `<Name>/ForwardLimit` and `<Name>/ReverseLimit`; a switch that never closed while the mechanism's
@@ -13,31 +11,27 @@ Motor temperatures are every key ending in TempCelsius or TemperatureCelsius (St
 log `<Name>/TemperatureCelsius`, swerve modules `Drive/ModuleN/DriveTempCelsius`). Loop times are
 reported for the whole log and for enabled time only (`DriverStation/Enabled`); the enabled numbers
 decide the breach, because overruns while disabled matter less.
-Exit code 1 when any threshold below is breached, 0 otherwise. Needs nothing but Python 3.
 """
-import argparse
 import bisect
 import math
-import os
 import re
-import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
-from wpilog import numeric_series, read_wpilog  # noqa: E402
+from starforge_tools.io.wpilog_reader import numeric_series, read_wpilog
 
 LOOP_PERIOD_MS = 20.0
 MAX_OVERRUN_FRACTION = 0.02
 MAX_TOTAL_LOOP_P95_MS = 15.0
 MIN_BATTERY_VOLTS = 7.0
-MAX_CAN_UTILIZATION_FRACTION = 0.80
+MAX_CAN_UTILIZATION_PERCENT = 80.0
 MAX_MOTOR_TEMP_CELSIUS = 80.0
 
 FULL_CYCLE_KEY = "RealOutputs/LoggedRobot/FullCycleMS"
 LOOP_STAGE_PATTERN = re.compile(r"^RealOutputs/LoopTime/(\w+)Ms$")
 TOTAL_STAGE = "Total"
-BROWNOUT_KEY = "SystemStats/BrownedOut"
+BROWNOUT_KEY = "SystemStats/Faults/Brownout"
 BATTERY_KEY = "SystemStats/BatteryVoltage"
-CAN_UTILIZATION_KEY = "SystemStats/CANBus/Utilization"
+CAN_UTILIZATION_PATTERN = re.compile(r"^SystemStats/Network/(CAN\d+)/Utilization$")
+UNUSED_BUS_PERCENT = 0.0
 ENABLED_KEY = "DriverStation/Enabled"
 ENABLED_THRESHOLD = 0.5
 BOOLEAN_TRUE_THRESHOLD = 0.5
@@ -174,14 +168,21 @@ def check_battery(log, problems):
         problems.append(f"battery below {MIN_BATTERY_VOLTS:g} V")
 
 
+def can_utilization_maxima(log):
+    """{bus: busiest percent} for every bus that carried anything."""
+    matches = [match for match in map(CAN_UTILIZATION_PATTERN.match, sorted(log)) if match]
+    maxima = {match.group(1): max(values_of(log, match.group(0)), default=UNUSED_BUS_PERCENT) for match in matches}
+    return {bus: percent for bus, percent in maxima.items() if percent > UNUSED_BUS_PERCENT}
+
+
 def check_can(log, problems):
-    utilization = values_of(log, CAN_UTILIZATION_KEY)
-    if not utilization:
+    maxima = can_utilization_maxima(log)
+    if not maxima:
         print("CAN utilization: no data")
-        return
-    print(f"CAN utilization: max {max(utilization):.0%}")
-    if max(utilization) > MAX_CAN_UTILIZATION_FRACTION:
-        problems.append(f"CAN utilization above {MAX_CAN_UTILIZATION_FRACTION:.0%}")
+    for bus, percent in maxima.items():
+        print(f"CAN utilization: {bus} max {percent:.0f}%")
+        if percent > MAX_CAN_UTILIZATION_PERCENT:
+            problems.append(f"{bus} utilization above {MAX_CAN_UTILIZATION_PERCENT:.0f}%")
 
 
 def temperature_maxima(log):
@@ -344,29 +345,3 @@ def parse_travel(text):
     name, ends = text.split("=", 1)
     minimum, maximum = ends.split(":", 1)
     return name, (float(minimum), float(maximum))
-
-
-def parse_arguments(arguments):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("logs", nargs="+", metavar="LOG.wpilog")
-    parser.add_argument("--travel", action="append", default=[], type=parse_travel, metavar="NAME=MIN:MAX",
-                        help="a mechanism's ends of travel when it does not log TravelMinimum/TravelMaximum")
-    parser.add_argument("--switch-margin", type=float, default=DEFAULT_SWITCH_MARGIN,
-                        help="how close to an end counts as reaching it (mechanism units)")
-    return parser.parse_args(arguments)
-
-
-def main(arguments):
-    options = parse_arguments(arguments)
-    travel = dict(options.travel)
-    all_problems = [problem for path in options.logs
-                    for problem in check_log(path, travel, options.switch_margin)]
-    print("FAIL: thresholds breached" if all_problems else "PASS: all within thresholds")
-    return 1 if all_problems else 0
-
-
-if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        print(__doc__)
-        sys.exit(2)
-    sys.exit(main(sys.argv[1:]))

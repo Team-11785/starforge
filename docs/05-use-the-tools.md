@@ -167,11 +167,11 @@ dry run: nothing written (add --write)
 | Source of values | Flag |
 | --- | --- |
 | A `fit --json` file | `--from-fit FILE` |
-| Dashboard tunables in a log (last value of each key under `NetworkInputs/Tuning/`) | `--from-log FILE` (prefix with `--log-prefix`) |
+| Dashboard tunables in a log (last value of each key under `TunableInputs/Tuning/`) | `--from-log FILE` (prefix with `--log-prefix`) |
 | Typed by hand | `--set NAME=VALUE` |
 
 Use `--rename OLD=NEW` to point a value at a different constant or builder call, for example
-`--rename kA=driveGains.withKA` or `--rename NetworkInputs/Tuning/Steer/KP=STEER_KP`.
+`--rename kA=driveGains.withKA` or `--rename TunableInputs/Tuning/Steer/KP=STEER_KP`.
 
 A name that matches nothing or more than one place is listed as `unmatched` or `ambiguous`, and the
 exit code is 1:
@@ -275,25 +275,31 @@ STARFORGE_HOME=~/code/starforge tools/sim/check_sim.sh   # only if the checkout 
 
 `pip install -e` means a `git pull` in Starforge updates every robot's tools. CI installs it with
 `pip install ./starforge-lib-src/tools` after checking out the library. Python 3.11 or newer.
-Only one sim runs at a time on a machine: they share the DS port 1110 and NetworkTables port 5810.
+Only one sim runs at a time on a machine: they share the HAL WebSocket port 3300 and NetworkTables
+port 5810.
 
 ### `starforge ds`: a scripted Driver Station
 
-Plays a plan of modes and controller input to a sim that is already running with the DS socket
-extension (VS Code **Simulate Robot Code** with `halsim_ds_socket`, or `starforge sim-run`):
+Plays a plan of modes, controller input and an OpMode pick to a sim that is already running with the
+HAL WebSocket extension (VS Code **Simulate Robot Code** with **Sim Websockets Server** ticked, or
+`starforge sim-run`):
 
 ```bash
-starforge ds --timeline disabled:2,auto:15,disabled:1 --chooser "Example: drive, raise, eject"
+starforge ds --timeline disabled:2,auto:15,disabled:1 --op-mode "Example: drive, raise, eject"
 starforge ds --plan teleop                          # a plan from tools/starforge-sim.toml
 ```
 
-It sends a packet every 10 ms on a fixed schedule (packet *k* at *k* × 10 ms after the start). The
-old copies slept 20 ms after each send, so on a busy machine the gaps grew past the robot's
-Driver Station timeout, the robot disabled for a loop and the auto restarted. `--chooser` picks the
-auto chooser option over NetworkTables 4 before the first step (`/SmartDashboard/Auto
-Choices/selected`; `--chooser-key` for another chooser), which the log shows under
-`NetworkInputs/SmartDashboard/Auto Choices`. Joystick 0 is the driver's Xbox pad, joystick 1 the
-operator's.
+WPILib 2027 moved autos from a dashboard chooser to the Driver Station: the robot lists its autos as
+OpModes ([page 31](31-wpilib-2027.md)) and `--op-mode` picks one by the name the robot listed. A
+name the robot did not list stops with the list. The pick only counts in its own mode, so a plan can
+go from auto to teleop.
+
+The tool speaks WPILib's documented
+[HAL WebSocket API](https://github.com/wpilibsuite/allwpilib/blob/main/simulation/halsim_ws_core/doc/hardware_ws_api.md),
+not the Driver Station's own protocol, which WPILib does not document for 2027. It sends the state every
+10 ms on a fixed schedule (update *k* at *k* × 10 ms after the start), so a busy machine does not
+stretch the plan. The sim keeps the last state it was sent, so the tool always ends by disabling the
+robot, also after Ctrl+C. Joystick 0 is the driver's Xbox pad, joystick 1 the operator's.
 
 ### `starforge sim-run`, `replay-check`, `sim-check`
 
@@ -303,19 +309,19 @@ starforge replay-check                 # record the [replay] plan, replay it, co
 starforge replay-check --log match.wpilog    # replay a real log and compare
 starforge replay-check --compare match_sim.wpilog   # only compare an already replayed log
 starforge sim-check                    # every [[stages]] entry, then PASS: sim check
-starforge sim-check --stage "Step tests (test mode)" --no-build
+starforge sim-check --stage "Step tests (utility mode)" --no-build
 ```
 
-They run from the robot repo (or `--repo`), build with `./gradlew simulateExternalJavaRelease`
-unless `--no-build`, run the jar headless in a new temp folder (with `src/main/deploy` linked in) and
-keep the logs there. Replay runs the same jar with `ROBOT_SIM_MODE=REPLAY` and
+They run from the robot repo (or `--repo`), build with
+`./gradlew installDist simulateExternalJava` unless `--no-build`, run the program headless in a new temp folder (with `src/main/deploy` linked in) and
+keep the logs there. Replay runs the same program with `ROBOT_SIM_MODE=REPLAY` and
 `AKIT_LOG_PATH`, which `runtime.RobotMode` reads. The comparison passes when every
 `ReplayOutputs/<key>` equals `RealOutputs/<key>` at the same timestamp (doubles within 1e-9;
 `LoopTime/`, `Logger/`, `LoggedRobot/` and `Console` are skipped).
 
 `sim-check` grades each stage's log. Step tests read `RealOutputs/<Name>/StepTest/Pass`,
 `ReachSeconds`, `SettleSeconds` and `Overshoot`. Auto criteria are graded on the **longest**
-stretch with `DriverStation/Enabled` and `DriverStation/Autonomous` both true, and a restart is
+stretch with `DriverStation/Enabled` true and `DriverStation/RobotMode` `AUTONOMOUS`, and a restart is
 reported (`info: autonomous restarted 1 times; grading the longest run`). The template's run:
 
 ```text
@@ -361,15 +367,15 @@ Without `--team` it forwards to the sim on `localhost`. Flags are in
 Python 3 only, no packages:
 
 ```bash
-python3 -I tools/logcheck/check_health.py LOG.wpilog [LOG.wpilog ...] [--travel NAME=MIN:MAX] [--switch-margin X]
+starforge health LOG [LOG ...] [--travel NAME=MIN:MAX] [--switch-margin X]
 ```
 
-`check_health.py` reports loop overruns, `LoopTime/` stage times, brownouts, battery, CAN use and
+`starforge health` reports loop overruns, `LoopTime/` stage times, brownouts, battery, CAN use and
 motor temperatures, and exits 1 when a threshold is broken. Temperatures are every key ending in
 `TempCelsius` or `TemperatureCelsius`: Starforge mechanisms (`<Name>/TemperatureCelsius`,
 `<Name>/FollowerTemperatureCelsius`) and swerve modules (`Drive/ModuleN/DriveTempCelsius`). Each is
 listed with its maximum, and one over 80 °C is a breach. A key that is always 0 was never set and is
-left out, as is the roboRIO's `SystemStats/CPUTempCelsius`. Loop overruns and stage times are shown
+left out, as is the Systemcore's `SystemStats/CPU/Temperature`. Loop overruns and stage times are shown
 for the whole log and for enabled time (`DriverStation/Enabled`); only enabled time decides the
 verdict, because a slow loop while disabled matters less. It also lists sensor dropouts (the
 share of enabled time each `*/Connected` key was false, a breach above 2%), the largest

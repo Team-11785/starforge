@@ -34,9 +34,8 @@ AI agents: read [`CLAUDE.md`](CLAUDE.md) first.
 
 | Path | What it is |
 | --- | --- |
-| `starforge-lib/` | The library, built against WPILib 2026.2.1, AdvantageKit 26.0.2 and Phoenix 6 26.1.2 (`gradle.properties`) |
+| `starforge-lib/` | The library, built against WPILib 2027.1-1.0-beta, AdvantageKit `main` and Phoenix 6 27.0.0-beta-1 (`gradle.properties`) |
 | `tools/starforge_tools/` | The `starforge` command |
-| `tools/logcheck/` | Older dependency-free log script (`check_health.py`) |
 | `vendordeps/Starforge.json` | Vendordep for robots (Maven site not published yet) |
 | `docs/`, `mkdocs.yml` | The Book of Starforge |
 | `ARCHITECTURE.md` | Package tree and code rules |
@@ -50,8 +49,8 @@ gains you save back into Java; see `docs/05-use-the-tools.md`.
 ## Build and test
 
 ```bash
-JAVA_HOME=~/wpilib/2026/jdk ./gradlew spotlessApply build test
-JAVA_HOME=~/wpilib/2026/jdk ./gradlew publishToMavenLocal
+JAVA_HOME=~/wpilib/2027/jdk ./gradlew spotlessApply build test
+JAVA_HOME=~/wpilib/2027/jdk ./gradlew publishToMavenLocal
 
 cd tools
 python3 -m venv .venv
@@ -76,7 +75,7 @@ dependencies {
 ```
 
 WPILib (including the command library), AdvantageKit and Phoenix 6 are `compileOnly`, so the
-robot's own versions run; the swerve sim also needs maple-sim 0.4.0-beta, `swerve.pathplanner`
+robot's own versions run; the swerve sim uses the bundled `starforge-maple-sim`, `swerve.pathplanner`
 needs PathPlannerLib, and the NavX IO needs Studica. Wiring a mechanism:
 [page 3 of the Book](docs/03-add-a-mechanism.md).
 
@@ -93,7 +92,7 @@ PhoenixContext phoenix = new PhoenixContext(new PhoenixSettings(false, 50.0, 10.
     new PhoenixOdometryThread(swerve.canBus().isNetworkFD(), 250.0, odometryLock));
 ModuleIO[] modules = swerve.talonFXModuleIOs(phoenix);
 List<NamedGyro> gyros =
-    List.of(new NamedGyro(swerve.pigeon2(GyroMountPose.FLAT_FACING_FORWARD, phoenix), "Pigeon2"));
+    List.of(new NamedGyro(swerve.pigeon(GyroMountPose.FLAT_FACING_FORWARD, phoenix), "Pigeon"));
 phoenix.odometryThread().start();
 Drive drive = SwerveDriveFactory.create(modules, gyros, swerve.driveConfig(), odometryLock);
 drive.setDefaultCommand(new JoystickDrive(drive, controller));
@@ -125,3 +124,5 @@ python3 -I tools/book_markdown.py            # build/Book_of_Starforge.md
 Starforge is released under the [MIT License](LICENSE). Swerve and odometry files adapted from
 AdvantageKit's templates stay under AdvantageKit's BSD license
 ([`AdvantageKit-License.md`](AdvantageKit-License.md)) and keep its header.
+`maple-sim/` is a port of [maple-sim](https://github.com/Shenzhen-Robotics-Alliance/maple-sim) and
+keeps the licenses next to it.

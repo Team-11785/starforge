@@ -3,7 +3,7 @@
 Every Starforge test runs on a laptop with no robot and no WPILib native libraries. Run them with:
 
 ```bash
-JAVA_HOME=~/wpilib/2026/jdk ./gradlew test
+JAVA_HOME=~/wpilib/2027/jdk ./gradlew test
 cd tools && .venv/bin/python -m pytest -q tests
 ```
 

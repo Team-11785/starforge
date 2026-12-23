@@ -3,7 +3,7 @@ from starforge_tools.io.wpilog_reader import numeric_series, read_wpilog
 from starforge_tools.source.tuned_value import TunedValue
 from starforge_tools.source.tuned_value_naming import constant_name_of
 
-DEFAULT_TUNABLE_PREFIX = "NetworkInputs/Tuning/"
+DEFAULT_TUNABLE_PREFIX = "TunableInputs/Tuning/"
 KEY_SEPARATOR = "/"
 
 
@@ -15,7 +15,7 @@ def last_value(log, key):
 class LogTunableSource(TunedValueSource):
     """Final values of dashboard tunables (AdvantageKit LoggedNetworkNumber) in a log.
 
-    `NetworkInputs/Tuning/Steer/KP` becomes the constant name `KP` with the full key as origin,
+    `TunableInputs/Tuning/Steer/KP` becomes the constant name `KP` with the full key as origin,
     so a rename can target either.
     """
 

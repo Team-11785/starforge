@@ -24,7 +24,7 @@ class SimSession:
 
     def record(self, plan: DsPlan, work_dir: Path) -> Path:
         work_dir.mkdir(parents=True, exist_ok=True)
-        robot = RobotProcess(self.paths, work_dir).start({HALSIM_EXTENSIONS_ENV: str(self.paths.ds_extension)})
+        robot = RobotProcess(self.paths, work_dir).start({HALSIM_EXTENSIONS_ENV: str(self.paths.hal_websocket_extension)})
         try:
             robot.wait_for_startup(self.settings.startup_timeout_s)
             play_plan(plan, self.settings)

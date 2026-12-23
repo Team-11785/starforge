@@ -85,7 +85,7 @@ static final double ZERO_IS_ROBOT_FORWARD_RADIANS = 0.0;
 TurretConfig turretConfig =
     new TurretConfig(
         "Turret",
-        new MotorGroupConfig(CanMotorIds.single("rio", 30), gearbox, false, true, limits),
+        new MotorGroupConfig(CanMotorIds.single("can_s0", 30), gearbox, false, true, limits),
         TURRET_INERTIA_KG_METERS_SQUARED,
         new SoftLimits(-WRAP_RADIANS, WRAP_RADIANS),
         START_ANGLE_RADIANS,

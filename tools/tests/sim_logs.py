@@ -6,7 +6,9 @@ from starforge_tools.io.wpilog_reader import read_wpilog
 from starforge_tools.io.wpilog_writer import WpilogWriter
 
 ENABLED_KEY = "DriverStation/Enabled"
-AUTONOMOUS_KEY = "DriverStation/Autonomous"
+ROBOT_MODE_KEY = "DriverStation/RobotMode"
+AUTONOMOUS = "AUTONOMOUS"
+TELEOPERATED = "TELEOPERATED"
 
 
 def boolean_payloads(values):
@@ -25,10 +27,10 @@ def append_poses(writer, name, times_s, poses):
     writer.append_payloads(name, "struct:Pose2d", times_s, pose_payloads(poses))
 
 
-def append_auto_flags(writer, enabled_changes, autonomous_changes):
-    """Changes are [(time_s, flag)], logged only when they change, as AdvantageKit does."""
+def append_auto_flags(writer, enabled_changes, mode_changes):
+    """Changes are [(time_s, flag)] and [(time_s, robot mode)], logged only when they change, as AdvantageKit does."""
     append_booleans(writer, ENABLED_KEY, *zip(*enabled_changes))
-    append_booleans(writer, AUTONOMOUS_KEY, *zip(*autonomous_changes))
+    writer.append_strings(ROBOT_MODE_KEY, *zip(*mode_changes))
 
 
 def read_back(writer):

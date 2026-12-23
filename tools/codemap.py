@@ -34,7 +34,7 @@ TOOLS_PURPOSES = {
     "starforge_tools/analysis/tracking": "Step detection, step metrics, per-mechanism summaries, regression detection.",
     "starforge_tools/analysis/tracking/differences": "Strategy `DifferenceRule`: linear or wrapped angle.",
     "starforge_tools/io": "Files in and out, no math: .wpilog reader and writer, log keys, baselines.",
-    "starforge_tools/io/driverstation": "Scripted Driver Station: DS-socket packets on a fixed 10 ms schedule, plans, NT4 chooser publisher.",
+    "starforge_tools/io/driverstation": "Scripted Driver Station: plans, OpMode picks and joysticks on a fixed 10 ms schedule, over WPILib's HAL WebSocket.",
     "starforge_tools/io/relay": "The operator relay: forward the operator app's NT4 connection to the robot, `adb reverse`, the 10.TE.AM.2 address.",
     "starforge_tools/io/robotsim": "Build the robot jar, run it headless or in replay, find its logs.",
     "starforge_tools/io/tuned_values": "Strategy `TunedValueSource`: fit JSON, log tunables, NAME=VALUE.",
@@ -254,8 +254,7 @@ def page_lines():
         "| --- | --- | --- | --- |",
         *python_rows(),
         "",
-        "Standalone scripts: `tools/logcheck/check_health.py`",
-        "(imports the reader through `tools/common/wpilog.py`), `tools/codemap.py` (this page),",
+        "Standalone scripts: `tools/codemap.py` (this page),",
         "`tools/book_markdown.py` and `tools/book_html.py` (Book exports).",
         "",
     ]

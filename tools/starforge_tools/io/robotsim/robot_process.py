@@ -15,7 +15,7 @@ CONSOLE_TAIL_CHARS = 4000
 
 
 def robot_command(paths: SimPaths) -> list:
-    return [str(paths.java), f"-Djava.library.path={paths.jni_dir}", "-jar", str(paths.robot_jar())]
+    return [str(paths.java), f"-Djava.library.path={paths.jni_dir}", "-cp", paths.class_path(), paths.main_class()]
 
 
 def robot_environment(paths: SimPaths, extra: dict) -> dict:
@@ -23,7 +23,7 @@ def robot_environment(paths: SimPaths, extra: dict) -> dict:
 
 
 class RobotProcess:
-    """The robot jar running headless in a work directory; its console goes to sim.out there and
+    """The robot program running headless in a work directory; its console goes to sim.out there and
     its AdvantageKit logs to logs/."""
 
     def __init__(self, paths: SimPaths, work_dir: Path, console_name: str = CONSOLE_FILE):

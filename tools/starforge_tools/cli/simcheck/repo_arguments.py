@@ -10,8 +10,8 @@ def add_repo_arguments(parser) -> None:
     parser.add_argument("--repo", default=".", help="the robot repo (default: the current directory)")
     parser.add_argument("--config", help=f"the robot's sim config (default: <repo>/{DEFAULT_CONFIG_PATH})")
     parser.add_argument("--java-home", default="",
-                        help="JDK for Gradle and the sim (default: $JAVA_HOME_OVERRIDE or ~/wpilib/2026/jdk)")
-    parser.add_argument("--no-build", action="store_true", help="use the robot jar already in build/libs")
+                        help="JDK for Gradle and the sim (default: $JAVA_HOME_OVERRIDE or ~/wpilib/2027/jdk)")
+    parser.add_argument("--no-build", action="store_true", help="use the robot program already in build/install")
 
 
 def config_of(args) -> SimCheckConfig:

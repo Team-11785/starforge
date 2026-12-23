@@ -1,9 +1,8 @@
 {
   "fileName": "Starforge.json",
   "name": "Starforge",
-  "version": "0.1.0-SNAPSHOT",
+  "version": "2027.1.0-beta-1-SNAPSHOT",
   "uuid": "af7b08d2-2f6a-440d-aaf1-fe83e408d5da",
-  "frcYear": "2026",
   "mavenUrls": [
     "https://team-11785.github.io/starforge/repo"
   ],
@@ -18,13 +17,13 @@
     {
       "uuid": "e995de00-2c64-4df5-8831-c1441420ff19",
       "errorMessage": "Starforge mechanisms need Phoenix 6.",
-      "offlineFileName": "Phoenix6-frc2026-latest.json",
-      "onlineUrl": "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/latest/Phoenix6-frc2026-latest.json"
+      "offlineFileName": "Phoenix6.json",
+      "onlineUrl": "https://maven.ctr-electronics.com/release/com/ctre/phoenix6/latest/Phoenix6-frc2027-latest.json"
     },
     {
       "uuid": "111e20f7-815e-48f8-9dd6-e675ce75b266",
       "errorMessage": "Starforge mechanisms need the WPILib command library.",
-      "offlineFileName": "WPILibNewCommands.json",
+      "offlineFileName": "CommandsV2.json",
       "onlineUrl": ""
     }
   ],
@@ -32,9 +31,10 @@
     {
       "groupId": "org.team11785.starforge",
       "artifactId": "starforge-lib",
-      "version": "0.1.0-SNAPSHOT"
+      "version": "2027.1.0-beta-1-SNAPSHOT"
     }
   ],
   "jniDependencies": [],
-  "cppDependencies": []
+  "cppDependencies": [],
+  "wpilibVersion": "2027.1-1"
 }

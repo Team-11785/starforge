@@ -1,8 +1,11 @@
-"""Reads AdvantageKit/WPILib .wpilog files. Needs nothing but Python 3."""
+"""Reads AdvantageKit/WPILib .wpilog and .wpilogxz files. Needs nothing but Python 3."""
+import lzma
 import struct
 from collections import defaultdict
 
 WPILOG_MAGIC = b"WPILOG"
+XZ_MAGIC = b"\xfd7zXZ\x00"
+XZ_CHUNK_BYTES = 1 << 16
 EXTRA_HEADER_LENGTH_OFFSET = 8
 EXTRA_HEADER_START = 12
 CONTROL_ENTRY = 0
@@ -29,10 +32,30 @@ ALL_DOUBLE_STRUCTS = frozenset(
 )
 
 
-def read_wpilog(path):
-    """Returns {entry name: (type, [(timestamp_us, payload bytes), ...])}."""
+def decompressed(data):
+    """The log inside an XZ stream, up to where it breaks off: a robot that loses power never
+    finishes the stream."""
+    decompressor = lzma.LZMADecompressor()
+    parts = []
+    try:
+        for start in range(0, len(data), XZ_CHUNK_BYTES):
+            if decompressor.eof:
+                break
+            parts.append(decompressor.decompress(data[start : start + XZ_CHUNK_BYTES]))
+    except lzma.LZMAError:
+        pass
+    return b"".join(parts)
+
+
+def log_bytes(path):
     with open(path, "rb") as log_file:
         data = log_file.read()
+    return decompressed(data) if data.startswith(XZ_MAGIC) else data
+
+
+def read_wpilog(path):
+    """Returns {entry name: (type, [(timestamp_us, payload bytes), ...])}."""
+    data = log_bytes(path)
     if data[: len(WPILOG_MAGIC)] != WPILOG_MAGIC:
         raise ValueError(f"{path} is not a WPILOG file")
     extra_header_length = struct.unpack_from("<I", data, EXTRA_HEADER_LENGTH_OFFSET)[0]

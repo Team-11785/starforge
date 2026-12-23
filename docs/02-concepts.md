@@ -39,7 +39,7 @@ sensor directly, or reads the clock, replay sees different data and makes differ
   `ReplayedClock`, AdvantageKit's loop timestamp, which replay reproduces. `FpgaClock` reads the
   live FPGA timer and is used only for loop timing, which is never fed back into a decision
   (decision D20 on [page 12](12-decisions.md)).
-- Anything else read from the roboRIO directly, such as the battery voltage, must be logged as an
+- Anything else read from the Systemcore directly, such as the battery voltage, must be logged as an
   input first (`LoggedBatteryMonitor`), or replay sees the replay computer's values.
 
 !!! warning "Only logged inputs"
@@ -249,7 +249,7 @@ flowchart LR
 
 Mechanisms keep their boot position when the robot enables: an elevator or pivot holds where it
 is, a roller or flywheel stops (`HoldOnEnable`). A goal given by an auto in the same loop wins,
-because `autonomousInit` runs before the subsystem's `periodic`.
+because `autonomousStart` runs before the subsystem's `periodic`.
 
 The goal (`GoalMeters`, `GoalRadians`) is NaN while a mechanism runs open loop or is stopped, so
 `AtGoal` is false instead of comparing against an old goal.

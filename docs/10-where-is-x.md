@@ -29,9 +29,9 @@ it holds.
 | Home against a hard stop | `mechanism/homing/HardStopHoming.java`, `StallDetector.java`, `HomingSettings.java`, `mechanism/command/HomeToHardStop.java` |
 | Add a distance sensor (ultrasonic, CANrange, LaserCAN stub) | `sensor/distance/DistanceSensorIO*.java`, `DistanceSensor.java` ([page 22](22-add-a-sensor.md)) |
 | Add an absolute or quadrature encoder | `sensor/encoder/AbsoluteEncoderIO*.java`, `RelativeEncoderIO*.java`, `AbsoluteAngleConversion.java` |
-| Read every roboRIO sensor once per loop | `sensor/SensorRefreshGroup.java` |
+| Read every Systemcore sensor once per loop | `sensor/SensorRefreshGroup.java` |
 | Seed a Talon from an external encoder and detect belt skips | `mechanism/seed/ExternalPositionSeed.java`, `ExternalPositionSeeds.java`, `mechanism/pivot/PivotEncoder.java` (`externalAbsolute`) |
-| Run a position loop on the roboRIO | `mechanism/riocontrol/PivotIORioControl.java`, `ElevatorIORioControl.java`, `RioProfiledPositionControl.java` |
+| Run a position loop on the Systemcore | `mechanism/riocontrol/PivotIORioControl.java`, `ElevatorIORioControl.java`, `RioProfiledPositionControl.java` |
 | Detect a piece from a distance | `mechanism/roller/io/DistancePieceSensor.java`, `PieceFromDistance.java` |
 | Feed the roller sim from the game-piece sim | `mechanism/roller/io/PieceSensorIOSim.java`, `RollerIOSim.java`, `sensor/distance/SimDistancePieceSight.java` |
 | Add Talon hardware limit switches with auto-set | `mechanism/config/HardwareLimits.java`, `LimitSwitchSource.java`, `hardware/phoenix/HardwareLimitFill.java`, `TalonFXHardLimitSignals.java`, `mechanism/sim/SimHardLimits.java` |
@@ -83,7 +83,7 @@ it holds.
 | Change how Spark configs are built from records | `hardware/rev/SparkConfigFactory.java`, `SparkConfigTarget.java`, `SparkBaseConfigTarget.java` |
 | Change unit conversion (factors, kP, kD, zero offset) | `hardware/rev/SparkUnits.java` |
 | Change leader/follower control and readings | `hardware/rev/SparkMotorGroup.java`, `SparkFollower.java`, `NoSparkFollower.java` |
-| Change MAXMotion vs roboRIO-profiled moves | `hardware/rev/SparkPositionControls.java`, `MaxMotionPositionControl.java`, `RioProfiledSparkPositionControl.java`, `SparkFeedforwardPlacement.java` |
+| Change MAXMotion vs Systemcore-profiled moves | `hardware/rev/SparkPositionControls.java`, `MaxMotionPositionControl.java`, `RioProfiledSparkPositionControl.java`, `SparkFeedforwardPlacement.java` |
 | Change frame periods (CAN load) | `hardware/rev/SparkSignalPeriods.java`, `SparkSettings.java` |
 | Change boot retries or the failure alert | `hardware/rev/SparkRetry.java`, `SparkConfigurationAttempt.java`, `AlertSparkRetryAlarm.java` |
 | Change homing past soft limits | `hardware/rev/SoftLimitBypass.java`, `SparkSoftLimitToggle.java` |
@@ -110,7 +110,7 @@ it holds.
 | Wire a swerve drive into a robot | [page 21](21-add-a-swerve-drive.md), `swerve/tuner/TunerSwerve.java`, `swerve/SwerveDriveFactory.java` |
 | Change what commands can ask the drive | `swerve/Drive.java` |
 | Change how modules log and run | `swerve/Module.java`, `swerve/io/ModuleIOInputs.java` |
-| Change the real module or gyro hardware | `swerve/io/phoenix/ModuleIOTalonFX.java`, `ModuleIOTalonFXS.java`, `swerve/io/rev/ModuleIOSpark.java`, `GyroIOPigeon2.java`; `swerve/io/t265/GyroIOT265.java`; `swerve/io/navx/GyroIONavX.java` |
+| Change the real module or gyro hardware | `swerve/io/phoenix/ModuleIOTalonFX.java`, `ModuleIOTalonFXS.java`, `swerve/io/rev/ModuleIOSpark.java`, `GyroIOPigeon2.java`, `GyroIOPigeon3.java`, `PigeonYawReader.java`; `swerve/io/t265/GyroIOT265.java`; `swerve/io/navx/GyroIONavX.java` |
 | Change the heading chain built from the gyro list | `swerve/SwerveDriveFactory.java`, `swerve/heading/GyroHeading.java`, `heading/HeadingChain.java` |
 | Change the pose estimator | `swerve/odometry/SwerveOdometry.java` |
 | Change the maple-sim drivetrain | `swerve/sim/MapleDrivetrainFactory.java`, `ChassisPhysics.java`, `SimulatedField.java` |
@@ -124,6 +124,9 @@ it holds.
 | Change SysId routines | `swerve/characterization/DriveSysId.java`, `SteerSysId.java`, `FeedforwardCharacterization.java` |
 | Change PathPlanner wiring | `swerve/pathplanner/PathPlannerSetup.java`, `PathPlannerSettings.java` |
 | Drive to a pose (auto-align) | [page 25](25-align-and-vision.md), `swerve/align/DriveToPoseController.java`, `swerve/align/command/DriveToPose.java` |
+| Change which way is forward for the driver | `field/DriverPerspective.java` |
+| Change the profile math (trapezoid, exponential) | `motion/TrapezoidMotion.java`, `ExponentialMotion.java` |
+| Switch a vendor on or off, port to a new WPILib | [page 31](31-wpilib-2027.md), `gradle.properties` (`starforgeVendors`), `starforge-lib/build.gradle` |
 | Choose the align goal (fixed, nearest, alliance flip) | `swerve/align/FixedGoal.java`, `NearestGoal.java`, `AllianceFlippedGoal.java`, `field/FieldSymmetry.java` |
 | Change align speed limits | `swerve/align/AlignConstraints.java`, `FixedAlignConstraints.java`, `SwitchedAlignConstraints.java` |
 | Aim while the driver drives, snap to a lane | `swerve/align/AlignAssistController.java`, `AimAtPoint.java`, `LaneSnap.java`, `swerve/align/command/AlignAssist.java` |
@@ -200,7 +203,7 @@ it holds.
 | Swap the pose estimator vision feeds | `vision/VisionMeasurementSink.java`, `swerve/odometry/SwerveOdometry.java` |
 | Change the older one-call vision trust | `vision/trust/VisionTrust.java` |
 | Change the vision standard deviations type | `vision/trust/MeasurementStdDevs.java` |
-| Parse Limelight botpose arrays | `vision/limelight/LimelightBotpose.java` |
+| Turn a Limelight frame into pose observations | `vision/limelight/LimelightObservations.java` |
 | Add a field to a vision observation | `vision/PoseObservation.java`, `PoseObservationType.java` |
 
 ## LEDs and driver feedback
@@ -247,7 +250,8 @@ it holds.
 | Read or write `.wpilog` files | `tools/starforge_tools/io/wpilog_reader.py`, `wpilog_writer.py` |
 | Change where saveback values come from | `tools/starforge_tools/io/tuned_values/` |
 | See which superstructure edges a match took and how long | `tools/starforge_tools/cli/graph_command.py`, `analysis/superstructure/edge_timeline.py` |
-| Check log health (overruns, brownouts) | `tools/logcheck/check_health.py` |
+| Pick an auto on the Driver Station | `opmode.OpModeCommands`, `opmode.DriverStationOpModes` |
+| Check log health (overruns, brownouts) | `starforge health` |
 | Check that replay matches | `starforge replay-check` ([page 5](05-use-the-tools.md#sim-and-replay-checks)): `tools/starforge_tools/analysis/replay/replay_comparison.py` |
 | Drive a sim with a scripted Driver Station | `tools/starforge_tools/io/driverstation/` (`scripted_driver_station.py`, `packet_schedule.py`, `nt4_string_publisher.py`) |
 | Forward the operator app to the robot (`operator-relay`) | `tools/starforge_tools/io/relay/` (`tcp_relay.py`, `adb_reverse.py`, `robot_address.py`) |

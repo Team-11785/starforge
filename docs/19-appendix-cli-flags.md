@@ -64,7 +64,7 @@ Paths are Java files or folders.
 | --- | --- | --- |
 | `--from-fit JSON` | none | gains from `fit --json`; repeatable |
 | `--from-log LOG` | none | last value of each dashboard tunable in a log; repeatable |
-| `--log-prefix P` | `NetworkInputs/Tuning/` | tunable key prefix |
+| `--log-prefix P` | `TunableInputs/Tuning/` | tunable key prefix |
 | `--set NAME=VALUE` | none | a value by hand; repeatable |
 | `--rename OLD=NEW` | none | map a value name or log key to a constant `NAME` or `locator.method`; repeatable |
 | `--name-prefix P` | none | prefix for names not renamed, upper-cased with it (`kS` → `DRIVE_KS`) |
@@ -129,13 +129,12 @@ saved response, an HTTP error or a failed export ([page 30](30-from-cad-to-sim.m
 | `--plan NAME` | | a plan from the config's `[plans]` (one of `--plan`/`--timeline` is required) |
 | `--timeline MODE:S,...` | | modes and seconds with no input, e.g. `disabled:2,auto:15,disabled:1` |
 | `--config PATH` | `tools/starforge-sim.toml` | the sim config, for `--plan` |
-| `--chooser OPTION` | the plan's `chooser` | pick this option first, over NetworkTables 4 |
-| `--chooser-key KEY` | `Auto Choices` | the chooser's SmartDashboard key |
+| `--op-mode NAME` | the plan's `op_mode` | pick this OpMode, such as an auto, by the name the robot listed |
 | `--host HOST` | `127.0.0.1` | the sim's address |
-| `--period S` | `0.01` | seconds between packets |
+| `--period S` | `0.01` | seconds between updates |
 | `--alliance STATION` | `blue1` | `red1`-`red3`, `blue1`-`blue3` |
 
-Exit code: 0, or 2 on a bad plan or when NetworkTables refuses the chooser connection.
+Exit code: 0, or 2 on a bad plan an OpMode the robot does not list, or no sim to connect to.
 
 ## `starforge sim-run PLAN`, `replay-check`, `sim-check`
 
@@ -145,8 +144,8 @@ Shared flags:
 | --- | --- | --- |
 | `--repo DIR` | `.` | the robot repo |
 | `--config PATH` | `<repo>/tools/starforge-sim.toml` | the sim config (`.json` is read as JSON) |
-| `--java-home DIR` | `[sim] java_home`, else `$JAVA_HOME_OVERRIDE`, else `~/wpilib/2026/jdk` | JDK for Gradle and the jar |
-| `--no-build` | off | skip `./gradlew simulateExternalJavaRelease` |
+| `--java-home DIR` | `[sim] java_home`, else `$JAVA_HOME_OVERRIDE`, else `~/wpilib/2027/jdk` | JDK for Gradle and the sim |
+| `--no-build` | off | skip `./gradlew installDist simulateExternalJava` |
 
 | Command | Own flags | Exit code |
 | --- | --- | --- |
@@ -174,10 +173,10 @@ Exit code: 0 after Ctrl+C, 2 when the port is taken or the arguments are wrong.
 
 ```toml
 [sim]                          # all optional
-java_home = ""                 # default: $JAVA_HOME_OVERRIDE, then ~/wpilib/2026/jdk
+java_home = ""                 # default: $JAVA_HOME_OVERRIDE, then ~/wpilib/2027/jdk
 startup_timeout_s = 90.0       # wait for "Robot program startup complete"
 replay_timeout_s = 120.0
-packet_period_s = 0.01
+update_period_s = 0.01
 alliance_station = "blue1"
 host = "127.0.0.1"
 
@@ -185,17 +184,17 @@ host = "127.0.0.1"
 plan = "drive"                 # what replay-check records
 
 [plans.auto]
-chooser = "Example: drive, raise, eject"     # or { key = "Auto Choices", option = "..." }
+op_mode = "Example: drive, raise, eject"     # the name the robot listed
 steps = [
-  { seconds = 2.0, mode = "disabled" },      # disabled, teleop, auto, test
+  { seconds = 2.0, mode = "disabled" },      # disabled, teleop, auto, utility
   { seconds = 10.0, mode = "auto" },
   { seconds = 2.0, mode = "teleop", driver = { left_y = -0.8, buttons = ["b"] },
     operator = { buttons = ["right_bumper"] } },
 ]
 
 [[stages]]
-name = "Step tests (test mode)"
-plan = "test"
+name = "Step tests (utility mode)"
+plan = "utility"
 step_tests = ["Elevator", "Pivot", "Roller"]
 
 [[stages]]
@@ -234,9 +233,9 @@ value criterion; `window` also to pose criteria. A missing key fails that criter
 
 | Script | Arguments | Exit code |
 | --- | --- | --- |
-| `tools/logcheck/check_health.py` | `LOG.wpilog [LOG.wpilog ...] [--travel NAME=MIN:MAX ...] [--switch-margin X]` | 1 when a threshold is broken |
+| `starforge health` | `LOG [LOG ...] [--travel NAME=MIN:MAX ...] [--switch-margin X]` | 1 when a threshold is broken |
 
-Thresholds in `check_health.py`: overruns ≤ 2% of loops over 20 ms, total loop p95 ≤ 15 ms, battery ≥
+Thresholds in `starforge health`: overruns ≤ 2% of loops over 20 ms, total loop p95 ≤ 15 ms, battery ≥
 7 V, CAN utilization ≤ 80%, motor temperature ≤ 80 °C. Temperatures cover every key ending in
 `TempCelsius` or `TemperatureCelsius`. Overruns and loop p95 are judged on enabled time
 (`DriverStation/Enabled`) when the log has it, otherwise on the whole log; both are printed.

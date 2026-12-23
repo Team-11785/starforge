@@ -1,13 +1,15 @@
+import json
 import os
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_JAVA_HOME = "~/wpilib/2026/jdk"
+DEFAULT_JAVA_HOME = "~/wpilib/2027/jdk"
 JAVA_HOME_OVERRIDE_ENV = "JAVA_HOME_OVERRIDE"
 JNI_DIRECTORY = "build/jni/release"
-JAR_DIRECTORY = "build/libs"
+INSTALL_DIRECTORY = "build/install"
+SIM_DESCRIPTION = "build/sim/java.json"
 DEPLOY_DIRECTORY = "src/main/deploy"
-DS_SOCKET_EXTENSION = "libhalsim_ds_socket.so"
+HAL_WEBSOCKET_EXTENSION = "libhalsim_ws_server.so"
 
 
 @dataclass(frozen=True)
@@ -31,15 +33,20 @@ class SimPaths:
         return self.repo_root / JNI_DIRECTORY
 
     @property
-    def ds_extension(self) -> Path:
-        return self.jni_dir / DS_SOCKET_EXTENSION
+    def hal_websocket_extension(self) -> Path:
+        return self.jni_dir / HAL_WEBSOCKET_EXTENSION
 
     @property
     def deploy_dir(self) -> Path:
         return self.repo_root / DEPLOY_DIRECTORY
 
-    def robot_jar(self) -> Path:
-        jars = sorted((self.repo_root / JAR_DIRECTORY).glob("*.jar"))
-        if not jars:
-            raise OSError(f"no robot jar in {self.repo_root / JAR_DIRECTORY}; build it first")
-        return jars[0]
+    def class_path(self) -> str:
+        """Every jar Gradle's installDist laid out: the robot's and its dependencies'."""
+        libraries = sorted((self.repo_root / INSTALL_DIRECTORY).glob("*/lib"))
+        if not libraries:
+            raise OSError(f"no installed robot in {self.repo_root / INSTALL_DIRECTORY}; build it first")
+        return str(libraries[0] / "*")
+
+    def main_class(self) -> str:
+        """GradleRIO describes the desktop sim to VS Code in this file."""
+        return json.loads((self.repo_root / SIM_DESCRIPTION).read_text())[0]["mainClassName"]

@@ -2,8 +2,8 @@
 
 ## Prerequisites
 
-- **WPILib 2026.** Install it with the WPILib installer. It puts a JDK 17 at `~/wpilib/2026/jdk` and
-  a local Maven repository at `~/wpilib/2026/maven`. The build uses both.
+- **WPILib 2027.** Install it with the WPILib installer. It puts a JDK 25 at `~/wpilib/2027/jdk` and
+  a local Maven repository at `~/wpilib/2027/maven`. The build uses both.
 - **Git.**
 - **Python 3.10 or newer** for the tools. Only `numpy` is needed (plus `pytest` for the tests).
 
@@ -14,7 +14,7 @@ You do not need a robot. Every test runs on a laptop.
 From the repo root:
 
 ```bash
-JAVA_HOME=~/wpilib/2026/jdk ./gradlew spotlessApply build test
+JAVA_HOME=~/wpilib/2027/jdk ./gradlew spotlessApply build test
 ```
 
 - `spotlessApply` formats the code (Google Java Format).
@@ -26,10 +26,11 @@ JAVA_HOME=~/wpilib/2026/jdk ./gradlew spotlessApply build test
     build fails. `spotlessApply` fixes it.
 
 !!! tip "Windows"
-    Use `gradlew.bat` and set `JAVA_HOME` to `C:\Users\Public\wpilib\2026\jdk`.
+    Use `gradlew.bat` and set `JAVA_HOME` to `C:\Users\Public\wpilib\2027\jdk`.
 
-The versions the library is built against are in `gradle.properties`: WPILib 2026.2.1, AdvantageKit
-26.0.2, Phoenix 6 26.1.2.
+The versions the library is built against are in `gradle.properties`: WPILib
+2027.1-1.0-beta, Phoenix 6 27.0.0-beta-1 and an AdvantageKit built from its `main` branch
+([page 31](31-wpilib-2027.md) says how to build it, and which vendors are switched off).
 
 ## Run the tool tests
 
@@ -49,7 +50,7 @@ The library is not on a public Maven site yet, so publish it to your computer's 
 repository:
 
 ```bash
-JAVA_HOME=~/wpilib/2026/jdk ./gradlew publishToMavenLocal
+JAVA_HOME=~/wpilib/2027/jdk ./gradlew publishToMavenLocal
 ```
 
 Then in the robot's `build.gradle`:

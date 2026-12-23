@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from starforge_tools.io.driverstation.alliance_station import DEFAULT_ALLIANCE_STATION
-from starforge_tools.io.driverstation.packet_schedule import DEFAULT_PACKET_PERIOD_S
+from starforge_tools.io.driverstation.update_schedule import DEFAULT_UPDATE_PERIOD_S
 
 DEFAULT_STARTUP_TIMEOUT_S = 90.0
 DEFAULT_REPLAY_TIMEOUT_S = 120.0
@@ -15,6 +15,6 @@ class SimSettings:
     java_home: str = ""
     startup_timeout_s: float = DEFAULT_STARTUP_TIMEOUT_S
     replay_timeout_s: float = DEFAULT_REPLAY_TIMEOUT_S
-    packet_period_s: float = DEFAULT_PACKET_PERIOD_S
+    update_period_s: float = DEFAULT_UPDATE_PERIOD_S
     alliance_station: str = DEFAULT_ALLIANCE_STATION
     host: str = DEFAULT_HOST

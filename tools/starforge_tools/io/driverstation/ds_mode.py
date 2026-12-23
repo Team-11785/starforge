@@ -1,17 +1,27 @@
 from enum import Enum
 
+ROBOT_MODE_AUTONOMOUS = 1
+ROBOT_MODE_TELEOPERATED = 2
+ROBOT_MODE_UTILITY = 3
+
 
 class DsMode(Enum):
-    """A Driver Station mode and its control byte: enabled is 0x04, test 0x01, autonomous 0x02."""
+    """A Driver Station mode as (HAL robot mode, enabled). Utility was called test before 2027, and
+    a plan may still say test."""
 
-    DISABLED = 0x00
-    TELEOP = 0x04
-    TEST = 0x05
-    AUTO = 0x06
+    DISABLED = (ROBOT_MODE_TELEOPERATED, False)
+    TELEOP = (ROBOT_MODE_TELEOPERATED, True)
+    AUTO = (ROBOT_MODE_AUTONOMOUS, True)
+    UTILITY = (ROBOT_MODE_UTILITY, True)
+    TEST = UTILITY
 
     @property
-    def control_byte(self) -> int:
-        return self.value
+    def robot_mode(self) -> int:
+        return self.value[0]
+
+    @property
+    def enabled(self) -> bool:
+        return self.value[1]
 
     @classmethod
     def named(cls, name: str) -> "DsMode":

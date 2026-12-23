@@ -135,7 +135,7 @@ CANcoder's, and Starforge turns it into REV's zero offset (`SparkUnits.zeroOffse
 new PivotConfig(
     "Wrist",
     new MotorGroupConfig(
-        CanMotorIds.single("rio", MOTOR_ID),
+        CanMotorIds.single("can_s0", MOTOR_ID),
         new Gearbox(SparkMotorType.NEO.dcMotor(), 1, REDUCTION),
         false,
         true,
@@ -193,7 +193,7 @@ private static final SparkSwerveConstants DRIVETRAIN =
         true,
         SteerEncoderType.SPARK_DATA_PORT,
         true,
-        "rio",
+        "can_s0",
         4.46,
         0.15,
         0.1);
@@ -248,7 +248,7 @@ swerve.driveFeedforwardCheck(swerve.driveMotorModel(ROBOT_MASS_KG, WHEEL_INERTIA
 | Units on the device | mechanism rotations; rotary gains ×2π | mechanism units (m, rad) through conversion factors |
 | PID output | volts (or amps with FOC) | duty cycle, so kP/12 and kD×1000/12 with 12 V compensation |
 | Feedforward | slot kS/kV/kA/kG, gravity type | 2026 `FeedForwardConfig` kS/kV/kA and kG **or** kCos |
-| Profile | Motion Magic trapezoid and Expo | MAXMotion trapezoid only; Expo runs on the roboRIO (below) |
+| Profile | Motion Magic trapezoid and Expo | MAXMotion trapezoid only; Expo runs on the Systemcore (below) |
 | Jerk | Motion Magic jerk | none |
 | Gain slots | 3 | 4 |
 | Current limits | stator, supply, supply lower limit | smart current limit (stator-like) only; supply limits ignored |
@@ -257,7 +257,7 @@ swerve.driveFeedforwardCheck(swerve.driveMotorModel(ROBOT_MASS_KG, WHEEL_INERTIA
 | Fused CANcoder (Pro) | yes | no; data-port through-bore, or a CANcoder that seeds at boot |
 | Signal refresh | `PhoenixSignals.refreshAll()` once per loop | none; getters read the last frame |
 | Signal rates | per signal, Hz | per status frame, ms (`SparkSignalPeriods`) |
-| Odometry timestamps | device timestamps, latency-compensated; CAN FD `waitForAll` | **none**: stamped with roboRIO time at read |
+| Odometry timestamps | device timestamps, latency-compensated; CAN FD `waitForAll` | **none**: stamped with Systemcore time at read |
 | Hard limits | Talon pin, CANdi, CANcoder, CANrange; auto-set | data port only; stop and set-position behaviour |
 | Ignoring soft limits for homing | per request | soft limits turned off by a config write, on again at the next request (`SoftLimitBypass`) |
 | Live gain changes | `TalonFXLiveConfig`, no allocation | `SparkLiveConfig`, builds a small config per change |
@@ -265,7 +265,7 @@ swerve.driveFeedforwardCheck(swerve.driveMotorModel(ROBOT_MASS_KG, WHEEL_INERTIA
 ### Exponential profiles
 
 MAXMotion is trapezoidal only in REVLib 2026 (its S-curve mode is a `TODO` in the source). A
-mechanism with `ProfileShape.EXPONENTIAL` therefore runs on the roboRIO:
+mechanism with `ProfileShape.EXPONENTIAL` therefore runs on the Systemcore:
 `RioProfiledSparkPositionControl` advances the library's `ExponentialSetpoints` once per loop and
 sends the profile position as a plain position setpoint, with the library's model feedforward
 (`MechanismFeedforward` or `StagedElevatorFeedforward`) at the profile's velocity and acceleration
@@ -286,7 +286,7 @@ Spark's is not.
 
 ### CAN load
 
-The roboRIO bus is CAN 2.0 at 1 Mbit/s, about 8000 frames per second at 100 % *(inferred: a
+The Systemcore bus is CAN 2.0 at 1 Mbit/s, about 8000 frames per second at 100 % *(inferred: a
 standard frame with 8 data bytes is about 125 bits with stuffing)*. A Spark sends only the frames
 whose getters are called (REVLib 2026 enables a status frame on its first read), so the cost is:
 
@@ -314,7 +314,7 @@ turns them back on (`SoftLimitBypassTest`). A Talon can ignore them per request;
 
 ## Check it
 
-1. `JAVA_HOME=~/wpilib/2026/jdk ./gradlew build` in the robot, with `REVLib.json` in `vendordeps/`.
+1. `JAVA_HOME=~/wpilib/2027/jdk ./gradlew build` in the robot, with `REVLib.json` in `vendordeps/`.
 2. On the robot, watch the alerts at boot: a configuration that failed five times raises
    `<role> SPARK MAX <id>: applying the configuration failed after 5 tries (<error>)`.
 3. Run a step test ([page 4](04-tune-a-mechanism.md)) and compare it with the sim, which uses the

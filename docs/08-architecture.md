@@ -77,7 +77,7 @@ flowchart LR
 ```
 
 The robot names its stages with an enum that implements `TimedStage`. Each stage's duration is
-recorded under its `logKey()` in milliseconds. `tools/logcheck/check_health.py` reads keys that
+recorded under its `logKey()` in milliseconds. `starforge health` reads keys that
 match `RealOutputs/LoopTime/<Name>Ms`. Tests: `LoopStageTimerTest`.
 
 The clock is a strategy too (`MicrosecondClock`): `ReplayedClock` (AdvantageKit's loop time) for
@@ -127,7 +127,7 @@ limits, heading targets and translation assists are strategies. Commands are in
 
 From `ARCHITECTURE.md` and the team's rules (also in [page 14](14-for-ai-agents.md)):
 
-- Pure Java 17. No lambdas or method references unless an external API forces it.
+- Pure Java 25. No lambdas or method references unless an external API forces it.
 - One class, record, enum or interface per file.
 - Small functions, self-documenting names, no `//` comments, Javadoc only for non-obvious
   constraints.

@@ -13,7 +13,7 @@ record, method and field in `starforge-lib`, with the Javadoc written on them an
 ## Build it yourself
 
 ```bash
-JAVA_HOME=~/wpilib/2026/jdk ./gradlew :starforge-lib:javadoc
+JAVA_HOME=~/wpilib/2027/jdk ./gradlew :starforge-lib:javadoc
 ```
 
 The result is in `starforge-lib/build/docs/javadoc/index.html`.

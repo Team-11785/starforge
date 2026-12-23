@@ -29,7 +29,7 @@ flowchart LR
   subgraph DS["Driver Station laptop"]
     ADB["adb reverse tcp:5810 tcp:5811"] --> RELAY["starforge operator-relay :5811"]
   end
-  subgraph ROBOT["roboRIO 10.TE.AM.2 (or the sim on localhost)"]
+  subgraph ROBOT["Systemcore 10.TE.AM.2 (or the sim on localhost)"]
     NTS[NT4 server :5810] --> IO[OperatorSelectionIONT4]
     BOX[Button box: USB HID on the DS] --> BIO[OperatorSelectionIOButtonBox]
     IO --> IN["OperatorSelectionIOInputs<br/>logged: Operator/Selection"]
@@ -180,7 +180,7 @@ OperatorSelection selection =
         new AdvantageKitInputsLog("Operator/Selection", inputs)));
 
 OperatorTargeting targeting =
-    new OperatorTargeting(selection, new MirroredFieldSymmetry(layout.getFieldLength()),
+    new OperatorTargeting(selection, new MirroredFieldSymmetry(),
         new DriverStationAlliance(), new StatesByName(graph), States.STOW);
 AlignAndScoreSelected score =
     new AlignAndScoreSelected(drive, alignController, superstructure, targeting,
