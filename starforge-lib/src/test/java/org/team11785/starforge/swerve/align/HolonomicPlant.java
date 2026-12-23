@@ -8,7 +8,7 @@ import org.wpilib.math.kinematics.ChassisVelocities;
  * A simple holonomic robot for closed-loop tests: field-relative velocity follows the command with
  * a first-order lag and an acceleration cap, like a swerve whose modules take a moment to respond.
  */
-class HolonomicPlant {
+public class HolonomicPlant {
   private final double lagSeconds;
   private final double maxAccelerationMetersPerSecSq;
   private double x;
@@ -16,7 +16,7 @@ class HolonomicPlant {
   private double heading;
   private final ChassisVelocities velocity;
 
-  HolonomicPlant(
+  public HolonomicPlant(
       Pose2d start, ChassisVelocities startVelocity, double lagSeconds, double maxAcceleration) {
     x = start.getX();
     y = start.getY();
@@ -26,7 +26,7 @@ class HolonomicPlant {
     maxAccelerationMetersPerSecSq = maxAcceleration;
   }
 
-  void step(ChassisVelocities command, double dtSeconds) {
+  public void step(ChassisVelocities command, double dtSeconds) {
     double ax = (command.vx - velocity.vx) / lagSeconds;
     double ay = (command.vy - velocity.vy) / lagSeconds;
     double scale =
@@ -39,11 +39,11 @@ class HolonomicPlant {
     heading += velocity.omega * dtSeconds;
   }
 
-  Pose2d pose() {
+  public Pose2d pose() {
     return new Pose2d(x, y, new Rotation2d(heading));
   }
 
-  ChassisVelocities velocity() {
+  public ChassisVelocities velocity() {
     return velocity;
   }
 }

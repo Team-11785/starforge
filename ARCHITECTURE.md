@@ -193,6 +193,8 @@ org.team11785.starforge
 │   │                            SimOdometryTimestamps, LoopVoltageAverage, AveragingMotorController
 │   ├── setpoint                 SetpointPlanner strategy inside Drive.runVelocity: ImmediateSetpoints,
 │   │                            GripLimitedSetpoints (WheelLimits) -> DriveSetpoint (velocity + acceleration)
+│   ├── path                     PathShape (points) + WheelLimits -> DrivePath (timed), GripConstraint,
+│   │                            PathFollower, PathSource (FixedPath, AlliancePath); command/FollowPath
 │   ├── tuner                    TunerSwerve: Tuner X TunerConstants -> every config above;
 │   │                            DriveFeedforwardCheck (startup gain sanity check)
 │   ├── command                  JoystickDrive, DriveAtAngle, StopWithX, PointModules, ResetHeading,

@@ -395,3 +395,12 @@ replaces them.
   autos, aligning and snap-to-angle too, and only that place knows the acceleration kA needs.
 - **Consequences:** `ModuleIO.setDriveVelocity` takes an acceleration. Friction and drive kA are now
   numbers worth measuring. The REV version is written but not compiled until REVLib has a 2027 release.
+
+## D29. A small path follower of our own
+
+- **Date:** 2026-12-23
+- **Decision:** `swerve.path` drives curves built from points in code, on WPILib's spline generator with a
+  friction-circle constraint.
+- **Why:** no path library has a WPILib 2027 release, and an auto that only drives straight lines is slow.
+  The generator is already in WPILib and the limits already exist, so the new part is small.
+- **Consequences:** no editor and no replanning around obstacles. PathPlanner stays the choice once it is out.

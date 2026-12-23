@@ -28,6 +28,12 @@ public record WheelLimits(
         motorTimeConstantSeconds);
   }
 
+  /** Limits with something to spare, for a plan the drive still has to correct. */
+  public WheelLimits share(double share) {
+    return new WheelLimits(
+        gripMetersPerSecSq * share, topSpeedMetersPerSec * share, motorTimeConstantSeconds);
+  }
+
   /** How fast the motor can still speed the wheel up; braking has no such limit. */
   public double motorAccelerationAt(double speedMetersPerSec) {
     return Math.max(0.0, topSpeedMetersPerSec - speedMetersPerSec) / motorTimeConstantSeconds;

@@ -39,6 +39,7 @@ that can be emailed ([page 1](01-getting-started.md#build-this-book)).
 | 28 | [Aim and shoot](28-aim-and-shoot.md) | A cable-wrapped turret, shot maps vs physics, shoot-on-the-move with a worked example, the ready gate, tuning with `starforge shotmap` |
 | 30 | [From CAD to sim](30-from-cad-to-sim.md) | `starforge cad`: an Onshape assembly to mechanism constants (mass, center of mass, inertia, limits, gear ratio) and an AdvantageScope robot with moving components; CAD conventions; limits |
 | 31 | [WPILib 2027 and Systemcore](31-wpilib-2027.md) | The changes that compile and then do the wrong thing, pose conversion, renamed classes, vendor status, building AdvantageKit |
+| 32 | [Follow a path](32-follow-a-path.md) | A curved auto from points in code, how grip sets its speed, following it, logged keys |
 | 4 | [Tune a mechanism](04-tune-a-mechanism.md) | The tuning loop: model gains, step test, SysId, `starforge fit`, `saveback`, `track` |
 | 5 | [Use the tools](05-use-the-tools.md) | Every `starforge` command with a real run and its output; the sim and replay checks robots run (`ds`, `sim-check`, `replay-check`); the older log script |
 | 6 | [Add an IO implementation](06-add-an-io-implementation.md) | Support another motor controller (SparkMax as the example) |

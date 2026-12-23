@@ -112,6 +112,7 @@ it holds.
 | Change how modules log and run | `swerve/Module.java`, `swerve/io/ModuleIOInputs.java` |
 | Change the real module or gyro hardware | `swerve/io/phoenix/ModuleIOTalonFX.java`, `ModuleIOTalonFXS.java`, `swerve/io/rev/ModuleIOSpark.java`, `GyroIOPigeon2.java`, `GyroIOPigeon3.java`, `PigeonYawReader.java`; `swerve/io/t265/GyroIOT265.java`; `swerve/io/navx/GyroIONavX.java` |
 | Change the heading chain built from the gyro list | `swerve/SwerveDriveFactory.java`, `swerve/heading/GyroHeading.java`, `heading/HeadingChain.java` |
+| Drive a curve in auto | `swerve/path/PathShape.java`, `command/FollowPath.java` ([page 32](32-follow-a-path.md)) |
 | Limit how hard the drive accelerates | `swerve/setpoint/GripLimitedSetpoints.java`, `WheelLimits.java` |
 | Build AdvantageKit for the 2027 beta | `tools/build_advantagekit.sh` |
 | Change the pose estimator | `swerve/odometry/SwerveOdometry.java` |
