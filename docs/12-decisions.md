@@ -320,8 +320,8 @@ replaces them.
   moving goal, used by `AlignAssistController`; other targets keep 0. `TalonFXMotorGroup` gained a
   position-plus-velocity request (`PositionRequest`) for tracking. The superstructure keeps fixed
   goals per state; continuous aim is a joint that follows the live solution (the test example uses
-  NaN as "follow"), not a new superstructure feature. The compensation ignores drag on the robot's
-  share of the velocity (about 0.1 m of miss per m/s in sim) and assumes the velocity holds through
+  NaN as "follow"), not a new superstructure feature. `DragDrift` corrects for drag on
+  the robot's share of the velocity (0.37 m to 0.12 m worst miss at 3 m/s in sim). The compensation assumes the velocity holds through
   the flight, so the gate limits robot speed and acceleration. Open items are on
   [page 16](16-open-questions.md#aim-and-shoot).
 

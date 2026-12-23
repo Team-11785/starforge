@@ -162,6 +162,8 @@ it holds.
 | Change the shot table | `aiming/InterpolatedShotMap.java`, `ShotSolution.java` (interface `ShotMap.java`) |
 | Generate a shot map from physics | `aiming/ballistic/BallisticShotModel.java`, `ProjectileFlight.java`, `DragModel.java`, `LinearHoodSchedule.java` |
 | Change shoot-on-the-move | `aiming/ShootOnTheMove.java`, `MovingShotSolution.java` |
+| Correct moving shots for drag | `aiming/DragDrift.java` (interface `PieceDrift.java`) |
+| Log shots with hit or miss | `aiming/shotlog/ShotRecorder.java`, `AdvantageKitShotLog.java`; read by `tools/starforge_tools/io/shot_log_reader.py` |
 | Add a reason not to shoot | `aiming/ready/ReadyCheck.java`, `ShotBlocker.java`, `StandardReadyChecks.java` |
 | Wire aiming into a robot | `aiming/ShotAimer.java`, `aiming/adapter/` (`TurretShotAim`, `ShotHeadingTarget`, `ShooterSpinUp`) |
 | Fire sim shots from the solution | `aiming/sim/SimShotLauncher.java`, `ShotExitPose.java` |

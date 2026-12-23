@@ -4,10 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+import org.team11785.starforge.aiming.DragDrift;
 import org.team11785.starforge.aiming.HubShooter;
 import org.team11785.starforge.aiming.MovingShotSolution;
+import org.team11785.starforge.aiming.PieceDrift;
 import org.team11785.starforge.aiming.ShootOnTheMove;
 import org.team11785.starforge.aiming.ShotMap;
+import org.team11785.starforge.aiming.UndampedDrift;
 import org.team11785.starforge.aiming.VirtualTargetSettings;
 import org.team11785.starforge.aiming.ballistic.DragModel;
 import org.team11785.starforge.aiming.ballistic.ProjectileFlight;
@@ -40,6 +43,9 @@ class ShootOnTheMoveSimTest {
           TURRET_ON_ROBOT.getX(), TURRET_ON_ROBOT.getY(), HubShooter.EXIT_HEIGHT_METERS);
   private static final double FULL_HIT_RATE = 1.0;
   private static final double VACUUM_MISS_METERS = 0.05;
+  private static final double DRAG_AWARE_MISS_METERS = 0.12;
+  private static final double TYPICAL_PIECE_SPEED_METERS_PER_SEC = 7.0;
+  private static final PieceDrift UNDAMPED = new UndampedDrift();
   private static final int SLOWEST = 0;
   private static final int FASTEST = ROBOT_SPEEDS_METERS_PER_SEC.length - 1;
 
@@ -51,6 +57,19 @@ class ShootOnTheMoveSimTest {
     for (CellTally[] row : table) {
       for (CellTally cell : row) {
         assertEquals(FULL_HIT_RATE, cell.hitRate(), cell.text());
+      }
+    }
+  }
+
+  @Test
+  void knowingTheDragRemovesMostOfTheMiss() {
+    PieceDrift drift = DragDrift.from(HubShooter.drag(), TYPICAL_PIECE_SPEED_METERS_PER_SEC);
+    CellTally[][] table = table(HubShooter.drag(), true, drift);
+    System.out.println("Compensated for drag:\n" + tableText(table));
+
+    for (CellTally[] row : table) {
+      for (CellTally cell : row) {
+        assertTrue(cell.worstMissMeters() < DRAG_AWARE_MISS_METERS, cell.text());
       }
     }
   }
@@ -79,6 +98,10 @@ class ShootOnTheMoveSimTest {
   }
 
   private static CellTally[][] table(DragModel drag, boolean compensate) {
+    return table(drag, compensate, UNDAMPED);
+  }
+
+  private static CellTally[][] table(DragModel drag, boolean compensate, PieceDrift drift) {
     ShotMap map =
         HubShooter.model(drag)
             .generateMap(
@@ -96,7 +119,8 @@ class ShootOnTheMoveSimTest {
             landing,
             DISTANCES_METERS[d],
             ROBOT_SPEEDS_METERS_PER_SEC[s],
-            compensate);
+            compensate,
+            drift);
       }
     }
     return cells;
@@ -108,14 +132,15 @@ class ShootOnTheMoveSimTest {
       ShotLanding landing,
       double distance,
       double speed,
-      boolean compensate) {
+      boolean compensate,
+      PieceDrift drift) {
     for (int direction = 0; direction < DRIVE_DIRECTIONS; direction++) {
       for (double spin : SPINS_RAD_PER_SEC) {
         Rotation2d drive =
             Rotation2d.fromDegrees(FULL_CIRCLE_DEGREES * direction / DRIVE_DIRECTIONS);
         ChassisVelocities fieldSpeeds =
             new ChassisVelocities(speed * drive.getCos(), speed * drive.getSin(), spin);
-        fireOne(cell, map, landing, robotAt(distance), fieldSpeeds, compensate);
+        fireOne(cell, map, landing, robotAt(distance), fieldSpeeds, compensate, drift);
       }
     }
   }
@@ -126,10 +151,11 @@ class ShootOnTheMoveSimTest {
       ShotLanding landing,
       Pose2d robot,
       ChassisVelocities fieldSpeeds,
-      boolean compensate) {
+      boolean compensate,
+      PieceDrift drift) {
     ShootOnTheMove solver =
         new ShootOnTheMove(
-            map, HubShooter.target(), TURRET_ON_ROBOT, VirtualTargetSettings.DEFAULT);
+            map, HubShooter.target(), TURRET_ON_ROBOT, VirtualTargetSettings.DEFAULT, drift);
     MovingShotSolution shot =
         solver.solve(robot, compensate ? fieldSpeeds : new ChassisVelocities());
     if (shot.distanceMeters() < map.minimumDistanceMeters()

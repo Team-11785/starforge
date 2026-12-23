@@ -223,7 +223,7 @@ Stow->Intake  1     0.000    0.000
 
 ## starforge shotmap
 
-Fits a shot map from logged shots ([page 28](28-aim-and-shoot.md#tuning-workflow-with-starforge-shotmap)).
+Fits a shot map from the shots in robot logs (`starforge shotmap practice.wpilogxz`) or CSV files ([page 28](28-aim-and-shoot.md#tuning-workflow-with-starforge-shotmap)).
 Each CSV row is one shot: the distance, the flywheel speed and hood angle used, and where it came
 down through the target's height (`landing`) or whether it scored (`hit`). Three shots per distance
 at a spread of speeds:
@@ -243,7 +243,7 @@ new InterpolatedShotMap(
     new ShotSolution(4.00, 308.5, 1.0300, 0.992)))
 ```
 
-Flags are in [appendix C](19-appendix-cli-flags.md#starforge-shotmap-csv).
+Flags are in [appendix C](19-appendix-cli-flags.md#starforge-shotmap-shots).
 
 ## starforge cad
 

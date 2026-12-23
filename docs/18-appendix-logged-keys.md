@@ -265,6 +265,15 @@ Written by `AdvantageKitAimingRecorder` ([page 28](28-aim-and-shoot.md)).
 | `Aiming/Conditions/AimErrorRadians`, `AimToleranceRadians` | output | rad, wrapped aim error and the distance-scaled tolerance |
 | `Aiming/Conditions/RobotSpeedMetersPerSec`, `RobotAccelerationMetersPerSecSq` | output | m/s, m/s² |
 
+Written by `AdvantageKitShotLog` once per shot:
+
+| Key | Kind | Unit |
+| --- | --- | --- |
+| `Aiming/Shot/Number` | output | counts up from 1; its change marks a new shot |
+| `Aiming/Shot/DistanceMeters`, `FlywheelRadPerSec`, `HoodRadians` | output | what was measured as the piece touched the flywheel |
+| `Aiming/Shot/AimErrorRadians`, `RobotSpeedMetersPerSec` | output | rad, m/s at that moment |
+| `Aiming/Shot/OutcomeNumber`, `Outcome` | output | which shot was marked, and `HIT` or `MISS` |
+
 ## LEDs and rumble
 
 Recorded every loop by `AdvantageKitLedRecorder` (`feedback/led/AdvantageKitLedRecorder.java:31`)

@@ -144,8 +144,6 @@ accepted, not that they behave.
 - **Drive-to-pose gains on a real drive.** kP 3 / 4 and the 2 cm / 10 cm feedforward fade are
   Manta's sim values; the closed-loop test plant has a 50 ms lag and 8 m/s² cap *(inferred from
   sim, not measured)*. Wheel slip, module flip time and carpet are not modeled.
-- **Moving aim targets.** `HeadingProfile` takes the aim heading as a goal with zero velocity, so
-  aiming while driving past a target lags a little. Feeding the target's angular rate is open.
 - **Perpendicular speed at hand-off.** `DriveToPose` picks up the driver's speed toward the goal;
   the sideways part is dropped at once *(inferred: fine at driver speeds)*.
 
@@ -231,14 +229,13 @@ accepted, not that they behave.
 - **Absolute turret position over more than a turn.** One absolute encoder cannot tell the turns of
   a ±270° wrap apart. Options: boot in a known pose, a limit switch at center, or two encoders with
   different ratios (Chinese remainder). No class for the two-encoder way yet.
-- **Drag in the moving-shot compensation.** The virtual target corrects with v·t; drag slows the
-  robot's share of the piece's velocity too, leaving about 0.1 m of miss per m/s in sim. A
-  drag-aware correction (fly the piece in the solver) would remove it; not needed under 3 m/s.
 - **Hood angle vs launch angle.** The library assumes the hood pivot's angle is the launch angle.
   A hood whose exit angle is a linkage function of the motor angle needs a mapping strategy.
-- **Logging shots for `starforge shotmap`.** The tool reads a CSV; nothing logs a shot event
-  (distance, speed, angle at release) yet, so it is written by hand or exported from
-  AdvantageScope. A `ShotRecorder` and a wpilog input would close the loop.
+- **How much of the robot's push the air takes.** `DragDrift` needs the share lost per second; `DragDrift.from`
+  guesses it from the ball's drag. Would answer it: shots at a steady sideways 2 m/s; raise it while they land
+  against the drive direction.
+- **The delay from contact to the exit sensor.** `ShotRecorder` looks back that long for the flywheel speed
+  before the dip. Would answer it: plot flywheel speed against the exit sensor for one shot.
 
 ## CAD to sim
 

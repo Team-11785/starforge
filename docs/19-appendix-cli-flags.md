@@ -88,11 +88,13 @@ Prints the visited path (`State (time s) -> ...`), one row per edge run (`start 
 when the log ended on the edge) and a summary per edge (`runs`, `total s`, `max s`). Exit code: 0,
 or 2 when the keys are missing.
 
-## `starforge shotmap CSV`
+## `starforge shotmap SHOTS...`
 
 | Flag | Default | Meaning |
 | --- | --- | --- |
-| `CSV` | required | one row per shot: `distance` (m), `speed` (flywheel rad/s), `angle` (hood rad), and `hit` (1/0, true/false, yes/no, hit/miss) and/or `landing` (m, where it came down through the target's height); optional `tof` (s) |
+| `SHOTS` | required | one or more files, pooled. A `.wpilog` or `.wpilogxz` gives the shots `ShotRecorder` logged. A CSV has one row per shot: `distance` (m), `speed` (flywheel rad/s), `angle` (hood rad), and `hit` (1/0, true/false, yes/no, hit/miss) and/or `landing` (m, where it came down through the target's height); optional `tof` (s) and `robot_speed` (m/s) |
+| `--csv PATH` | none | only write the shots as CSV, to fill in hits or landings by hand |
+| `--max-robot-speed V` | 0.3 | leave out shots taken while driving faster (m/s); a shot without a robot speed counts as still |
 | `--bin M` | 0.25 | distance bin width; shots go to the nearest multiple |
 | `--min-shots N` | 2 | skip bins with fewer shots |
 | `--exit-speed-per-flywheel K` | none | m/s per rad/s; gives rows without a `tof` column a vacuum time of flight |

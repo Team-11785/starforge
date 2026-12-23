@@ -3,6 +3,7 @@ import csv
 from starforge_tools.io.logged_shot import LoggedShot
 
 REQUIRED_COLUMNS = ("distance", "speed", "angle")
+SHOT_COLUMNS = REQUIRED_COLUMNS + ("hit", "landing", "tof", "robot_speed")
 TRUE_WORDS = {"1", "true", "yes", "hit", "y"}
 FALSE_WORDS = {"0", "false", "no", "miss", "n"}
 
@@ -31,12 +32,13 @@ def logged_shot_from(row):
         hit=optional_hit(row),
         landing=optional_float(row, "landing"),
         tof=optional_float(row, "tof"),
+        robot_speed=optional_float(row, "robot_speed"),
     )
 
 
 def read_logged_shots(path):
     """Reads a CSV with columns distance (m), speed (flywheel rad/s), angle (hood rad) and any of
-    hit, landing (m), tof (s); one row per shot."""
+    hit, landing (m), tof (s), robot_speed (m/s); one row per shot."""
     with open(path, newline="") as csv_file:
         reader = csv.DictReader(csv_file)
         missing = [column for column in REQUIRED_COLUMNS if column not in (reader.fieldnames or [])]

@@ -11,10 +11,11 @@ and JUnit; none of it has run on a real shooter yet ([page 16](16-open-questions
 | --- | --- |
 | `mechanism.turret` | `Turret` (subsystem), `TurretConfig`, `TurretGoalSelector`, `TurretFrame`, `TurretAimPlanner` |
 | `mechanism.turret.io` | `TurretIO`, `TurretIOInputs` (`@AutoLog`), `TurretIOTalonFX`, `TurretIOSim`, `TurretIONone` |
-| `aiming` | `ShotMap`, `InterpolatedShotMap`, `ShotSolution`, `ShotTarget`, `ShootOnTheMove`, `MovingShotSolution`, `ShotAimer`, `AimingRecorder` |
+| `aiming` | `ShotMap`, `InterpolatedShotMap`, `ShotSolution`, `ShotTarget`, `ShootOnTheMove`, `MovingShotSolution`, `ShotAimer`, `AimingRecorder`, `PieceDrift` (`UndampedDrift`, `DragDrift`) |
 | `aiming.ballistic` | `BallisticShotModel`, `LaunchGeometry`, `DragModel`, `ProjectileFlight`, `HoodSchedule` (`FixedHoodAngle`, `LinearHoodSchedule`) |
 | `aiming.ready` | `ReadyToShootGate`, one `ReadyCheck` per `ShotBlocker`, `ReadyGateSettings`, `StandardReadyChecks` |
 | `aiming.adapter` | `TurretShotAim`, `ShotHeadingTarget` (no turret), `ShooterSpinUp`, `TurretShotMeasurements`, `DriveShotMeasurements` |
+| `aiming.shotlog` | `ShotRecorder`, `ShotOutcome`, `ShotLog` (`AdvantageKitShotLog`): writes every shot to the log for `starforge shotmap` |
 | `aiming.sim` | `ShotExitPose`, `SimShotLauncher` (fires a held piece through `PieceLauncher`) |
 
 ## One loop of aiming
@@ -195,7 +196,38 @@ height. A shot whose virtual target falls outside the 1.5-6 m map is one the gat
 
 Every in-range shot hits. Without drag the worst miss is under 0.005 m, so the residual is drag:
 it slows the robot's share of the piece's velocity too, which a velocity × time correction does not
-model (about 0.1 m of miss per m/s). Aiming at the real target instead hits every still shot and
+model (about 0.1 m of miss per m/s).
+
+### Correcting for drag
+
+The push a piece gets from the robot fades in the air. If it loses a share c of it every second, a flight of t
+seconds drifts for s = (1 − e^(−c·t)) / c seconds instead of t, so the virtual target is T − v · s. That is the
+`PieceDrift` strategy, the solver's last argument:
+
+```java
+static final double TYPICAL_PIECE_SPEED_METERS_PER_SEC = 7.0;
+
+PieceDrift drift = DragDrift.from(ballDrag, TYPICAL_PIECE_SPEED_METERS_PER_SEC);
+ShootOnTheMove solver =
+    new ShootOnTheMove(map, hub, turretOnRobot, VirtualTargetSettings.DEFAULT, drift);
+```
+
+The same shots, worst miss with `DragDrift` (0.17 per second here); every in-range shot still hits:
+
+| distance | still | 1 m/s | 2 m/s | 3 m/s |
+| --- | --- | --- | --- | --- |
+| 2 m | 0.01 m | 0.03 m | 0.06 m | 0.09 m |
+| 3 m | 0.01 m | 0.03 m | 0.06 m | 0.12 m |
+| 4 m | 0.01 m | 0.05 m | 0.11 m | 0.11 m |
+| 5 m | 0.01 m | 0.07 m | 0.09 m | 0.12 m |
+
+What is left comes from using one c for pushes along and across the flight; along it, drag takes about twice as
+much. On the robot, shoot while driving steadily sideways: raise c if the pieces land against the drive
+direction, lower it if they land with it. Without a `PieceDrift` the solver keeps the whole push (`UndampedDrift`).
+
+### Without any correction
+
+Aiming at the real target instead hits every still shot and
 none at 1 m/s or faster (worst miss 1.0-3.3 m).
 
 ## The ready gate
@@ -266,10 +298,10 @@ feeder.setRunning(follower.isAt(shooting) && aimer.ready());
 
 1. **Start from physics.** Measure the exit and target heights, guess the exit speed factor (wheel
    radius × about 0.5), pick a `HoodSchedule`, and `generateMap` with a `DragModel.ball`.
-2. **Log shots.** For each shot record the distance (the solution's `Aiming/Solution/DistanceMeters`
-   at release), the flywheel speed and hood angle used, and either whether it scored or where it
-   came down through the target's height (a tape mark, or video). A time of flight is a bonus.
-   Put them in a CSV: `distance,speed,angle,hit,landing,tof`.
+2. **Log shots.** Wire a `ShotRecorder` (below) and shoot; someone watching presses a button for hit or miss.
+   `starforge shotmap practice.wpilogxz` reads them straight from the log. To give landings instead (a tape mark,
+   or video), write the shots out with `--csv shots.csv`, fill in `landing` and maybe `tof`, and fit that file.
+   Shots taken while driving are left out, because the moving-shot correction may be what missed.
 3. **Fit.** `starforge shotmap shots.csv --exit-speed-per-flywheel 0.0254 --java` bins the shots
    by distance (`--bin`, 0.25 m) and fits one row per bin:
    - with `landing`: fits landing = a + b·speed over the bin and solves for the speed that lands at
@@ -283,11 +315,29 @@ feeder.setRunning(follower.isAt(shooting) && aimer.ready());
 5. **Then the moving shot.** Check the time-of-flight column with video; shoot-on-the-move is only
    as good as t(d). Raise `maxRobotSpeedMetersPerSec` only as far as moving shots keep scoring.
 
-Flags are in [appendix C](19-appendix-cli-flags.md#starforge-shotmap-csv).
+Flags are in [appendix C](19-appendix-cli-flags.md#starforge-shotmap-shots).
+
+### Recording shots
+
+```java
+static final double CONTACT_TO_SENSOR_SECONDS = 0.06;
+static final double LOOP_SECONDS = 0.02;
+
+ShotRecorder shots =
+    new ShotRecorder(new AdvantageKitShotLog(), CONTACT_TO_SENSOR_SECONDS, LOOP_SECONDS);
+
+aimer.update(pose, fieldSpeeds, LOOP_SECONDS);
+shots.update(aimer.conditions());
+```
+
+Call `shots.fired()` once when the exit sensor sees a piece leave, and `shots.mark(ShotOutcome.HIT)` or `MISS` from
+two buttons. A mark belongs to the newest shot, and marking again corrects it. The flywheel slows down as the piece
+goes through it, before the sensor sees it, so the recorder logs the speed from `CONTACT_TO_SENSOR_SECONDS`
+earlier; logging the dipped speed would make the whole map too slow.
 
 ## Logged keys
 
-`Aiming/Solution/*`, `Aiming/VirtualTarget/{XMeters,YMeters}`, `Aiming/Ready`, `Aiming/BlockedBy`,
+`Aiming/Solution/*`, `Aiming/Shot/*`, `Aiming/VirtualTarget/{XMeters,YMeters}`, `Aiming/Ready`, `Aiming/BlockedBy`,
 `Aiming/Conditions/*` and the turret's keys are in [appendix B](18-appendix-logged-keys.md#aiming-shotaimer).
 In AdvantageScope plot `Aiming/Conditions/AimErrorRadians` against `AimToleranceRadians` and show
 `Aiming/BlockedBy` as a string track: it says why the robot is not shooting.
@@ -296,5 +346,5 @@ In AdvantageScope plot `Aiming/Conditions/AimErrorRadians` against `AimTolerance
 
 - The exit speed per flywheel speed and the drag of the real piece: the physics map is a guess.
 - The turret gains, tracking window and the Talon's PositionVoltage-with-Velocity on a real turret.
-- The time of flight of real shots, which shoot-on-the-move depends on.
+- The time of flight of real shots and how fast drag eats the robot's push, which shoot-on-the-move depends on.
 - The robot speed and acceleration limits at which moving shots still score.

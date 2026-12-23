@@ -153,10 +153,11 @@ org.team11785.starforge
 ├── aiming               aim and shoot (page 28)
 │   ├── ShotMap                  strategy: InterpolatedShotMap (rows of ShotSolution, no allocation)
 │   ├── ballistic                BallisticShotModel (HoodSchedule, DragModel, ProjectileFlight) -> a map
-│   ├── ShootOnTheMove           virtual target T − v·t(d), iterated; heading rate feedforward
+│   ├── ShootOnTheMove           virtual target T − v·s(d), iterated; strategy: PieceDrift (UndampedDrift, DragDrift)
 │   ├── ready                    ReadyToShootGate over ReadyChecks, first failing ShotBlocker, debounce
 │   ├── ShotAimer                facade: solve, fill ShotConditions from ShotMeasurements, gate, AimingRecorder
 │   ├── adapter                  TurretShotAim, ShotHeadingTarget (no turret), ShooterSpinUp, measurements
+│   ├── shotlog                  ShotRecorder -> strategy ShotLog (AdvantageKitShotLog), read by starforge shotmap
 │   └── sim                      ShotExitPose, SimShotLauncher -> PieceLauncher
 ├── superstructure       safe coordination of several mechanisms (page 24)
 │   ├── SuperstructureState, StateGraphBuilder -> StateGraph (BFS next-hop table, built once)

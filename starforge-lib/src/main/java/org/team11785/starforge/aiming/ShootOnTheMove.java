@@ -5,11 +5,12 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
- * Aims a moving robot. A piece leaves with the launcher's own velocity, so in its time of flight t
- * it drifts by v·t. Aiming at the virtual target {@code target − v·t(d)}, where d is the distance
- * to that virtual target, cancels the drift; because t depends on d, the virtual target is refined
- * until it moves less than the convergence distance. The launcher's velocity includes ω × r when it
- * sits off the robot's center. Plain math, no robot needed.
+ * Aims a moving robot. A piece leaves with the launcher's own velocity v, so while it flies it
+ * drifts by v·s, where s is the {@link PieceDrift}'s seconds: the time of flight, or less with
+ * drag. Aiming at the virtual target {@code target − v·s(d)}, where d is the distance to that
+ * virtual target, cancels the drift; because s depends on d, the virtual target is refined until it
+ * moves less than the convergence distance. The launcher's velocity includes ω × r when it sits off
+ * the robot's center. Plain math, no robot needed.
  */
 public class ShootOnTheMove {
   private static final double NO_TURN_RATE = 0.0;
@@ -23,9 +24,19 @@ public class ShootOnTheMove {
   private final double launcherOnRobotX;
   private final double launcherOnRobotY;
   private final VirtualTargetSettings settings;
+  private final PieceDrift drift;
   private final MovingShotSolution solution = new MovingShotSolution();
   private double launcherVelocityX;
   private double launcherVelocityY;
+
+  /** A solver for a piece the air does not slow, {@link UndampedDrift}. */
+  public ShootOnTheMove(
+      ShotMap map,
+      ShotTarget target,
+      Translation2d launcherOnRobot,
+      VirtualTargetSettings settings) {
+    this(map, target, launcherOnRobot, settings, new UndampedDrift());
+  }
 
   /**
    * @param launcherOnRobot the turret axis, or the shooter's exit for a fixed shooter, from the
@@ -35,12 +46,14 @@ public class ShootOnTheMove {
       ShotMap map,
       ShotTarget target,
       Translation2d launcherOnRobot,
-      VirtualTargetSettings settings) {
+      VirtualTargetSettings settings,
+      PieceDrift drift) {
     this.map = map;
     this.target = target;
     launcherOnRobotX = launcherOnRobot.getX();
     launcherOnRobotY = launcherOnRobot.getY();
     this.settings = settings;
+    this.drift = drift;
   }
 
   /**
@@ -87,9 +100,9 @@ public class ShootOnTheMove {
     int iteration = 0;
     boolean converged = false;
     while (iteration < settings.maxIterations() && !converged) {
-      double flightSeconds = map.timeOfFlightSeconds(distanceFromLauncher(virtualX, virtualY));
-      double nextX = targetX - launcherVelocityX * flightSeconds;
-      double nextY = targetY - launcherVelocityY * flightSeconds;
+      double driftSeconds = driftSeconds(distanceFromLauncher(virtualX, virtualY));
+      double nextX = targetX - launcherVelocityX * driftSeconds;
+      double nextY = targetY - launcherVelocityY * driftSeconds;
       converged = Math.hypot(nextX - virtualX, nextY - virtualY) <= settings.convergenceMeters();
       virtualX = nextX;
       virtualY = nextY;
@@ -100,9 +113,9 @@ public class ShootOnTheMove {
 
   /**
    * The heading rate is d/dt atan2(dy, dx). The line of sight r = virtual − launcher changes at
-   * −v·(1 + t′·ḋ): the launcher moves at v, and the virtual target moves too because the flight
-   * time t changes with the distance d, which changes at ḋ = −(û·v) / (1 + t′·(û·v)). So the rate
-   * is (dy·vx − dx·vy)·(1 + t′·ḋ) / d².
+   * −v·(1 + s′·ḋ): the launcher moves at v, and the virtual target moves too because the drift time
+   * s changes with the distance d, which changes at ḋ = −(û·v) / (1 + s′·(û·v)). So the rate is
+   * (dy·vx − dx·vy)·(1 + s′·ḋ) / d².
    */
   private void aimAtVirtualTarget() {
     double dx = solution.virtualTargetX() - solution.launcherX();
@@ -114,19 +127,23 @@ public class ShootOnTheMove {
 
   private double headingRate(double dx, double dy, double distance) {
     double closingSpeed = (dx * launcherVelocityX + dy * launcherVelocityY) / distance;
-    double flightTimeSlope = flightTimeSlope(distance);
-    double distanceRate = -closingSpeed / (UNIT + flightTimeSlope * closingSpeed);
-    double virtualTargetFactor = UNIT + flightTimeSlope * distanceRate;
+    double driftSlope = driftSlope(distance);
+    double distanceRate = -closingSpeed / (UNIT + driftSlope * closingSpeed);
+    double virtualTargetFactor = UNIT + driftSlope * distanceRate;
     return (dy * launcherVelocityX - dx * launcherVelocityY)
         * virtualTargetFactor
         / (distance * distance);
   }
 
-  /** dt/dd of the shot map by a central difference. */
-  private double flightTimeSlope(double distance) {
-    double later = map.timeOfFlightSeconds(distance + SLOPE_STEP_METERS);
-    double earlier = map.timeOfFlightSeconds(distance - SLOPE_STEP_METERS);
+  /** ds/dd by a central difference. */
+  private double driftSlope(double distance) {
+    double later = driftSeconds(distance + SLOPE_STEP_METERS);
+    double earlier = driftSeconds(distance - SLOPE_STEP_METERS);
     return (later - earlier) / (BOTH_SIDES * SLOPE_STEP_METERS);
+  }
+
+  private double driftSeconds(double distance) {
+    return drift.driftSeconds(map.timeOfFlightSeconds(distance));
   }
 
   private void readShotMap() {

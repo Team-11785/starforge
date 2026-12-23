@@ -14,6 +14,7 @@ class ShootOnTheMoveTest {
   private static final double CONVERGED_METERS = 0.002;
   private static final double RATE_TOLERANCE = 0.01;
   private static final double SMALL_STEP_SECONDS = 1e-4;
+  private static final double STRONG_DECAY_PER_SECOND = 0.8;
   private static final Translation2d AT_CENTER = new Translation2d();
   private static final Translation2d BEHIND_CENTER = new Translation2d(-0.2, 0.0);
 
@@ -67,9 +68,18 @@ class ShootOnTheMoveTest {
 
   @Test
   void theHeadingRateMatchesHowTheAimTurnsAsTheRobotDrives() {
+    assertHeadingRateMatches(new UndampedDrift());
+  }
+
+  @Test
+  void theHeadingRateStillMatchesWithDrag() {
+    assertHeadingRateMatches(new DragDrift(STRONG_DECAY_PER_SECOND));
+  }
+
+  private void assertHeadingRateMatches(PieceDrift drift) {
     ChassisVelocities speeds = new ChassisVelocities(1.5, 2.0, 0.0);
-    ShootOnTheMove now = solver(AT_CENTER);
-    ShootOnTheMove later = solver(AT_CENTER);
+    ShootOnTheMove now = solver(AT_CENTER, drift);
+    ShootOnTheMove later = solver(AT_CENTER, drift);
     double headingNow = now.solve(robot, speeds).fieldHeadingRadians();
     Pose2d moved =
         new Pose2d(
@@ -83,7 +93,11 @@ class ShootOnTheMoveTest {
   }
 
   private ShootOnTheMove solver(Translation2d launcherOnRobot) {
+    return solver(launcherOnRobot, new UndampedDrift());
+  }
+
+  private ShootOnTheMove solver(Translation2d launcherOnRobot, PieceDrift drift) {
     return new ShootOnTheMove(
-        map, HubShooter.target(), launcherOnRobot, VirtualTargetSettings.DEFAULT);
+        map, HubShooter.target(), launcherOnRobot, VirtualTargetSettings.DEFAULT, drift);
   }
 }
