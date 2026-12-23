@@ -18,6 +18,13 @@ public final class MapleDrivetrainFactory {
   private static final String STEER_MODEL_REPORT =
       "Steer model: motor kV %.3f V/(rot/s), configured kV %.3f V/(rot/s), sim inertia %.4f kg*m^2%n";
 
+  /**
+   * Speed lost per second to rolling, as a share of the speed. maple-sim's swerve uses 1.4, which
+   * brakes a cruising robot at 5 m/s² on top of the friction its modules already have, and costs it
+   * a fifth of its top speed. This is maple-sim's figure for every other drivetrain.
+   */
+  private static final double ROLLING_DRAG_PER_SEC = 0.1;
+
   private MapleDrivetrainFactory() {}
 
   public static SwerveDriveSimulation create(MapleDrivetrainSpec spec, Pose2d startPose) {
@@ -28,7 +35,11 @@ public final class MapleDrivetrainFactory {
             spec.measuredSteerKaVoltsPerRotPerSecSq(),
             spec.chassis().steerInertiaKgMetersSquared());
     printSteerModel(steerMotor, spec.steer().configuredKvVoltsPerRotPerSec(), steerInertia);
-    return new SwerveDriveSimulation(drivetrainConfig(spec, steerInertia), startPose);
+    SwerveDriveSimulation drivetrain =
+        new SwerveDriveSimulation(drivetrainConfig(spec, steerInertia), startPose);
+    drivetrain.setLinearDamping(ROLLING_DRAG_PER_SEC);
+    drivetrain.setAngularDamping(ROLLING_DRAG_PER_SEC);
+    return drivetrain;
   }
 
   /** The motor model's kV next to the configured one: far apart means a wrong ratio or motor. */

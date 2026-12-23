@@ -1,6 +1,7 @@
 package org.team11785.starforge.swerve.io.rev;
 
 import com.revrobotics.REVLibError;
+import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.SparkBase;
 import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkClosedLoopController;
@@ -43,6 +44,7 @@ public class ModuleIOSpark implements ModuleIO {
   private final SparkBase drive;
   private final SparkBase steer;
   private final SparkClosedLoopController driveController;
+  private final double driveKaVoltsPerRadPerSecSq;
   private final SparkClosedLoopController steerController;
   private final SparkFeedbackReader driveFeedback;
   private final SparkFeedbackReader steerFeedback;
@@ -70,6 +72,7 @@ public class ModuleIOSpark implements ModuleIO {
     driveFeedback.resetPosition(START_POSITION);
     steerFeedback = absoluteEncoder.steerFeedback(steer, steerRetry);
     driveController = drive.getClosedLoopController();
+    driveKaVoltsPerRadPerSecSq = drivetrain.driveGains().kaVoltsPerRadPerSecSq();
     steerController = steer.getClosedLoopController();
     timestampQueue = odometryThread.makeTimestampQueue();
     drivePositionQueue = odometryThread.registerSignal(sample(drive, driveFeedback));
@@ -96,8 +99,12 @@ public class ModuleIOSpark implements ModuleIO {
   }
 
   @Override
-  public void setDriveVelocity(double velocityRadPerSec) {
-    driveController.setSetpoint(velocityRadPerSec, ControlType.kVelocity);
+  public void setDriveVelocity(double velocityRadPerSec, double accelerationRadPerSecSq) {
+    driveController.setSetpoint(
+        velocityRadPerSec,
+        ControlType.kVelocity,
+        ClosedLoopSlot.kSlot0,
+        driveKaVoltsPerRadPerSecSq * accelerationRadPerSecSq);
   }
 
   @Override

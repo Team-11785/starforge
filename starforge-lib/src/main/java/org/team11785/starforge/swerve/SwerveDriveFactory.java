@@ -9,6 +9,8 @@ import org.team11785.starforge.heading.HeadingSource;
 import org.team11785.starforge.swerve.heading.GyroHeading;
 import org.team11785.starforge.swerve.io.ModuleIO;
 import org.team11785.starforge.swerve.odometry.SwerveOdometry;
+import org.team11785.starforge.swerve.setpoint.ImmediateSetpoints;
+import org.team11785.starforge.swerve.setpoint.SetpointPlanner;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
 
 /**
@@ -19,21 +21,33 @@ import org.wpilib.math.kinematics.SwerveDriveKinematics;
 public final class SwerveDriveFactory {
   private SwerveDriveFactory() {}
 
-  /**
-   * @param moduleIOs in {@link ModuleCorner} order
-   * @param gyrosByPriority most trusted first; an empty list uses the wheel encoders alone
-   * @param odometryLock the lock the odometry thread writes samples under
-   */
+  /** A drive that runs every requested velocity at once. */
   public static Drive create(
       ModuleIO[] moduleIOs,
       List<NamedGyro> gyrosByPriority,
       DriveConfig config,
       Lock odometryLock) {
+    return create(moduleIOs, gyrosByPriority, config, odometryLock, new ImmediateSetpoints());
+  }
+
+  /**
+   * @param moduleIOs in {@link ModuleCorner} order
+   * @param gyrosByPriority most trusted first; an empty list uses the wheel encoders alone
+   * @param odometryLock the lock the odometry thread writes samples under
+   * @param setpointPlanner how fast the drive may change its velocity
+   */
+  public static Drive create(
+      ModuleIO[] moduleIOs,
+      List<NamedGyro> gyrosByPriority,
+      DriveConfig config,
+      Lock odometryLock,
+      SetpointPlanner setpointPlanner) {
     SwerveDriveKinematics kinematics = new SwerveDriveKinematics(config.moduleTranslations());
     Module[] modules = createModules(moduleIOs, config);
     HeadingSource headingSource = createHeadingSource(gyrosByPriority);
     SwerveOdometry odometry = new SwerveOdometry(kinematics, headingSource);
-    return new Drive(modules, headingSource, odometry, kinematics, config, odometryLock);
+    return new Drive(
+        modules, headingSource, odometry, kinematics, config, odometryLock, setpointPlanner);
   }
 
   private static Module[] createModules(ModuleIO[] moduleIOs, DriveConfig config) {

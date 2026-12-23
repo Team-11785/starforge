@@ -191,6 +191,8 @@ org.team11785.starforge
 │   │                            GyroIOSim, SubTickSteerController, WrappedExponentialSetpoint,
 │   │                            SteerMotorModel, DriveMotorModel, ChassisPhysics, SimDriveGains,
 │   │                            SimOdometryTimestamps, LoopVoltageAverage, AveragingMotorController
+│   ├── setpoint                 SetpointPlanner strategy inside Drive.runVelocity: ImmediateSetpoints,
+│   │                            GripLimitedSetpoints (WheelLimits) -> DriveSetpoint (velocity + acceleration)
 │   ├── tuner                    TunerSwerve: Tuner X TunerConstants -> every config above;
 │   │                            DriveFeedforwardCheck (startup gain sanity check)
 │   ├── command                  JoystickDrive, DriveAtAngle, StopWithX, PointModules, ResetHeading,

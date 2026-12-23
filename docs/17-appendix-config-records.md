@@ -506,9 +506,18 @@ Helpers: `driveBaseRadiusMeters()` (farthest module), `maxAngularSpeedRadPerSec(
 | `kp` | V per rad/s of wheel speed error |
 | `kd` | V·s per rad/s of wheel speed error |
 | `kvVoltSecondsPerRotation` | V per wheel rot/s, as in Tuner X; `kvVoltSecondsPerRadian()` converts |
+| `kaVoltSecondsSqPerRotation` | V per wheel rot/s²: the real robot's kA, so the sim follows no better than it does |
 
-Build it with `SimDriveGains.fromMotorModel(model, kp, kd)` or `TunerSwerve.simDriveGains(...)` so
+Build it with `SimDriveGains.fromMotorModel(model, kp, kd, ka)` or `TunerSwerve.simDriveGains(...)` so
 kV matches the gear ratio ([page 25](25-align-and-vision.md#sim-drive-gains)).
+
+### `WheelLimits` (`swerve/setpoint/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `gripMetersPerSecSq` | m/s², the hardest the carpet pushes; `forTread` computes μ · g · share |
+| `topSpeedMetersPerSec` | m/s, where the motor has no push left |
+| `motorTimeConstantSeconds` | s, drive kA / kV; `DriveMotorModel.timeConstantSeconds()` |
 
 ### `MapleDrivetrainSpec` (`swerve/sim/`)
 

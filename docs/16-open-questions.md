@@ -95,6 +95,11 @@ accepted, not that they behave.
 
 ## Simulation
 
+- **Rolling drag.** The sim takes 0.1 of the speed per second (`MapleDrivetrainFactory`); maple-sim's own 1.4
+  held a 4.69 m/s robot to 3.9 m/s. Would answer it: drive at top speed, set the drive to coast, and log
+  how fast the speed falls.
+- **How much grip to use.** `SHARE_OF_GRIP` 0.8 is a guess. Would answer it: full-stick reversals on carpet
+  at 0.7, 0.8 and 0.9; compare wheel speed with the camera's and keep the highest without slip.
 - **Jerk and the Expo cruise cap are not simulated** (`MotionConstraints.java:9`,
   `ExponentialSetpoints.java:10`).
 - **Pose allocation while moving.** The sim profiles no longer allocate. `ElevatorPoses` and

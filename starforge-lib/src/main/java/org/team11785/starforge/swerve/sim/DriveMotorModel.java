@@ -87,4 +87,9 @@ public class DriveMotorModel {
         * reflectedInertiaKgMetersSquared()
         / (gearRatio * motor.Kt);
   }
+
+  /** How long the robot at full voltage takes to close 63% of the gap to its top speed: kA / kV. */
+  public double timeConstantSeconds() {
+    return expectedKaVoltsPerRotPerSecSq() / expectedKvVoltsPerRotPerSec();
+  }
 }

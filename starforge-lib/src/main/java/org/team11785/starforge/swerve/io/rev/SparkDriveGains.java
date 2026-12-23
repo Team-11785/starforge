@@ -8,8 +8,8 @@ package org.team11785.starforge.swerve.io.rev;
  * @param kpVoltsPerRadPerSec volts per wheel rad/s of speed error
  * @param ksVolts volts that overcome friction
  * @param kvVoltsPerRadPerSec volts per wheel rad/s
- * @param kaVoltsPerRadPerSecSq volts per wheel rad/s² (the Spark applies kA in MAXMotion only, so
- *     velocity control ignores it; it is kept for the feedforward check)
+ * @param kaVoltsPerRadPerSecSq volts per wheel rad/s² (the Spark applies its own kA in MAXMotion
+ *     only, so the module IO sends this one as an arbitrary feedforward)
  */
 public record SparkDriveGains(
     double kpVoltsPerRadPerSec,

@@ -131,9 +131,35 @@ controller.x().onTrue(new StopWithX(drive));
 controller.b().onTrue(new ResetHeading(drive));
 ```
 
-`JoystickDrive` applies a round deadband, squares the stick, slew-limits it, scales it to the real
-top speed and drives field-relative, flipped on the red alliance (`swerve/command/JoystickDrive.java:28`,
-`input/ShapedDriveInput.java`).
+`JoystickDrive` applies a round deadband, squares the stick, slew-limits it as one arrow
+(`input/TranslationSlew.java`), scales it to the real top speed and drives field-relative from the
+driver's side (`swerve/command/JoystickDrive.java`, `input/ShapedDriveInput.java`).
+
+### Ask the wheels only for what they can do
+
+By default the drive runs every requested velocity at once (`ImmediateSetpoints`). Pass a
+`GripLimitedSetpoints` to change velocity only as fast as the tread grips and the motors push:
+
+```java
+WheelLimits limits = WheelLimits.forTread(
+    CHASSIS_PHYSICS.wheelCoefficientOfFriction(), SHARE_OF_GRIP,
+    config.maxLinearSpeedMetersPerSec(), driveMotorModel.timeConstantSeconds());
+Drive drive = SwerveDriveFactory.create(
+    moduleIOs, gyros, config, odometryLock,
+    new GripLimitedSetpoints(config.moduleTranslations(), limits));
+```
+
+- **Grip.** Driving and turning share one friction budget. When the request needs more, every part is
+  scaled together, so the robot still heads straight for the requested motion.
+- **Motor.** A motor pushes less the faster it turns: `(top speed − speed) / τ`, with τ = kA / kV.
+  Keeping the setpoint inside that stops it running ahead, so braking starts when it is asked for.
+- **Feedforward.** The planner knows the acceleration it chose, and each module sends its part to the
+  drive motor for **kA**. With kA = 0 that does nothing. `DriveFeedforwardCheck` logs the kA to expect.
+
+It covers every command, autos included, because it sits inside `Drive.runVelocity`. In the template's
+sim, on 7 s of full-stick reversals, the measured speed followed the setpoint to 0.26 m/s RMS instead of
+0.61 m/s. Wheel slip hardly changed there, because the sim's drive loop is too soft to spin the wheels;
+whether it helps on carpet needs a robot ([page 16](16-open-questions.md#simulation)).
 
 ## Step 5: simulate it with maple-sim
 

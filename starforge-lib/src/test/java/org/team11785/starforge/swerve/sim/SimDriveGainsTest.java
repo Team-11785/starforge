@@ -13,6 +13,7 @@ class SimDriveGainsTest {
   private static final double WHEEL_INERTIA = 0.01;
   private static final double KP = 0.05;
   private static final double KD = 0.0;
+  private static final double KA = 0.09;
   private static final double EPSILON = 1e-12;
 
   @Test
@@ -22,11 +23,12 @@ class SimDriveGainsTest {
         DriveMotorModel.forRobot(
             kraken, MANTA_RATIO, WHEEL_RADIUS_METERS, ROBOT_MASS_KG, MODULES, WHEEL_INERTIA);
 
-    SimDriveGains gains = SimDriveGains.fromMotorModel(model, KP, KD);
+    SimDriveGains gains = SimDriveGains.fromMotorModel(model, KP, KD, KA);
 
     double expected = MANTA_RATIO * 2.0 * Math.PI / kraken.Kv;
     assertEquals(expected, gains.kvVoltSecondsPerRotation(), EPSILON);
     assertEquals(0.76, gains.kvVoltSecondsPerRotation(), 0.02);
     assertEquals(KP, gains.kp(), EPSILON);
+    assertEquals(KA / (2.0 * Math.PI), gains.kaVoltSecondsSqPerRadian(), EPSILON);
   }
 }

@@ -160,12 +160,19 @@ public class ModuleIOTalonFX implements ModuleIO {
   }
 
   @Override
-  public void setDriveVelocity(double velocityRadPerSec) {
+  public void setDriveVelocity(double velocityRadPerSec, double accelerationRadPerSecSq) {
     double velocityRotPerSec = UnitConversions.radiansToRotations(velocityRadPerSec);
+    double accelerationRotPerSecSq = UnitConversions.radiansToRotations(accelerationRadPerSecSq);
     if (constants.DriveMotorClosedLoopOutput == ClosedLoopOutputType.TorqueCurrentFOC) {
-      driveTalon.setControl(velocityTorqueCurrentRequest.withVelocity(velocityRotPerSec));
+      driveTalon.setControl(
+          velocityTorqueCurrentRequest
+              .withVelocity(velocityRotPerSec)
+              .withAcceleration(accelerationRotPerSecSq));
     } else {
-      driveTalon.setControl(velocityVoltageRequest.withVelocity(velocityRotPerSec));
+      driveTalon.setControl(
+          velocityVoltageRequest
+              .withVelocity(velocityRotPerSec)
+              .withAcceleration(accelerationRotPerSecSq));
     }
   }
 

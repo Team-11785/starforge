@@ -13,14 +13,18 @@ import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.heading.HeadingSource;
 import org.team11785.starforge.swerve.odometry.SwerveOdometry;
+import org.team11785.starforge.swerve.setpoint.DriveSetpoint;
+import org.team11785.starforge.swerve.setpoint.SetpointPlanner;
 import org.team11785.starforge.vision.trust.MeasurementStdDevs;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.kinematics.SwerveModuleAcceleration;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.linalg.Matrix;
@@ -48,6 +52,9 @@ public class Drive extends SubsystemBase {
   private final SwerveDriveKinematics kinematics;
   private final DriveConfig config;
   private final Lock odometryLock;
+  private final SetpointPlanner setpointPlanner;
+  private ChassisVelocities lastSetpoint = new ChassisVelocities();
+  private boolean followingVelocity = false;
 
   /**
    * @param modules in {@link ModuleCorner} order
@@ -59,7 +66,8 @@ public class Drive extends SubsystemBase {
       SwerveOdometry odometry,
       SwerveDriveKinematics kinematics,
       DriveConfig config,
-      Lock odometryLock) {
+      Lock odometryLock,
+      SetpointPlanner setpointPlanner) {
     this.modules = modules;
     this.pointedStates = stoppedStates(modules.length);
     this.optimizedStates = stoppedStates(modules.length);
@@ -68,6 +76,7 @@ public class Drive extends SubsystemBase {
     this.kinematics = kinematics;
     this.config = config;
     this.odometryLock = odometryLock;
+    this.setpointPlanner = setpointPlanner;
     HAL.reportUsage(USAGE_RESOURCE, USAGE_DATA);
   }
 
@@ -80,23 +89,55 @@ public class Drive extends SubsystemBase {
     updateOdometry();
   }
 
-  /** Runs the drive at a robot-relative velocity, in meters and radians per second. */
+  /**
+   * Runs the drive at a robot-relative velocity, in meters and radians per second, reached as fast
+   * as the {@link SetpointPlanner} allows.
+   */
   public void runVelocity(ChassisVelocities speeds) {
-    ChassisVelocities discreteSpeeds = speeds.discretize(LOOP_PERIOD_SECS);
+    DriveSetpoint setpoint =
+        setpointPlanner.plan(startingVelocity(), withinTopSpeed(speeds), LOOP_PERIOD_SECS);
+    lastSetpoint = setpoint.velocities();
+    followingVelocity = true;
+    runSetpoint(setpoint);
+  }
+
+  /** The last setpoint, or the real motion when something else moved the robot since. */
+  private ChassisVelocities startingVelocity() {
+    return followingVelocity ? lastSetpoint : getChassisSpeeds();
+  }
+
+  /** Slows driving and turning together until the fastest wheel can keep up. */
+  private ChassisVelocities withinTopSpeed(ChassisVelocities speeds) {
+    double fastest = 0.0;
+    for (Translation2d module : config.moduleTranslations()) {
+      double x = speeds.vx - speeds.omega * module.getY();
+      double y = speeds.vy + speeds.omega * module.getX();
+      fastest = Math.max(fastest, Math.hypot(x, y));
+    }
+    double topSpeed = config.maxLinearSpeedMetersPerSec();
+    return fastest <= topSpeed ? speeds : speeds.times(topSpeed / fastest);
+  }
+
+  private void runSetpoint(DriveSetpoint setpoint) {
+    ChassisVelocities discreteSpeeds = setpoint.velocities().discretize(LOOP_PERIOD_SECS);
     SwerveModuleVelocity[] setpointStates =
         SwerveDriveKinematics.desaturateWheelVelocities(
             kinematics.toSwerveModuleVelocities(discreteSpeeds),
             config.maxLinearSpeedMetersPerSec());
+    SwerveModuleAcceleration[] accelerations =
+        kinematics.toSwerveModuleAccelerations(
+            setpoint.accelerations(), setpoint.velocities().omega);
     Logger.recordOutput(SETPOINTS_KEY, setpointStates);
     Logger.recordOutput(CHASSIS_SETPOINT_KEY, discreteSpeeds);
     for (int i = 0; i < modules.length; i++) {
-      optimizedStates[i] = modules[i].runSetpoint(setpointStates[i]);
+      optimizedStates[i] = modules[i].runSetpoint(setpointStates[i], accelerations[i]);
     }
     Logger.recordOutput(OPTIMIZED_SETPOINTS_KEY, optimizedStates);
   }
 
   /** Runs every drive motor open loop with the modules held straight. */
   public void runCharacterization(double output) {
+    followingVelocity = false;
     for (Module module : modules) {
       module.runCharacterization(output);
     }
@@ -104,6 +145,7 @@ public class Drive extends SubsystemBase {
 
   /** Holds every drive motor at zero output and drives every steer motor at the given volts. */
   public void runSteerCharacterization(double volts) {
+    followingVelocity = false;
     for (Module module : modules) {
       module.runSteerCharacterization(volts);
     }
@@ -114,6 +156,7 @@ public class Drive extends SubsystemBase {
    * logged so steer step responses can be graded against it.
    */
   public void pointModules(Rotation2d angle) {
+    followingVelocity = false;
     for (int i = 0; i < modules.length; i++) {
       modules[i].pointAt(angle);
       pointedStates[i].angle = angle;
@@ -255,6 +298,7 @@ public class Drive extends SubsystemBase {
   }
 
   private void stopModules() {
+    followingVelocity = false;
     for (Module module : modules) {
       module.stop();
     }

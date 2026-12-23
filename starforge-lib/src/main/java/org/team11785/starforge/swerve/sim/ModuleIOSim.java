@@ -27,6 +27,7 @@ public class ModuleIOSim implements ModuleIO {
   private final PIDController driveController;
   private final double driveStaticVolts;
   private final double driveKvVoltSecondsPerRadian;
+  private final double driveKaVoltSecondsSqPerRadian;
   private boolean driveClosedLoop = false;
   private double driveFeedforwardVolts = 0.0;
   private double driveAppliedVolts = 0.0;
@@ -39,6 +40,7 @@ public class ModuleIOSim implements ModuleIO {
     this.module = module;
     driveStaticVolts = spec.driveFrictionVolts();
     driveKvVoltSecondsPerRadian = driveGains.kvVoltSecondsPerRadian();
+    driveKaVoltSecondsSqPerRadian = driveGains.kaVoltSecondsSqPerRadian();
     driveController = new PIDController(driveGains.kp(), NO_INTEGRAL_GAIN, driveGains.kd());
     driveMotor =
         module.useDriveMotorController(
@@ -76,11 +78,12 @@ public class ModuleIOSim implements ModuleIO {
   }
 
   @Override
-  public void setDriveVelocity(double velocityRadPerSec) {
+  public void setDriveVelocity(double velocityRadPerSec, double accelerationRadPerSecSq) {
     driveClosedLoop = true;
     driveFeedforwardVolts =
         driveStaticVolts * Math.signum(velocityRadPerSec)
-            + driveKvVoltSecondsPerRadian * velocityRadPerSec;
+            + driveKvVoltSecondsPerRadian * velocityRadPerSec
+            + driveKaVoltSecondsSqPerRadian * accelerationRadPerSecSq;
     driveController.setSetpoint(velocityRadPerSec);
   }
 

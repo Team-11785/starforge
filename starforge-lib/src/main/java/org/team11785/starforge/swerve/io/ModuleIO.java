@@ -12,7 +12,8 @@ public interface ModuleIO {
   /** Volts in voltage mode, amps in torque-current mode. */
   default void setTurnOpenLoop(double output) {}
 
-  default void setDriveVelocity(double velocityRadPerSec) {}
+  /** The acceleration is the feedforward kA works on; 0 holds a steady speed. */
+  default void setDriveVelocity(double velocityRadPerSec, double accelerationRadPerSecSq) {}
 
   default void setTurnPosition(Rotation2d rotation) {}
 }

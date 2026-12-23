@@ -3,8 +3,10 @@ package org.team11785.starforge.swerve.command;
 import org.team11785.starforge.field.DriverPerspective;
 import org.team11785.starforge.input.DriveInput;
 import org.team11785.starforge.input.ShapedDriveInput;
+import org.team11785.starforge.input.TranslationSlew;
 import org.team11785.starforge.swerve.Drive;
 import org.wpilib.command2.Command;
+import org.wpilib.framework.TimedRobot;
 import org.wpilib.math.filter.SlewRateLimiter;
 import org.wpilib.math.kinematics.ChassisVelocities;
 
@@ -21,8 +23,8 @@ public class JoystickDrive extends Command {
   private final Drive drive;
   private final DriverPerspective perspective = DriverPerspective.ofDriverStation();
   private final DriveInput input;
-  private final SlewRateLimiter forwardLimiter = new SlewRateLimiter(TRANSLATION_SLEW_PER_SEC);
-  private final SlewRateLimiter leftLimiter = new SlewRateLimiter(TRANSLATION_SLEW_PER_SEC);
+  private final TranslationSlew translation =
+      new TranslationSlew(TRANSLATION_SLEW_PER_SEC, TimedRobot.DEFAULT_PERIOD);
   private final SlewRateLimiter rotationLimiter = new SlewRateLimiter(ROTATION_SLEW_PER_SEC);
 
   public JoystickDrive(Drive drive, DriveInput rawInput) {
@@ -33,21 +35,19 @@ public class JoystickDrive extends Command {
 
   @Override
   public void initialize() {
-    forwardLimiter.reset(0.0);
-    leftLimiter.reset(0.0);
+    translation.reset();
     rotationLimiter.reset(0.0);
   }
 
   @Override
   public void execute() {
-    double forward = forwardLimiter.calculate(input.forward());
-    double left = leftLimiter.calculate(input.left());
+    translation.moveToward(input.forward(), input.left());
     double counterClockwise = rotationLimiter.calculate(input.counterClockwise());
 
     ChassisVelocities fieldSpeeds =
         new ChassisVelocities(
-            forward * drive.getMaxLinearSpeedMetersPerSec(),
-            left * drive.getMaxLinearSpeedMetersPerSec(),
+            translation.forward() * drive.getMaxLinearSpeedMetersPerSec(),
+            translation.left() * drive.getMaxLinearSpeedMetersPerSec(),
             counterClockwise * drive.getMaxAngularSpeedRadPerSec());
     drive.runVelocity(
         fieldSpeeds.toRobotRelative(perspective.headingSeenByDriver(drive.getRotation())));

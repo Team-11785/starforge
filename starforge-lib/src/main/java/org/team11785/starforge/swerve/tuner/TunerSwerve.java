@@ -180,8 +180,8 @@ public class TunerSwerve {
   }
 
   /**
-   * The sim drive loop's gains with kV from the motor model at this drivetrain's gear ratio. kA is
-   * {@link DriveMotorModel#expectedKaVoltsPerRotPerSecSq()} on the same model.
+   * The sim drive loop's gains with kV from the motor model at this drivetrain's gear ratio and kA
+   * from the real robot's drive Slot0.
    *
    * @param kp volts per rad/s of wheel speed error
    * @param kd volt-seconds per rad/s of wheel speed error
@@ -193,7 +193,10 @@ public class TunerSwerve {
       double kp,
       double kd) {
     return SimDriveGains.fromMotorModel(
-        driveMotorModel(driveMotor, robotMassKilograms, wheelInertiaKgMetersSquared), kp, kd);
+        driveMotorModel(driveMotor, robotMassKilograms, wheelInertiaKgMetersSquared),
+        kp,
+        kd,
+        firstModule().DriveMotorGains.kA);
   }
 
   /**

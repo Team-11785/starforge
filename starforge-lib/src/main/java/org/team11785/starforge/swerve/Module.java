@@ -12,6 +12,7 @@ import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.swerve.io.ModuleIO;
 import org.team11785.starforge.swerve.io.ModuleIOInputsAutoLogged;
 import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModuleAcceleration;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.util.UnitConversions;
@@ -52,13 +53,21 @@ public class Module {
   /**
    * Runs the module toward the setpoint by the shortest turn.
    *
+   * @param acceleration how the setpoint is changing, in any direction
    * @return the setpoint the motors were given: optimized, and slowed while the wheel still turns
    */
-  public SwerveModuleVelocity runSetpoint(SwerveModuleVelocity setpoint) {
+  public SwerveModuleVelocity runSetpoint(
+      SwerveModuleVelocity setpoint, SwerveModuleAcceleration acceleration) {
     SwerveModuleVelocity state = setpoint.optimize(getAngle()).cosineScale(getAngle());
-    io.setDriveVelocity(state.velocity / wheelRadiusMeters);
+    io.setDriveVelocity(
+        state.velocity / wheelRadiusMeters, alongWheel(acceleration) / wheelRadiusMeters);
     io.setTurnPosition(state.angle);
     return state;
+  }
+
+  /** The part of an acceleration the wheel can push for, the way it points now. */
+  private double alongWheel(SwerveModuleAcceleration acceleration) {
+    return acceleration.acceleration * acceleration.angle.minus(getAngle()).getCos();
   }
 
   /** Runs the drive motor open loop while holding the module straight. */

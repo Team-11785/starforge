@@ -68,6 +68,7 @@ class DecodingTest(unittest.TestCase):
     def test_all_double_struct_arrays_are_flattened(self):
         payload = struct.pack("<4d", 1.5, 0.25, -2.0, 3.0)
         self.assertEqual(decode_numbers("struct:SwerveModuleState[]", payload), [1.5, 0.25, -2.0, 3.0])
+        self.assertEqual(decode_numbers("struct:SwerveModuleVelocity[]", payload), [1.5, 0.25, -2.0, 3.0])
 
     def test_rotation2d_is_its_angle(self):
         self.assertEqual(decode_numbers("struct:Rotation2d", struct.pack("<d", 1.25)), [1.25])

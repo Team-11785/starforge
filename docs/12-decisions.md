@@ -384,3 +384,14 @@ replaces them.
   and 0.6°. `PoseEstimateComparisonTest` keeps it ahead of WPILib's default in eight kinds of driving.
   The drift numbers are estimates until a robot day
   ([page 16](16-open-questions.md#vision-and-align)).
+
+## D28. The drive limits its own acceleration, behind a strategy
+
+- **Date:** 2026-12-23
+- **Decision:** `Drive.runVelocity` passes every request through a `SetpointPlanner`. The template uses
+  `GripLimitedSetpoints`; the default, `ImmediateSetpoints`, behaves as before. The planner also returns the
+  acceleration, which the module IOs send as drive kA feedforward.
+- **Why:** only some commands limited acceleration, each in its own way. A limit inside the drive covers
+  autos, aligning and snap-to-angle too, and only that place knows the acceleration kA needs.
+- **Consequences:** `ModuleIO.setDriveVelocity` takes an acceleration. Friction and drive kA are now
+  numbers worth measuring. The REV version is written but not compiled until REVLib has a 2027 release.

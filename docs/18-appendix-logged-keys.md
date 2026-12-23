@@ -185,7 +185,7 @@ Logged by `Drive`, `Module`, `GyroHeading` and their helpers (`swerve/`). The th
 | `SwerveChassisSpeeds/Measured` | output, *auto* | `ChassisVelocities`, robot-relative |
 | `SwerveStates/Setpoints` | output | `SwerveModuleVelocity[]`, empty when stopped |
 | `SwerveStates/SetpointsOptimized` | output | `SwerveModuleVelocity[]` after optimizing |
-| `SwerveChassisSpeeds/Setpoints` | output | `ChassisVelocities`, discretized |
+| `SwerveChassisSpeeds/Setpoints` | output | `ChassisVelocities`, after the `SetpointPlanner`, discretized |
 | `Odometry/Trajectory`, `Odometry/TrajectorySetpoint` | output | PathPlanner's active path and target pose |
 | `FieldSimulation/RobotPosition` | output, sim only | the maple-sim body's true `Pose2d` |
 

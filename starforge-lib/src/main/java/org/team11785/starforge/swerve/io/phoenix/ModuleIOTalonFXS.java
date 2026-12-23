@@ -142,9 +142,13 @@ public class ModuleIOTalonFXS implements ModuleIO {
   }
 
   @Override
-  public void setDriveVelocity(double velocityRadPerSec) {
+  public void setDriveVelocity(double velocityRadPerSec, double accelerationRadPerSecSq) {
     double velocityRotPerSec = UnitConversions.radiansToRotations(velocityRadPerSec);
-    driveTalon.setControl(velocityVoltageRequest.withVelocity(velocityRotPerSec));
+    double accelerationRotPerSecSq = UnitConversions.radiansToRotations(accelerationRadPerSecSq);
+    driveTalon.setControl(
+        velocityVoltageRequest
+            .withVelocity(velocityRotPerSec)
+            .withAcceleration(accelerationRotPerSecSq));
   }
 
   @Override

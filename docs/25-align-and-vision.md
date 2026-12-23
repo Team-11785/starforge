@@ -285,7 +285,9 @@ driver.leftBumper().whileTrue(new AlignAssist(drive, driverInput, aim, new Drive
 `TunerSwerve.simDriveGains(driveMotor, massKg, wheelInertia, kp, kd)` builds `SimDriveGains` with
 kV = `G · 2π / Kv_motor` from `DriveMotorModel`, so a robot never copies another robot's sim kV.
 Orion's 0.91 V/(rot/s) is right for its ratio; Manta's 6.12:1 Kraken X60 FOC needs about 0.76
-(`SimDriveGainsTest`). The matching kA is `DriveMotorModel.expectedKaVoltsPerRotPerSecSq()`.
+(`SimDriveGainsTest`). kA is the
+real robot's own Slot0 kA, so the sim never follows better than the robot will;
+`DriveMotorModel.expectedKaVoltsPerRotPerSecSq()` says what it should be.
 
 ## Logged keys
 
