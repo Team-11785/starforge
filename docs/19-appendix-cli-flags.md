@@ -237,6 +237,7 @@ value criterion; `window` also to pose criteria. A missing key fails that criter
 | Script | Arguments | Exit code |
 | --- | --- | --- |
 | `starforge health` | `LOG [LOG ...] [--travel NAME=MIN:MAX ...] [--switch-margin X]` | 1 when a threshold is broken |
+| `starforge trend` | `LOG [LOG ...]`, oldest first | 1 when the newest log is worse than usual |
 
 Thresholds in `starforge health`: overruns ≤ 2% of loops over 20 ms, total loop p95 ≤ 15 ms, battery ≥
 7 V, CAN utilization ≤ 80%, motor temperature ≤ 80 °C. Temperatures cover every key ending in

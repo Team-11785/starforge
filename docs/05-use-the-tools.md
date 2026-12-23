@@ -393,6 +393,30 @@ external-encoder disagreement per mechanism (a breach once `SkipDetected` is set
 that never closed although the mechanism reached that end of travel ([page 22](22-add-a-sensor.md)). On the synthetic shooter log every section says `no data` and it ends with
 `PASS: all within thresholds`.
 
+## `starforge trend`: what is getting worse?
+
+A bearing that is going bad does not break a limit, it runs a bit hotter every match. Pass the event's logs,
+oldest first:
+
+```bash
+starforge trend logs/*.wpilogxz
+```
+
+It prints one line per match (lowest battery, slow loops, hottest motor, worst sensor dropout, highest mean
+current) and then what the **newest** match does worse than the median of the ones before it, per motor and
+sensor. It needs at least 3 logs to compare. Matches are named from the Driver Station data, like `ISDE1 Q12`.
+
+| Measured in enabled time | Flagged when worse by more than |
+| --- | --- |
+| lowest battery | 0.7 V |
+| loops over 20 ms | 1 % of loops |
+| hottest reading per motor (whole log) | 10 °C |
+| disconnected time per sensor | 0.5 % |
+| mean current per motor | 30 %, at least 2 A |
+
+Mean current also rises when the driver uses a mechanism more, so take it as a reason to turn it by hand, not
+as proof. The margins are a first guess *(inferred)*, in `analysis/trend/metric_kind.py`.
+
 ## `starforge twin`: does the sim model match the robot?
 
 Rolls the model `a = (V − kS·sign(v) − kV·v − kG·g(θ)) / kA` forward from the logged applied

@@ -14,6 +14,7 @@ from starforge_tools.cli.shotmap_command import ShotmapCommand
 from starforge_tools.cli.sim_check_command import SimCheckCommand
 from starforge_tools.cli.sim_run_command import SimRunCommand
 from starforge_tools.cli.track_command import TrackCommand
+from starforge_tools.cli.trend_command import TrendCommand
 from starforge_tools.cli.twin_command import TwinCommand
 
 COMMANDS = (
@@ -23,6 +24,7 @@ COMMANDS = (
     SavebackCommand(),
     KeysCommand(),
     HealthCommand(),
+    TrendCommand(),
     GraphCommand(),
     DsCommand(),
     SimRunCommand(),
