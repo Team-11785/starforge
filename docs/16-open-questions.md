@@ -122,6 +122,10 @@ accepted, not that they behave.
 
 ## Vision and align
 
+- **How fast real odometry drifts.** `WheelDrift.TYPICAL` (13 cm after 10 m) and `HeadingDrift.GYRO` (0.5°
+  after a minute) are estimates. Would answer it: drive a 10 m loop back to a taped mark ten times with the
+  cameras off, and leave the robot still for five minutes; compare the pose error with
+  `Odometry/StdDevs`.
 - **Nothing here has run on hardware.** The Limelight and PhotonVision IOs, the rejection rules,
   the std-dev model and `DriveToPose` are tested in JUnit (`RejectionRulesTest`,
   `DistanceSquaredStdDevModelTest`, `CameraProcessorTest`, `DriveToPoseControllerTest`) and the

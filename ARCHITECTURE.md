@@ -178,7 +178,8 @@ org.team11785.starforge
 ├── swerve               the swerve drive (see "Swerve" below)
 │   ├── Drive                    facade commands talk to; Module; DriveConfig; ModuleCorner
 │   ├── SwerveDriveFactory       IOs + NamedGyro list -> Modules, heading chain, odometry, Drive
-│   ├── odometry                 SwerveOdometry (pose estimator over high-rate samples)
+│   ├── odometry                 SwerveOdometry: odometry + PoseCorrection from vision, weighed by
+│   │                            PoseUncertainty (WheelDrift, HeadingDrift, slip, 5σ gate)
 │   ├── heading                  GyroHeading: a GyroIO as a HeadingSource, logged as Drive/Gyro/<name>
 │   ├── io                       ModuleIO, GyroIO, @AutoLog inputs, None (replay)
 │   │   ├── phoenix              ModuleIOTalonFX, ModuleIOTalonFXS, GyroIOPigeon2, GyroIOPigeon3, GyroMountPose

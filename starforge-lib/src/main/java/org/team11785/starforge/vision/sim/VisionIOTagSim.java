@@ -1,7 +1,9 @@
 package org.team11785.starforge.vision.sim;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
 import java.util.Random;
 import org.team11785.starforge.vision.PoseObservation;
 import org.team11785.starforge.vision.PoseObservationType;
@@ -23,6 +25,9 @@ import org.wpilib.math.geometry.Transform3d;
  */
 public class VisionIOTagSim implements VisionIO {
   private static final int SINGLE_TAG = 1;
+  private static final int[] NO_TAGS = {};
+  private static final PoseObservation[] NO_OBSERVATIONS = {};
+  private static final double CLOCK_EPSILON = 1e-6;
   private static final double NO_AMBIGUITY = 0.0;
   private static final double FLOOR_HEIGHT_METERS = 0.0;
 
@@ -34,6 +39,7 @@ public class VisionIOTagSim implements VisionIO {
   private final VisionClock clock;
   private final Random noise;
   private final List<Integer> visibleIds = new ArrayList<>();
+  private final Queue<SimFrame> framesInFlight = new ArrayDeque<>();
 
   /**
    * @param tags the field layout's tags ({@code fieldLayout.getTags()})
@@ -58,14 +64,29 @@ public class VisionIOTagSim implements VisionIO {
   @Override
   public void updateInputs(VisionIOInputs inputs) {
     inputs.connected = true;
+    inputs.tagIds = NO_TAGS;
+    inputs.poseObservations = NO_OBSERVATIONS;
+    framesInFlight.add(takeFrame());
+    while (hasArrived(framesInFlight.peek())) {
+      SimFrame frame = framesInFlight.remove();
+      inputs.tagIds = frame.tagIds();
+      inputs.poseObservations = frame.observations();
+    }
+  }
+
+  private boolean hasArrived(SimFrame frame) {
+    return frame != null
+        && clock.nowSeconds() - frame.takenAtSeconds() >= spec.latencySeconds() - CLOCK_EPSILON;
+  }
+
+  private SimFrame takeFrame() {
     Pose2d robot = truePose.robotPose();
-    Pose3d cameraPose = new Pose3d(robot).transformBy(robotToCamera);
-    double averageDistance = collectVisibleTags(cameraPose);
-    inputs.tagIds = visibleTagIds();
-    inputs.poseObservations =
+    double averageDistance = collectVisibleTags(new Pose3d(robot).transformBy(robotToCamera));
+    PoseObservation[] observations =
         visibleIds.isEmpty()
-            ? new PoseObservation[0]
+            ? NO_OBSERVATIONS
             : new PoseObservation[] {noisyObservation(robot, averageDistance)};
+    return new SimFrame(clock.nowSeconds(), visibleTagIds(), observations);
   }
 
   /**
@@ -104,7 +125,7 @@ public class VisionIOTagSim implements VisionIO {
             new Rotation3d(
                 0.0, 0.0, robot.getRotation().getRadians() + noise.nextGaussian() * headingSigma));
     return new PoseObservation(
-        clock.nowSeconds() - spec.latencySeconds(),
+        clock.nowSeconds(),
         noisyPose,
         tagCount == SINGLE_TAG ? spec.singleTagAmbiguity() : NO_AMBIGUITY,
         tagCount,

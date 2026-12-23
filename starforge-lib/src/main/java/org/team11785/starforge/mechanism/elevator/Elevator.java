@@ -1,6 +1,7 @@
 package org.team11785.starforge.mechanism.elevator;
 
 import org.littletonrobotics.junction.Logger;
+import org.team11785.starforge.mechanism.TravelLog;
 import org.team11785.starforge.mechanism.config.MotionConstraints;
 import org.team11785.starforge.mechanism.config.MotionSwitchable;
 import org.team11785.starforge.mechanism.elevator.io.ElevatorIO;
@@ -35,8 +36,7 @@ public class Elevator extends SubsystemBase
   private final PositionSeed seed;
   private final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
   private final String goalKey;
-  private final String travelMinimumKey;
-  private final String travelMaximumKey;
+  private final TravelLog travelLog;
   private final String atGoalKey;
   private final String stagePosesKey;
   private final String carriagePoseKey;
@@ -79,8 +79,7 @@ public class Elevator extends SubsystemBase
     this.seed = seed;
     holdOnEnable = new HoldOnEnable(enableState);
     goalKey = config.name() + "/GoalMeters";
-    travelMinimumKey = config.name() + "/TravelMinimum";
-    travelMaximumKey = config.name() + "/TravelMaximum";
+    travelLog = new TravelLog(config.name(), config.travel(), config.hardwareLimits());
     atGoalKey = config.name() + "/AtGoal";
     stagePosesKey = config.name() + "/StagePoses";
     carriagePoseKey = config.name() + "/CarriagePose";
@@ -94,8 +93,7 @@ public class Elevator extends SubsystemBase
     holdHeightOnEnable();
     applyTuning();
     poses.update(inputs.positionMeters);
-    Logger.recordOutput(travelMinimumKey, config.travel().minimum());
-    Logger.recordOutput(travelMaximumKey, config.travel().maximum());
+    travelLog.write();
     Logger.recordOutput(goalKey, goalMeters);
     Logger.recordOutput(atGoalKey, atGoal());
     Logger.recordOutput(stagePosesKey, poses.stagePoses());

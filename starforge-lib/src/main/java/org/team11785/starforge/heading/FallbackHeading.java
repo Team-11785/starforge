@@ -45,6 +45,11 @@ public class FallbackHeading implements HeadingSource {
     return lastHeading;
   }
 
+  @Override
+  public HeadingDrift drift() {
+    return usingPrimary ? primary.drift() : backup.drift();
+  }
+
   private void chooseFirstSource(boolean primaryConnected) {
     usingPrimary = primaryConnected;
     sourceChosen = true;

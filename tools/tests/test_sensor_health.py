@@ -96,6 +96,20 @@ class SensorHealthTest(unittest.TestCase):
         self.assertIn("BREACH: Elevator/ReverseLimit never triggered while Elevator reached its reverse end",
                       result.stdout)
 
+    def test_switch_that_was_never_fitted_is_not_flagged(self):
+        writer = base_writer()
+        changes_only(writer, TRAVEL_MINIMUM_KEY, [(0.0, BOTTOM_METERS)])
+        changes_only(writer, "RealOutputs/Elevator/HasReverseLimit", [(0.0, 0.0)])
+        elevator_going_down_to(writer, BOTTOM_METERS, switch_closes=False)
+        result = self.run_health(writer)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertNotIn("ReverseLimit", result.stdout)
+
+    def test_a_radio_that_was_never_there_is_not_a_dropout(self):
+        writer = base_writer()
+        changes_only(writer, "RadioStatus/Connected", [(0.0, 0.0)])
+        self.assertEqual(self.run_health(writer).returncode, 0)
+
     def test_switch_that_closed_passes(self):
         writer = base_writer()
         changes_only(writer, TRAVEL_MINIMUM_KEY, [(0.0, BOTTOM_METERS)])

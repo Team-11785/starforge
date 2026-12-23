@@ -369,3 +369,18 @@ replaces them.
 - **Why:** the four of them each had their own copy of "red is flipped", and in 2027 the flipped
   alliance is blue. A missed copy would drive the robot backward on one alliance only.
 - **Consequences:** another change of field frame is one edit and one test.
+
+## D27. Our own pose estimator, a Kalman filter that knows what the robot just did
+
+- **Date:** 2026-12-23
+- **Decision:** `SwerveOdometry` no longer uses WPILib's `SwerveDrivePoseEstimator`. `PoseUncertainty`
+  grows with distance driven, angle turned and wheel slip, and shrinks with every vision pose; that
+  sets how much the next pose counts. A pose more than 5σ away is ignored, and each one ignored makes
+  the robot doubt itself more, so a camera that keeps insisting wins.
+- **Why:** WPILib's default trusts a gyro to 0.1 rad, so one frame of a tag 2.5 m away moves the heading
+  by a fifth of its error. In the template's sim a parked robot's heading wandered by degrees. WPILib also
+  throws away newer vision when an older frame arrives late, which happens with two different cameras.
+- **Consequences:** in the template's auto the pose error while moving fell from 5.6 cm and 3.0° to 1.0 cm
+  and 0.6°. `PoseEstimateComparisonTest` keeps it ahead of WPILib's default in eight kinds of driving.
+  The drift numbers are estimates until a robot day
+  ([page 16](16-open-questions.md#vision-and-align)).

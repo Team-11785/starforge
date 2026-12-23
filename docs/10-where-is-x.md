@@ -113,6 +113,8 @@ it holds.
 | Change the real module or gyro hardware | `swerve/io/phoenix/ModuleIOTalonFX.java`, `ModuleIOTalonFXS.java`, `swerve/io/rev/ModuleIOSpark.java`, `GyroIOPigeon2.java`, `GyroIOPigeon3.java`, `PigeonYawReader.java`; `swerve/io/t265/GyroIOT265.java`; `swerve/io/navx/GyroIONavX.java` |
 | Change the heading chain built from the gyro list | `swerve/SwerveDriveFactory.java`, `swerve/heading/GyroHeading.java`, `heading/HeadingChain.java` |
 | Change the pose estimator | `swerve/odometry/SwerveOdometry.java` |
+| Change how fast odometry loses trust | `swerve/odometry/WheelDrift.java`, `heading/HeadingDrift.java` |
+| Ask how sure the robot is of its pose | `Drive.getPoseStdDevs()` |
 | Change the maple-sim drivetrain | `swerve/sim/MapleDrivetrainFactory.java`, `ChassisPhysics.java`, `SimulatedField.java` |
 | Change the sim module or its steer loop | `swerve/sim/ModuleIOSim.java`, `SubTickSteerController.java`, `WrappedExponentialSetpoint.java` |
 | Change how sim applied volts are averaged | `swerve/sim/LoopVoltageAverage.java`, `AveragingMotorController.java` |

@@ -92,7 +92,7 @@ Vision vision =
 
 `DriveVisionAdapter` is the drive's pose estimator (`VisionMeasurementSink`), its heading
 (`RobotYawSource`, for MegaTag2) and its turn rate (`YawRateSource`, for the yaw-rate rule).
-`SwerveOdometry` also implements `VisionMeasurementSink`, so a better estimator later only has to
+`SwerveOdometry` also implements `VisionMeasurementSink`, so another estimator only has to
 implement that one method.
 
 ## Rejection rules
@@ -148,12 +148,50 @@ and σ_θ = 0.54 rad; two tags at 2 m give σ_xy = 0.02 · 4 / 2 = 0.04 m. MegaT
 gyro keeps the heading) or `HeadingOnlyUse` (σ_xy = ∞, re-zero a drifting gyro without moving the
 pose). Each camera has its own `VisionPipeline`, so one camera can be heading-only.
 
+## How the estimator weighs a pose
+
+`SwerveOdometry` keeps an odometry-only pose, a 1.5 s history of it, and one **correction** that moves
+odometry onto the field. A vision pose is compared with the corrected odometry at the moment the
+picture was taken, and moves the correction by a share *K* of the difference:
+
+```text
+P  grows by  (0.04 m)² per meter driven + (0.005 m)² per second + slip      heading: gyro drift
+K  = P / (P + σ²)          P  shrinks to  (1 − K) · P
+```
+
+*P* is how unsure the robot is of its own pose, σ is the camera's standard deviation from above. So:
+
+- A **parked** robot averages its frames: *P* shrinks and each new frame moves it less.
+- A robot that **drove far** or **slipped** believes the next frame more. Slip is the wheels and the gyro
+  disagreeing about the turn.
+- After **boot** the pose is unknown, so the first frame places the robot.
+- With the gyro unplugged the wheels give the heading (`HeadingDrift.WHEEL_ENCODERS`), and vision counts
+  more for it on its own.
+- A pose more than **5σ** away is ignored. Each one raises the doubt (*P* × 1.5), so a robot that is
+  confidently wrong comes back within about half a second.
+
+`Odometry/StdDevs` logs √*P*. `drive.getPoseStdDevs()` gives it to robot code: wait for it to be small
+before a long shot, or drive past a tag when it is large.
+
+Against WPILib's estimator with default trust, simulated with 1.5% wheel error, a drifting gyro and one
+tag 2.5 m away (`PoseEstimateComparisonTest`, RMS over 30 s):
+
+| Driving | WPILib | Starforge |
+| --- | --- | --- |
+| Parked, 2% of frames a meter off | 9.0 cm, 2.5° | 0.8 cm, 0.5° |
+| Driving and spinning, 2% of frames a meter off | 9.1 cm, 2.5° | 2.8 cm, 0.5° |
+| Driving and spinning, clean camera | 4.9 cm, 2.5° | 2.7 cm, 0.3° |
+| Close tag (1 m), clean camera | 1.2 cm, 0.8° | 0.8 cm, 0.1° |
+
+These are simulated sensors. The real drift numbers need a robot
+([page 16](16-open-questions.md#vision-and-align)).
+
 ## Latency compensation
 
 The camera reports a capture time; `LatencyCompensation` subtracts `CameraConfig.extraLatencySeconds`
 (latency the camera does not know about) and clamps the result to "now", so a bad clock never puts
-a frame in the future. The estimator then applies the measurement at that past time and replays the
-odometry since. When there is no extra latency and the time is not in the future, the observation
+a frame in the future. The estimator then applies the measurement at that past time and carries the
+correction forward to now. When there is no extra latency and the time is not in the future, the observation
 object is passed through unchanged (no allocation).
 
 To measure the extra latency: spin the robot slowly in front of a tag and plot the accepted vision

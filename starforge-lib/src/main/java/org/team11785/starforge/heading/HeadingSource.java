@@ -25,4 +25,9 @@ public interface HeadingSource {
   default boolean isConnected() {
     return true;
   }
+
+  /** How fast the heading it gives right now loses track. */
+  default HeadingDrift drift() {
+    return HeadingDrift.GYRO;
+  }
 }

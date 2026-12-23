@@ -5,7 +5,8 @@ switches that never triggered.
 Sensor dropouts are every key ending in `/Connected`, reported as the fraction of enabled time it
 was false (time-weighted, because AdvantageKit logs only changes). Limit switches are
 `<Name>/ForwardLimit` and `<Name>/ReverseLimit`; a switch that never closed while the mechanism's
-position came within the margin of that end is flagged. The ends come from `<Name>/TravelMinimum`
+position came within the margin of that end is flagged, unless the mechanism logs `<Name>/HasForwardLimit` (or
+`HasReverseLimit`) false. The ends come from `<Name>/TravelMinimum`
 and `<Name>/TravelMaximum` when logged, otherwise from `--travel`.
 Motor temperatures are every key ending in TempCelsius or TemperatureCelsius (Starforge mechanisms
 log `<Name>/TemperatureCelsius`, swerve modules `Drive/ModuleN/DriveTempCelsius`). Loop times are
@@ -47,6 +48,8 @@ POSITION_SUFFIXES = ("/PositionMeters", "/PositionRadians")
 TRAVEL_MINIMUM_SUFFIX = "/TravelMinimum"
 TRAVEL_MAXIMUM_SUFFIX = "/TravelMaximum"
 REAL_OUTPUTS_PREFIX = "RealOutputs/"
+HAS_LIMIT_KEY_FORMAT = "{name}/Has{side}Limit"
+RADIO_KEY = "RadioStatus/Connected"
 DEFAULT_SWITCH_MARGIN = 0.02
 
 
@@ -228,11 +231,17 @@ def log_end_us(log):
     return max((records[-1][0] for _, records in log.values() if records), default=0)
 
 
+def connected_keys(log):
+    """A radio that was never seen is a robot on a cable or a sim, not a dropout."""
+    keys = [name for name in sorted(log) if CONNECTED_KEY_PATTERN.search(name)]
+    return [name for name in keys if name != RADIO_KEY or any(values_of(log, name))]
+
+
 def disconnected_fractions(log, gate):
     end_us = log_end_us(log)
     fractions = {}
-    for name in sorted(log):
-        samples = numeric_series(log, name) if CONNECTED_KEY_PATTERN.search(name) else []
+    for name in connected_keys(log):
+        samples = numeric_series(log, name)
         false_us, observed_us = false_duration_us(samples, gate, end_us) if samples else (0, 0)
         if observed_us > 0:
             fractions[name] = false_us / observed_us
@@ -306,9 +315,15 @@ def switch_status(log, key, name, side, cli_travel, margin):
     return f"  {key:<48} never triggered ({name} never came within {margin:g} of {end:g})", None
 
 
+def is_fitted(log, name, side):
+    """Older logs do not say, so a switch counts as fitted unless the log denies it."""
+    return output_value(log, HAS_LIMIT_KEY_FORMAT.format(name=name, side=side)) != 0.0
+
+
 def check_limit_switches(log, cli_travel, margin, problems):
     matches = [(LIMIT_KEY_PATTERN.match(name), name) for name in sorted(log)]
     switches = [(match.group("name"), match.group("side"), name) for match, name in matches if match]
+    switches = [switch for switch in switches if is_fitted(log, switch[0], switch[1])]
     if not switches:
         print("limit switches: no data")
         return

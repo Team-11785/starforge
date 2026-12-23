@@ -22,7 +22,8 @@ first letter) and are logged with `Logger.processInputs(<Name>, inputs)`. Output
 | `<Name>/ForwardLimit` | bool | Talon forward hard limit asserted (`Fault_ForwardHardLimit`); sim: switch closed; false with no `HardwareLimits` |
 | `<Name>/ReverseLimit` | bool | the same for reverse |
 
-Elevators and pivots also log the outputs `<Name>/TravelMinimum` and `<Name>/TravelMaximum` (the
+Elevators and pivots also log the outputs `<Name>/HasForwardLimit` and `<Name>/HasReverseLimit` (which
+limit switches are fitted), `<Name>/TravelMinimum` and `<Name>/TravelMaximum` (the
 soft limits), which the health check uses as the ends of travel.
 
 ## Elevator (`ElevatorIOInputs`, `Elevator`)
@@ -179,6 +180,7 @@ Logged by `Drive`, `Module`, `GyroHeading` and their helpers (`swerve/`). The th
 | Key | Kind | Unit |
 | --- | --- | --- |
 | `Odometry/Robot` | output, *auto* | `Pose2d` |
+| `Odometry/StdDevs` | output, *auto* | `MeasurementStdDevs`: `linearMeters`, `angularRadians`, how far off the pose might be |
 | `SwerveStates/Measured` | output, *auto* | `SwerveModuleVelocity[]` |
 | `SwerveChassisSpeeds/Measured` | output, *auto* | `ChassisVelocities`, robot-relative |
 | `SwerveStates/Setpoints` | output | `SwerveModuleVelocity[]`, empty when stopped |

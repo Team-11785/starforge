@@ -21,6 +21,8 @@ class VisionIOTagSimTest {
   private static final double NOW_SECONDS = 5.0;
   private static final double TAG_HEIGHT_METERS = 0.3;
   private static final double AVERAGE_TOLERANCE_METERS = 0.02;
+  private static final double ONE_FRAME_TOLERANCE_METERS = 0.5;
+  private static final double LATENCY_SECONDS = SimCameraSpec.limelightLike().latencySeconds();
   private static final int FRAMES = 200;
   private static final double EPSILON = 1e-9;
 
@@ -35,16 +37,13 @@ class VisionIOTagSimTest {
 
   @Test
   void seesOnlyTheTagInFrontAndFacingIt() {
-    camera(new Pose2d(1.0, 2.0, Rotation2d.ZERO)).updateInputs(inputs);
+    receiveFrame(camera(new Pose2d(1.0, 2.0, Rotation2d.ZERO)));
 
     assertEquals(1, inputs.tagIds.length);
     assertEquals(1, inputs.tagIds[0]);
     PoseObservation observation = inputs.poseObservations[0];
     assertEquals(1, observation.tagCount());
-    assertEquals(
-        NOW_SECONDS - SimCameraSpec.limelightLike().latencySeconds(),
-        observation.timestampSeconds(),
-        EPSILON);
+    assertEquals(NOW_SECONDS, observation.timestampSeconds(), EPSILON);
   }
 
   @Test
@@ -53,7 +52,7 @@ class VisionIOTagSimTest {
     double sumX = 0.0;
     double sumY = 0.0;
     for (int i = 0; i < FRAMES; i++) {
-      camera.updateInputs(inputs);
+      receiveFrame(camera);
       sumX += inputs.poseObservations[0].pose().getX();
       sumY += inputs.poseObservations[0].pose().getY();
     }
@@ -63,7 +62,7 @@ class VisionIOTagSimTest {
 
   @Test
   void facingAwaySeesTheOtherTag() {
-    camera(new Pose2d(1.0, 2.0, Rotation2d.PI)).updateInputs(inputs);
+    receiveFrame(camera(new Pose2d(1.0, 2.0, Rotation2d.PI)));
 
     assertEquals(1, inputs.tagIds.length);
     assertEquals(2, inputs.tagIds[0]);
@@ -71,19 +70,45 @@ class VisionIOTagSimTest {
 
   @Test
   void seesNothingFacingSideways() {
-    camera(new Pose2d(1.0, 2.0, Rotation2d.CCW_PI_2)).updateInputs(inputs);
+    receiveFrame(camera(new Pose2d(1.0, 2.0, Rotation2d.CCW_PI_2)));
 
     assertEquals(0, inputs.poseObservations.length);
     assertTrue(inputs.connected);
   }
 
+  @Test
+  void aFrameIsNotThereUntilItsLatencyHasPassed() {
+    camera(new Pose2d(1.0, 2.0, Rotation2d.ZERO)).updateInputs(inputs);
+
+    assertEquals(0, inputs.poseObservations.length);
+  }
+
+  @Test
+  void aFrameShowsWhereTheRobotWasWhenItWasTaken() {
+    MovableRobotPose robot = new MovableRobotPose(new Pose2d(1.0, 2.0, Rotation2d.ZERO));
+    VisionIOTagSim camera = camera(robot);
+    camera.updateInputs(inputs);
+    robot.pose = new Pose2d(3.0, 2.0, Rotation2d.ZERO);
+    clock.set(NOW_SECONDS + LATENCY_SECONDS);
+    camera.updateInputs(inputs);
+
+    assertEquals(NOW_SECONDS, inputs.poseObservations[0].timestampSeconds(), EPSILON);
+    assertEquals(1.0, inputs.poseObservations[0].pose().getX(), ONE_FRAME_TOLERANCE_METERS);
+  }
+
+  /** Takes a picture and waits for it; the picture taken on arrival stays in flight. */
+  private void receiveFrame(VisionIOTagSim camera) {
+    camera.updateInputs(inputs);
+    clock.set(clock.nowSeconds() + LATENCY_SECONDS);
+    camera.updateInputs(inputs);
+  }
+
   private VisionIOTagSim camera(Pose2d truePose) {
+    return camera(new MovableRobotPose(truePose));
+  }
+
+  private VisionIOTagSim camera(MovableRobotPose robot) {
     return new VisionIOTagSim(
-        new FixedRobotPose(truePose),
-        Transform3d.ZERO,
-        TAGS,
-        SimCameraSpec.limelightLike(),
-        clock,
-        new Random(SEED));
+        robot, Transform3d.ZERO, TAGS, SimCameraSpec.limelightLike(), clock, new Random(SEED));
   }
 }

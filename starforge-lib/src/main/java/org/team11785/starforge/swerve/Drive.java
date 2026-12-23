@@ -13,6 +13,7 @@ import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.heading.HeadingSource;
 import org.team11785.starforge.swerve.odometry.SwerveOdometry;
+import org.team11785.starforge.vision.trust.MeasurementStdDevs;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.hardware.hal.HAL;
@@ -140,6 +141,12 @@ public class Drive extends SubsystemBase {
   @AutoLogOutput(key = "Odometry/Robot")
   public Pose2d getPose() {
     return odometry.getPose();
+  }
+
+  /** How far off {@link #getPose} might be: small enough to shoot, or time to look at a tag. */
+  @AutoLogOutput(key = "Odometry/StdDevs")
+  public MeasurementStdDevs getPoseStdDevs() {
+    return odometry.getPoseStdDevs();
   }
 
   public Rotation2d getRotation() {

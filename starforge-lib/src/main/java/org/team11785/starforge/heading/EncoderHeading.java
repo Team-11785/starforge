@@ -12,4 +12,9 @@ public class EncoderHeading implements HeadingSource {
     heading = heading.plus(new Rotation2d(wheelTwist.dtheta));
     return heading;
   }
+
+  @Override
+  public HeadingDrift drift() {
+    return HeadingDrift.WHEEL_ENCODERS;
+  }
 }

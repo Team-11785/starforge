@@ -44,9 +44,9 @@ the levels below, never more than it says. Update this page whenever something r
 | Sim tooling: `ds`, `sim-check`, `replay-check` | yes | Manta, Orion, template | yes | n/a |
 | CAD to sim: `starforge cad` (Onshape) | yes (recorded responses of a synthetic robot; signing checked against `openssl`) | no | n/a | **no** (no Onshape API keys yet; no real document read) |
 
-**The Sim and Replay columns were earned on WPILib 2026 (v0.9).** On the WPILib 2027 beta only the
-Unit level has run so far: 551 Java tests on 2026-12-23, without the REV, PathPlanner, PhotonVision
-and navX code ([page 31](31-wpilib-2027.md)).
+**The Sim and Replay columns were earned on WPILib 2026 (v0.9).** On the WPILib 2027 beta, on 2026-12-23,
+the unit tests and the template's full sim check, replay check and health check pass. Manta and Orion are not
+ported yet, and the REV, PathPlanner, PhotonVision and navX code is not compiled ([page 31](31-wpilib-2027.md)).
 
 ## What the sim cannot prove
 

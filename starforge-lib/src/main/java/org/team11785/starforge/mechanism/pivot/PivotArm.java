@@ -1,6 +1,7 @@
 package org.team11785.starforge.mechanism.pivot;
 
 import org.littletonrobotics.junction.Logger;
+import org.team11785.starforge.mechanism.TravelLog;
 import org.team11785.starforge.mechanism.config.MotionConstraints;
 import org.team11785.starforge.mechanism.config.MotionSwitchable;
 import org.team11785.starforge.mechanism.enable.DriverStationEnableState;
@@ -36,8 +37,7 @@ public class PivotArm extends SubsystemBase
   private final PositionSeed seed;
   private final PivotIOInputsAutoLogged inputs = new PivotIOInputsAutoLogged();
   private final String goalKey;
-  private final String travelMinimumKey;
-  private final String travelMaximumKey;
+  private final TravelLog travelLog;
   private final String atGoalKey;
   private final String poseKey;
   private double goalRadians = NO_GOAL;
@@ -83,8 +83,7 @@ public class PivotArm extends SubsystemBase
     poses = new PivotPoses(mount, visualization);
     holdOnEnable = new HoldOnEnable(enableState);
     goalKey = config.name() + "/GoalRadians";
-    travelMinimumKey = config.name() + "/TravelMinimum";
-    travelMaximumKey = config.name() + "/TravelMaximum";
+    travelLog = new TravelLog(config.name(), config.travel(), config.hardwareLimits());
     atGoalKey = config.name() + "/AtGoal";
     poseKey = config.name() + "/Pose";
   }
@@ -97,8 +96,7 @@ public class PivotArm extends SubsystemBase
     holdAngleOnEnable();
     applyTuning();
     poses.update(inputs.positionRadians);
-    Logger.recordOutput(travelMinimumKey, config.travel().minimum());
-    Logger.recordOutput(travelMaximumKey, config.travel().maximum());
+    travelLog.write();
     Logger.recordOutput(goalKey, goalRadians);
     Logger.recordOutput(atGoalKey, atGoal());
     Logger.recordOutput(poseKey, poses.pose());
