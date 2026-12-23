@@ -3,16 +3,17 @@ package org.team11785.starforge.mechanism.turret;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.mechanism.config.MotionConstraints;
 import org.team11785.starforge.mechanism.config.MotionSwitchable;
+import org.team11785.starforge.mechanism.config.SoftLimits;
 import org.team11785.starforge.mechanism.enable.DriverStationEnableState;
 import org.team11785.starforge.mechanism.enable.EnableState;
 import org.team11785.starforge.mechanism.enable.HoldOnEnable;
 import org.team11785.starforge.mechanism.seed.NoPositionSeed;
 import org.team11785.starforge.mechanism.seed.PositionSeed;
 import org.team11785.starforge.mechanism.seed.SeedTarget;
-import org.team11785.starforge.mechanism.steptest.StepTestable;
 import org.team11785.starforge.mechanism.tunable.MechanismTuning;
 import org.team11785.starforge.mechanism.turret.io.TurretIO;
 import org.team11785.starforge.mechanism.turret.io.TurretIOInputsAutoLogged;
+import org.team11785.starforge.mechanism.voltagetest.VoltageTestable;
 import org.wpilib.command2.SubsystemBase;
 
 /**
@@ -21,7 +22,7 @@ import org.wpilib.command2.SubsystemBase;
  * and spins. On enable it holds the angle it is at. The goal is NaN while it runs open loop or is
  * stopped.
  */
-public class Turret extends SubsystemBase implements StepTestable, MotionSwitchable, SeedTarget {
+public class Turret extends SubsystemBase implements VoltageTestable, MotionSwitchable, SeedTarget {
   private static final double NO_GOAL = Double.NaN;
   private static final double STILL = 0.0;
 
@@ -116,12 +117,14 @@ public class Turret extends SubsystemBase implements StepTestable, MotionSwitcha
     sendPlan();
   }
 
+  @Override
   public void runVoltage(double volts) {
     holdOnEnable.commanded();
     clearGoal();
     io.runVoltage(volts);
   }
 
+  @Override
   public void stop() {
     holdOnEnable.commanded();
     clearGoal();
@@ -206,5 +209,20 @@ public class Turret extends SubsystemBase implements StepTestable, MotionSwitcha
     if (tuning.motion().changed()) {
       io.useMotion(tuning.motion().motion());
     }
+  }
+
+  @Override
+  public double testPosition() {
+    return inputs.positionRadians;
+  }
+
+  @Override
+  public double testVelocity() {
+    return inputs.velocityRadiansPerSecond;
+  }
+
+  @Override
+  public SoftLimits testTravel() {
+    return config.cableWrap();
   }
 }

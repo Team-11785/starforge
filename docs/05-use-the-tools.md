@@ -40,7 +40,16 @@ logged on change only or for part of the match.
 ## starforge fit
 
 Fits `V = kS·sign(v) + kV·v + kA·a (+ kG, or kG·cos θ for an arm)` by least squares.
-Acceleration comes from a Savitzky-Golay derivative (`--derivative savgol`, the default).
+
+For a Starforge mechanism that ran `MechanismVoltageTest` ([page 4](04-tune-a-mechanism.md#4-measure-the-feedforward)),
+the name is enough: `starforge fit match.wpilogxz --mechanism Elevator --gravity elevator`.
+
+**Where the acceleration comes from.** With a position and a velocity key, the fit averages over 8 loops:
+the mean velocity is the position change over the time, the mean acceleration is the velocity change over the
+time, and the formula above holds for those averages exactly. With only one of the two it needs a
+Savitzky-Golay derivative (`--derivative savgol`, the default), which smooths over several loops. A light
+elevator gets to speed in less than one loop, so smoothing hides its kA: on the template's sim the smoothed
+fit said 0.0013 and the exact one 0.049, which is right.
 
 ```bash
 starforge fit shooter.wpilog --voltage Shooter/AppliedVolts \
@@ -76,6 +85,7 @@ How to read it:
 | --- | --- |
 | Arm | `--gravity arm --angle Arm/PositionRad` (radians, 0 = horizontal) |
 | Elevator | `--gravity elevator` |
+| Any mechanism that logs both | give `--position` as well as `--velocity`: kA gets much better |
 | Only position logged | `--position KEY` instead of `--velocity` (it is differentiated) |
 | Part of the log | `--window 5:25` (repeatable, either side may be empty) |
 

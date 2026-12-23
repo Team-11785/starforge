@@ -136,6 +136,12 @@ Logged by any `StepTestable` mechanism under `<Name>/StepTest/` (`MeasureStepRes
 | `<Name>/StepTest/Overshoot` | at the end | mechanism units |
 | `<Name>/StepTest/Pass` | at the end | bool |
 
+## Voltage test (`RunVoltagePass`)
+
+| Key | When | Meaning |
+| --- | --- | --- |
+| `<Name>/VoltageTest/Pass` | when a pass starts and ends | `RampForward`, `RampReverse`, `StepForward`, `StepReverse` or `None`; `starforge fit --mechanism` cuts the log with it |
+
 ## Loop timing
 
 Each `TimedStage` is recorded by `AdvantageKitStageRecorder` under its own `logKey()` in

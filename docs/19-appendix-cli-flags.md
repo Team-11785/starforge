@@ -17,12 +17,13 @@ on bad input (including a bad pattern).
 
 | Flag | Default | Meaning |
 | --- | --- | --- |
-| `--voltage KEY` | required | applied volts key |
-| `--velocity KEY` | none | velocity key; if absent, `--position` is differentiated |
+| `--mechanism NAME` | none | a Starforge mechanism: finds its voltage, velocity and position keys, and uses only the time its `MechanismVoltageTest` was pushing (or `--window`) |
+| `--voltage KEY` | required without `--mechanism` | applied volts key |
+| `--velocity KEY` | none | velocity key; if absent, `--position` is differentiated; with both, nothing is differentiated and kA is exact |
 | `--position KEY` | none | position key (also the arm angle when `--angle` is absent) |
 | `--angle KEY` | none | arm angle in radians, 0 = horizontal |
 | `--gravity {none,elevator,arm}` | `none` | gravity term: none, constant kG, or kG·cos θ |
-| `--derivative {savgol,central}` | `savgol` | how acceleration is computed (Savitzky-Golay: half window 3, order 2) |
+| `--derivative {savgol,central}` | `savgol` | how acceleration is computed when only one of velocity and position is given (Savitzky-Golay: half window 3, order 2) |
 | `--window START:END` | whole log | time range in s; repeatable; either side may be empty |
 | `--min-velocity V` | 2% of max | drop slower samples |
 | `--min-voltage V` | 0.01 | drop samples with smaller \|volts\| (disabled robot) |

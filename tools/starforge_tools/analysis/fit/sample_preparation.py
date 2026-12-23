@@ -1,6 +1,8 @@
 import numpy as np
 
+from starforge_tools.analysis.fit.exact_intervals import exact_intervals, has_position_and_velocity
 from starforge_tools.analysis.fit.fit_error import FitError
+from starforge_tools.analysis.fit.fit_intervals import ONE_LOOP, FitIntervals
 from starforge_tools.analysis.fit.fit_samples import FitSamples
 from starforge_tools.analysis.fit.fit_settings import DEFAULT_MIN_VELOCITY_FRACTION, VOLTAGE_AT_INTERVAL_END
 from starforge_tools.analysis.resampling import common_grid, held_values_at
@@ -80,17 +82,43 @@ def resolved_min_velocity(velocity, candidate_mask, settings):
     return DEFAULT_MIN_VELOCITY_FRACTION * float(candidates.max()) if candidates.size else 0.0
 
 
-def rejection_masks(interval_times_s, voltage, velocity, acceleration, angle, reach_samples, settings):
+def grid_intervals(signals, settings):
+    """One interval per loop on an even time grid, with a smoothed derivative."""
+    grid_s, period_s = common_grid(signals.present(), settings.period_s)
+    velocity, acceleration, reach_samples = interval_motion(signals, grid_s, period_s, settings)
+    return FitIntervals(
+        starts_s=grid_s[:-1],
+        ends_s=grid_s[:-1] + period_s,
+        voltage=interval_voltage(signals.voltage, grid_s, settings),
+        velocity=velocity,
+        slowest=np.abs(velocity),
+        acceleration=acceleration,
+        angle_rad=interval_angle(signals, grid_s, settings),
+        reach_samples=reach_samples,
+    )
+
+
+def inside_windows(intervals, windows):
+    """A stretch of several loops must lie inside its window whole: before a voltage test the motor
+    controller was changing the voltage within each loop, which the log does not show."""
+    if intervals.loops_shared == ONE_LOOP or not windows:
+        return inside_any_window(intervals.middles_s, windows)
+    return np.logical_or.reduce(
+        [window.contains(intervals.starts_s) & window.contains(intervals.ends_s) for window in windows])
+
+
+def rejection_masks(intervals, settings):
     """Ordered reasons to drop a sample; each sample is counted under the first reason it fails."""
+    velocity = intervals.velocity
     masks = {
-        REJECTED_NOT_FINITE: finite_mask(voltage, velocity, acceleration, angle),
-        REJECTED_OUTSIDE_WINDOWS: inside_any_window(interval_times_s, settings.windows),
-        REJECTED_IDLE_VOLTAGE: np.abs(voltage) >= settings.min_abs_voltage,
-        REJECTED_NEAR_REVERSAL: away_from_reversals(velocity, reach_samples),
+        REJECTED_NOT_FINITE: finite_mask(intervals.voltage, velocity, intervals.acceleration, intervals.angle_rad),
+        REJECTED_OUTSIDE_WINDOWS: inside_windows(intervals, settings.windows),
+        REJECTED_IDLE_VOLTAGE: np.abs(intervals.voltage) >= settings.min_abs_voltage,
+        REJECTED_NEAR_REVERSAL: away_from_reversals(velocity, intervals.reach_samples),
     }
     candidates = np.logical_and.reduce(list(masks.values()))
     min_velocity = resolved_min_velocity(velocity, candidates, settings)
-    masks[REJECTED_SLOW] = np.abs(velocity) >= min_velocity
+    masks[REJECTED_SLOW] = intervals.slowest >= min_velocity
     return masks, min_velocity
 
 
@@ -104,26 +132,23 @@ def rejection_counts(masks):
 
 
 def prepare_fit_samples(signals, settings):
-    """Puts every signal on one uniform grid, differentiates, then drops unusable samples.
+    """Cuts the log into intervals and drops the unusable ones.
 
     Voltage is held for a whole loop (zero-order hold), so each interval between samples is
     paired with the voltage that drove it and with its mean velocity and acceleration. Pairing
     voltage with motion at the same sample instead lags by half a loop and biases kS and kA.
     """
-    grid_s, period_s = common_grid(signals.present(), settings.period_s)
-    voltage = interval_voltage(signals.voltage, grid_s, settings)
-    velocity, acceleration, reach_samples = interval_motion(signals, grid_s, period_s, settings)
-    angle = interval_angle(signals, grid_s, settings)
-    interval_times_s = grid_s[:-1] + period_s / 2
-    masks, min_velocity = rejection_masks(interval_times_s, voltage, velocity, acceleration, angle,
-                                          reach_samples, settings)
+    cut = exact_intervals if has_position_and_velocity(signals) else grid_intervals
+    intervals = cut(signals, settings)
+    masks, min_velocity = rejection_masks(intervals, settings)
     rejections, keep = rejection_counts(masks)
     return FitSamples(
-        times_s=interval_times_s[keep],
-        voltage=voltage[keep],
-        velocity=velocity[keep],
-        acceleration=acceleration[keep],
-        angle_rad=None if angle is None else angle[keep],
+        times_s=intervals.middles_s[keep],
+        voltage=intervals.voltage[keep],
+        velocity=intervals.velocity[keep],
+        acceleration=intervals.acceleration[keep],
+        angle_rad=None if intervals.angle_rad is None else intervals.angle_rad[keep],
         rejections=rejections,
         min_velocity=min_velocity,
+        loops_shared=intervals.loops_shared,
     )

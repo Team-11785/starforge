@@ -1,19 +1,21 @@
 package org.team11785.starforge.mechanism.roller;
 
 import org.littletonrobotics.junction.Logger;
+import org.team11785.starforge.mechanism.config.SoftLimits;
 import org.team11785.starforge.mechanism.enable.DriverStationEnableState;
 import org.team11785.starforge.mechanism.enable.EnableState;
 import org.team11785.starforge.mechanism.enable.HoldOnEnable;
 import org.team11785.starforge.mechanism.roller.io.RollerIO;
 import org.team11785.starforge.mechanism.roller.io.RollerIOInputsAutoLogged;
-import org.team11785.starforge.mechanism.steptest.StepTestable;
 import org.team11785.starforge.mechanism.tunable.TunableGains;
+import org.team11785.starforge.mechanism.voltagetest.VoltageTestable;
 import org.wpilib.command2.SubsystemBase;
 
 /**
  * A roller that knows whether it holds a game piece. On enable it stops until a command runs it.
  */
-public class Roller extends SubsystemBase implements StepTestable {
+public class Roller extends SubsystemBase implements VoltageTestable {
+  private static final double NO_POSITION = 0.0;
   private static final double STILL = 0.0;
 
   private final RollerIO io;
@@ -67,6 +69,7 @@ public class Roller extends SubsystemBase implements StepTestable {
     Logger.recordOutput(runningKey, running);
   }
 
+  @Override
   public void runVoltage(double volts) {
     holdOnEnable.commanded();
     running = volts != STILL;
@@ -79,6 +82,7 @@ public class Roller extends SubsystemBase implements StepTestable {
     io.runVelocity(radiansPerSecond);
   }
 
+  @Override
   public void stop() {
     holdOnEnable.commanded();
     running = false;
@@ -110,5 +114,20 @@ public class Roller extends SubsystemBase implements StepTestable {
   @Override
   public double measuredStepValue() {
     return velocityRadiansPerSecond();
+  }
+
+  @Override
+  public double testPosition() {
+    return NO_POSITION;
+  }
+
+  @Override
+  public double testVelocity() {
+    return inputs.velocityRadiansPerSecond;
+  }
+
+  @Override
+  public SoftLimits testTravel() {
+    return SoftLimits.UNLIMITED;
   }
 }

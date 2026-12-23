@@ -4,6 +4,7 @@ import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.mechanism.TravelLog;
 import org.team11785.starforge.mechanism.config.MotionConstraints;
 import org.team11785.starforge.mechanism.config.MotionSwitchable;
+import org.team11785.starforge.mechanism.config.SoftLimits;
 import org.team11785.starforge.mechanism.elevator.io.ElevatorIO;
 import org.team11785.starforge.mechanism.elevator.io.ElevatorIOInputsAutoLogged;
 import org.team11785.starforge.mechanism.enable.DriverStationEnableState;
@@ -14,8 +15,8 @@ import org.team11785.starforge.mechanism.mount.MechanismMount;
 import org.team11785.starforge.mechanism.seed.NoPositionSeed;
 import org.team11785.starforge.mechanism.seed.PositionSeed;
 import org.team11785.starforge.mechanism.seed.SeedTarget;
-import org.team11785.starforge.mechanism.steptest.StepTestable;
 import org.team11785.starforge.mechanism.tunable.MechanismTuning;
+import org.team11785.starforge.mechanism.voltagetest.VoltageTestable;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.geometry.Pose3d;
 
@@ -25,7 +26,7 @@ import org.wpilib.math.geometry.Pose3d;
  * it is at until a command gives it a goal. The goal is NaN while it runs open loop or is stopped.
  */
 public class Elevator extends SubsystemBase
-    implements MechanismMount, StepTestable, Homeable, MotionSwitchable, SeedTarget {
+    implements MechanismMount, VoltageTestable, Homeable, MotionSwitchable, SeedTarget {
   private static final double NO_GOAL = Double.NaN;
 
   private final ElevatorConfig config;
@@ -107,6 +108,7 @@ public class Elevator extends SubsystemBase
     io.runToHeight(goalMeters);
   }
 
+  @Override
   public void runVoltage(double volts) {
     holdOnEnable.commanded();
     goalMeters = NO_GOAL;
@@ -213,5 +215,20 @@ public class Elevator extends SubsystemBase
   @Override
   public void reseed(double position) {
     resetHeight(position);
+  }
+
+  @Override
+  public double testPosition() {
+    return inputs.positionMeters;
+  }
+
+  @Override
+  public double testVelocity() {
+    return inputs.velocityMetersPerSecond;
+  }
+
+  @Override
+  public SoftLimits testTravel() {
+    return config.travel();
   }
 }

@@ -4,6 +4,7 @@ import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.mechanism.TravelLog;
 import org.team11785.starforge.mechanism.config.MotionConstraints;
 import org.team11785.starforge.mechanism.config.MotionSwitchable;
+import org.team11785.starforge.mechanism.config.SoftLimits;
 import org.team11785.starforge.mechanism.enable.DriverStationEnableState;
 import org.team11785.starforge.mechanism.enable.EnableState;
 import org.team11785.starforge.mechanism.enable.HoldOnEnable;
@@ -14,8 +15,8 @@ import org.team11785.starforge.mechanism.pivot.io.PivotIOInputsAutoLogged;
 import org.team11785.starforge.mechanism.seed.NoPositionSeed;
 import org.team11785.starforge.mechanism.seed.PositionSeed;
 import org.team11785.starforge.mechanism.seed.SeedTarget;
-import org.team11785.starforge.mechanism.steptest.StepTestable;
 import org.team11785.starforge.mechanism.tunable.MechanismTuning;
+import org.team11785.starforge.mechanism.voltagetest.VoltageTestable;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.geometry.Pose3d;
 
@@ -26,7 +27,7 @@ import org.wpilib.math.geometry.Pose3d;
  * stopped.
  */
 public class PivotArm extends SubsystemBase
-    implements MechanismMount, StepTestable, Homeable, MotionSwitchable, SeedTarget {
+    implements MechanismMount, VoltageTestable, Homeable, MotionSwitchable, SeedTarget {
   private static final double NO_GOAL = Double.NaN;
 
   private final PivotConfig config;
@@ -109,6 +110,7 @@ public class PivotArm extends SubsystemBase
     io.runToAngle(goalRadians);
   }
 
+  @Override
   public void runVoltage(double volts) {
     holdOnEnable.commanded();
     goalRadians = NO_GOAL;
@@ -210,5 +212,20 @@ public class PivotArm extends SubsystemBase
   @Override
   public void reseed(double position) {
     resetAngle(position);
+  }
+
+  @Override
+  public double testPosition() {
+    return inputs.positionRadians;
+  }
+
+  @Override
+  public double testVelocity() {
+    return inputs.velocityRadiansPerSecond;
+  }
+
+  @Override
+  public SoftLimits testTravel() {
+    return config.travel();
   }
 }

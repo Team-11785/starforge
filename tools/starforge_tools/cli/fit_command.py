@@ -20,6 +20,7 @@ from starforge_tools.analysis.motors.plant_estimation import estimate_plant
 from starforge_tools.analysis.time_window import TimeWindow
 from starforge_tools.cli.command import Command
 from starforge_tools.cli.json_output import write_json
+from starforge_tools.cli.mechanism_signals import mechanism_signals
 from starforge_tools.cli.number_text import number_text
 from starforge_tools.cli.plain_table_renderer import PlainTableRenderer
 from starforge_tools.io.log_series import load_optional_series, load_series
@@ -30,8 +31,11 @@ DEFAULT_MOTOR_COUNT = 1
 
 def add_key_arguments(parser):
     parser.add_argument("log", help=".wpilog file")
-    parser.add_argument("--voltage", required=True, help="applied volts key, e.g. Drive/Module0/DriveAppliedVolts")
-    parser.add_argument("--velocity", help="velocity key; differentiated from --position when absent")
+    parser.add_argument("--mechanism", metavar="NAME",
+                        help="a Starforge mechanism, e.g. Elevator: finds its keys and its MechanismVoltageTest")
+    parser.add_argument("--voltage", help="applied volts key, e.g. Drive/Module0/DriveAppliedVolts")
+    parser.add_argument("--velocity", help="velocity key; differentiated from --position when absent. With both, the fit "
+                                           "needs no smoothing and kA is right even for a fast mechanism")
     parser.add_argument("--position", help="position key (and arm angle when --angle is absent)")
     parser.add_argument("--angle", help="arm angle key in radians, 0 = horizontal")
 
@@ -58,11 +62,28 @@ def add_plant_arguments(parser):
     parser.add_argument("--json", metavar="PATH", help="write the result as JSON ('-' for stdout)")
 
 
+def fill_from_mechanism(log, args):
+    """Sets the keys and windows a mechanism's name implies; keys given by hand win."""
+    if args.mechanism is None:
+        if args.voltage is None:
+            raise ValueError("give --mechanism or --voltage")
+        return
+    signals = mechanism_signals(log, args.mechanism, given_windows(args))
+    args.voltage = args.voltage or signals.voltage
+    args.velocity = args.velocity or signals.velocity
+    args.position = args.position or signals.position
+    args.windows = signals.windows
+
+
+def given_windows(args):
+    return tuple(TimeWindow.parse(text) for text in args.window)
+
+
 def fit_settings_from(args):
     return FitSettings(
         gravity=gravity_model_named(args.gravity),
         derivative=derivative_estimator_named(args.derivative),
-        windows=tuple(TimeWindow.parse(text) for text in args.window),
+        windows=args.windows,
         min_velocity=args.min_velocity,
         min_abs_voltage=args.min_voltage,
         period_s=args.period,
@@ -139,8 +160,11 @@ class FitCommand(Command):
         add_plant_arguments(parser)
 
     def run(self, args):
+        log = read_wpilog(args.log)
+        args.windows = given_windows(args)
+        fill_from_mechanism(log, args)
         settings = fit_settings_from(args)
-        samples = prepare_fit_samples(fit_signals_from(read_wpilog(args.log), args), settings)
+        samples = prepare_fit_samples(fit_signals_from(log, args), settings)
         result = fit_feedforward(samples, settings)
         plant = plant_estimate_from(args, result)
         print("\n".join([gains_table(result), "", *quality_lines(result), *warning_lines(result), *plant_lines(plant)]))

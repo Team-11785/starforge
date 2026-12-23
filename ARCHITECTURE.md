@@ -105,7 +105,8 @@ org.team11785.starforge
 │   ├── command          MoveToHeight, MoveToAngle, RunRollerUntilPiece, RunRollerAtVolts,
 │   │                    EjectUntilClear, SpinUpFlywheel, HomeToHardStop, RunHoming,
 │   │                    UseMotionConstraints
-│   └── steptest         MechanismStepTest = HoldStepStart + MeasureStepResponse (PASS/FAIL)
+│   ├── steptest         MechanismStepTest = HoldStepStart + MeasureStepResponse (PASS/FAIL)
+│   └── voltagetest      MechanismVoltageTest = MoveToTestStart + RunVoltagePass; strategy: VoltageShape
 ├── motion               allocation-free profiles: TrapezoidMotion, ExponentialMotion, ProfileState
 ├── sensor               Systemcore and CAN sensors that are not a motor's encoder
 │   ├── SensorRefreshGroup       every sensor refreshed once at the top of robotPeriodic
@@ -304,7 +305,7 @@ starforge_tools
 │   ├── resampling, time_window, statistics
 │   ├── derivatives              strategy: DerivativeEstimator (SavitzkyGolay, CentralDifference)
 │   ├── gravity                  strategy: GravityModel (NoGravity, ElevatorGravity, ArmGravity)
-│   ├── fit                      sample_preparation → feedforward_fitter (least squares)
+│   ├── fit                      sample_preparation (exact_intervals, or a derivative on a grid) → feedforward_fitter
 │   ├── motors                   DcMotor catalog, MotorDrive, plant_estimation (kA → inertia)
 │   ├── superstructure           edge_timeline: visited path and time per edge
 │   ├── cad                      JointTreeBuilder (rigid links, revolute/slider joints), MechanismExtractor;

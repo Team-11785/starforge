@@ -404,3 +404,16 @@ replaces them.
 - **Why:** no path library has a WPILib 2027 release, and an auto that only drives straight lines is slow.
   The generator is already in WPILib and the limits already exist, so the new part is small.
 - **Consequences:** no editor and no replanning around obstacles. PathPlanner stays the choice once it is out.
+
+## D30. Feedforward is fitted from averages, not from a smoothed acceleration
+
+- **Date:** 2026-12-23
+- **Decision:** when a log has position and velocity, `starforge fit` averages the motor equation over 8 loops
+  at the robot's own loop times. `MechanismVoltageTest` makes such logs for any mechanism.
+- **Why:** averaged over any stretch of time the equation is exact, so nothing has to be differentiated or
+  smoothed. A smoothed acceleration misses a mechanism that gets to speed within a loop or two, and reported a
+  kA 38 times too small with a small error bar. Eight loops divide the sensor noise; more gained little in tests
+  with noise. An even time grid was tried and dropped: loops run a little early or late, and a held value then
+  sometimes puts two loops of motion into one step.
+- **Consequences:** a stretch with a standstill in it is thrown away, since friction at rest is not kS. Logs with
+  only one of the two signals still use the derivative.

@@ -186,6 +186,8 @@ it holds.
 | I want to... | Go to |
 | --- | --- |
 | Run a PASS/FAIL step test on a mechanism | `mechanism/steptest/MechanismStepTest.java`, `StepTestCriteria.java` |
+| Measure a mechanism's feedforward | `mechanism/voltagetest/MechanismVoltageTest.java`, `VoltagePass.java`; fitted by `tools/starforge_tools/analysis/fit/exact_intervals.py` |
+| Make a new mechanism voltage-testable | `mechanism/voltagetest/VoltageTestable.java` |
 | Make a new mechanism step-testable | `mechanism/steptest/StepTestable.java` |
 | Change how a step is graded | `tuning/StepResponseTracker.java`, `StepResponse.java`, `LinearError.java`, `WrappedDegreesError.java` |
 | Correct the wheel radius | `tuning/WheelRadiusCorrection.java`, `SpinWheelRadius.java`, `DistanceFromStart.java` |

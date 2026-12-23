@@ -365,6 +365,16 @@ replay reads the logged values).
 | `holdSeconds` | s holding the start value |
 | `measureSeconds` | s measuring after the step |
 
+### `VoltageTestSettings` (`mechanism/voltagetest/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `rampVoltsPerSecond` | V/s, slow enough to cross the travel in a few seconds |
+| `stepVolts` | V, the jump that shows kA |
+| `endMargin` | mechanism units, how far from each end passes start and stop |
+| `brakingSeconds` | s, how long the mechanism carries on when told to stop |
+| `maxPassSeconds` | s, the end of a pass that has no travel to run out of |
+
 ### Vision
 
 `PoseObservation(timestampSeconds, pose, ambiguity, tagCount, averageTagDistanceMeters, type)`:

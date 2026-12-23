@@ -2,7 +2,9 @@ import numpy as np
 
 from starforge_tools.analysis.fit.feedforward_fit_result import FeedforwardFitResult
 from starforge_tools.analysis.fit.fit_error import FitError
+from starforge_tools.analysis.fit.fit_intervals import ONE_LOOP
 
+EXACT_MOTION = "none (position and velocity)"
 STATIC_GAIN = "kS"
 VELOCITY_GAIN = "kV"
 ACCELERATION_GAIN = "kA"
@@ -29,10 +31,11 @@ def r_squared_of(voltage, residuals):
     return 1.0 - float(np.sum(residuals**2)) / total if total > 0 else 0.0
 
 
-def standard_errors_of(matrix, residuals):
-    """Ordinary least-squares standard errors: sqrt(diag(σ²·(XᵀX)⁻¹))."""
+def standard_errors_of(matrix, residuals, loops_shared):
+    """Ordinary least-squares standard errors: sqrt(diag(σ²·(XᵀX)⁻¹)), with σ² raised because samples
+    that span the same loops do not count as separate evidence."""
     degrees_of_freedom = matrix.shape[0] - matrix.shape[1]
-    noise_variance = float(np.sum(residuals**2)) / degrees_of_freedom
+    noise_variance = loops_shared * float(np.sum(residuals**2)) / degrees_of_freedom
     covariance = noise_variance * np.linalg.pinv(matrix.T @ matrix)
     return np.sqrt(np.clip(np.diag(covariance), 0.0, None))
 
@@ -46,7 +49,7 @@ def fit_feedforward(samples, settings):
     residuals = samples.voltage - matrix @ gains
     return FeedforwardFitResult(
         gains=dict(zip(names, map(float, gains))),
-        standard_errors=dict(zip(names, map(float, standard_errors_of(matrix, residuals)))),
+        standard_errors=dict(zip(names, map(float, standard_errors_of(matrix, residuals, samples.loops_shared)))),
         r_squared=r_squared_of(samples.voltage, residuals),
         residual_rms_volts=float(np.sqrt(np.mean(residuals**2))),
         residual_max_abs_volts=float(np.max(np.abs(residuals))),
@@ -54,6 +57,6 @@ def fit_feedforward(samples, settings):
         rejections=samples.rejections,
         min_velocity=samples.min_velocity,
         gravity=settings.gravity.name,
-        derivative=settings.derivative.name,
+        derivative=settings.derivative.name if samples.loops_shared == ONE_LOOP else EXACT_MOTION,
         voltage_sample=settings.voltage_sample,
     )

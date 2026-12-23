@@ -7,7 +7,7 @@ next change made things better or worse.
 flowchart LR
   M[1. Model gains<br/>FeedforwardFromModel] --> S[2. Step test in sim<br/>MechanismStepTest]
   S --> R[3. Step test on the robot]
-  R --> Y[4. SysId run<br/>robot side]
+  R --> Y[4. MechanismVoltageTest<br/>robot side]
   Y --> F[5. starforge fit]
   F --> B[6. starforge saveback]
   B --> T[7. starforge track<br/>over match logs]
@@ -88,29 +88,52 @@ the loop it happens; replay reads the logged values. Copy the final numbers into
 Same command, same criteria. Compare with sim. A big difference means the model (mass, reduction,
 center of mass) or friction is wrong.
 
-## 4. SysId run
+## 4. Measure the feedforward
 
-Starforge has no SysId helper yet. Use WPILib's `SysIdRoutine` in the robot project, driving the
-mechanism with `elevator.runVoltage(volts)`. AdvantageKit already logs what the fit needs:
-`Elevator/AppliedVolts` and `Elevator/VelocityMetersPerSecond` (the generated
-`ElevatorIOInputsAutoLogged` writes the field names capitalized).
+`MechanismVoltageTest` pushes the mechanism with known voltages and lets the log say what it did. It ramps up
+slowly (which shows kS, kG and kV), then jumps to a fixed voltage (which shows kA), each way. Every library
+mechanism works with it:
 
-!!! warning "Soft limits still apply"
-    `runVoltage` goes through the Talon soft limits (`TalonFXConfigFactory.java:95`) and, in sim,
-    `SoftLimits.limitVolts` (`mechanism/config/SoftLimits.java:13`). Keep the SysId runs short so
-    the elevator does not stop at a limit in the middle of a test.
+```java
+private static final double RAMP_VOLTS_PER_SECOND = 0.5;
+private static final double STEP_VOLTS = 3.0;
+private static final double END_MARGIN_METERS = 0.1;
+private static final double BRAKING_SECONDS = 0.1;
+private static final double MAX_PASS_SECONDS = 8.0;
+
+controller.start().whileTrue(
+    new MechanismVoltageTest(
+        elevator,
+        new VoltageTestSettings(
+            RAMP_VOLTS_PER_SECOND,
+            STEP_VOLTS,
+            END_MARGIN_METERS,
+            BRAKING_SECONDS,
+            MAX_PASS_SECONDS)));
+```
+
+Each push ends before the mechanism reaches an end of its travel: once its speed would carry it into the margin
+within `BRAKING_SECONDS`. The template has it as the auto **Tuning T5: Mechanism Feedforward**.
+
+!!! warning "First time on a real mechanism"
+    Check the soft limits with the motors off, start with a step of 1 or 2 V and a wide margin, and keep a
+    hand on disable. Letting go of the button stops the push; an elevator then sinks slowly. Pass
+    `TestDirection.FORWARD` as the last argument for a flywheel that must not turn backwards.
 
 ## 5. Fit the gains
 
 ```bash
-starforge fit sysid.wpilog --voltage Elevator/AppliedVolts \
-    --velocity Elevator/VelocityMetersPerSecond --gravity elevator \
+starforge fit practice.wpilogxz --mechanism Elevator --gravity elevator \
     --motor krakenx60foc --gear-ratio 3.822 --motor-count 2 --radius 0.0254 \
     --json elevator_fit.json
 ```
 
-It prints kS, kV, kA and kG with standard errors, R² and residuals, and compares kV with the motor
-curve. Details: [page 5](05-use-the-tools.md#starforge-fit).
+`--mechanism` finds the voltage, velocity and position keys and uses only the time the test was pushing. The
+fit prints kS, kV, kA and kG with standard errors, R² and residuals, and compares kV with the motor curve.
+Details: [page 5](05-use-the-tools.md#starforge-fit).
+
+In the template's sim, whose elevator has 0.25 V of friction and 15 % more mass than its model, the fit gives
+kS 0.250 V and a kA within a few percent of the real one.
 
 ## 6. Save the gains into Java
 
