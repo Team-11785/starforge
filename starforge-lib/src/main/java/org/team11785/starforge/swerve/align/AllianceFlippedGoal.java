@@ -1,8 +1,8 @@
 package org.team11785.starforge.swerve.align;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import org.team11785.starforge.field.AllianceSource;
 import org.team11785.starforge.field.FieldSymmetry;
+import org.wpilib.math.geometry.Pose2d;
 
 /**
  * Goals written once for the blue alliance and used on both. On red the robot's pose is flipped

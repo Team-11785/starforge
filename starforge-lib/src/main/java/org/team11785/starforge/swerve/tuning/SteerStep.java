@@ -1,8 +1,5 @@
 package org.team11785.starforge.swerve.tuning;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj2.command.Command;
 import java.util.Locale;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.diagnostics.MicrosecondClock;
@@ -10,6 +7,9 @@ import org.team11785.starforge.diagnostics.ReplayedClock;
 import org.team11785.starforge.swerve.Drive;
 import org.team11785.starforge.tuning.StepResponse;
 import org.team11785.starforge.tuning.StepResponseTracker;
+import org.wpilib.command2.Command;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.system.Timer;
 
 /**
  * Commands every module from one angle to another and measures each module's response, using the

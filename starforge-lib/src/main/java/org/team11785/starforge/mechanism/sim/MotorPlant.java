@@ -1,9 +1,9 @@
 package org.team11785.starforge.mechanism.sim;
 
-import edu.wpi.first.math.system.plant.DCMotor;
 import org.team11785.starforge.mechanism.config.Gearbox;
 import org.team11785.starforge.mechanism.config.MechanismUnits;
 import org.team11785.starforge.mechanism.config.SoftLimits;
+import org.wpilib.math.system.DCMotor;
 
 /**
  * One degree of freedom driven by DC motors, in mechanism units: the motor model, an inertia that
@@ -42,9 +42,9 @@ public class MotorPlant implements SimPlant {
       double startingPosition) {
     DCMotor motors = gearbox.combinedMotors();
     double motorRadiansPerUnit = units.motorRadiansPerUnit();
-    windingResistanceOhms = motors.rOhms;
-    effortPerAmp = motors.KtNMPerAmp * motorRadiansPerUnit;
-    backEmfVoltsPerUnitPerSecond = motorRadiansPerUnit / motors.KvRadPerSecPerVolt;
+    windingResistanceOhms = motors.R;
+    effortPerAmp = motors.Kt * motorRadiansPerUnit;
+    backEmfVoltsPerUnitPerSecond = motorRadiansPerUnit / motors.Kv;
     double effortPerVolt = effortPerAmp / windingResistanceOhms;
     coulombEffort = friction.coulombVolts() * effortPerVolt;
     viscousEffortPerUnitPerSecond = friction.viscousVoltsPerUnitPerSecond() * effortPerVolt;

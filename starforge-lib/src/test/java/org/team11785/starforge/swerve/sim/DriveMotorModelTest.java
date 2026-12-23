@@ -2,8 +2,8 @@ package org.team11785.starforge.swerve.sim;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import edu.wpi.first.math.system.plant.DCMotor;
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.system.DCMotor;
 
 class DriveMotorModelTest {
   private static final double EPSILON = 1e-9;

@@ -1,8 +1,8 @@
 package org.team11785.starforge.swerve.pathplanner;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import java.util.function.Consumer;
 import org.littletonrobotics.junction.Logger;
+import org.wpilib.math.geometry.Pose2d;
 
 /** Logs where PathPlanner wants the robot to be right now. */
 public class TargetPoseLogger implements Consumer<Pose2d> {

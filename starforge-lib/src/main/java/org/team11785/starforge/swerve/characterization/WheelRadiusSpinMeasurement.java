@@ -1,12 +1,12 @@
 package org.team11785.starforge.swerve.characterization;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj2.command.Command;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import org.team11785.starforge.swerve.Drive;
 import org.team11785.starforge.tuning.SpinWheelRadius;
+import org.wpilib.command2.Command;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.util.UnitConversions;
 
 /**
  * Measures while the robot spins: adds up how far the heading turned and how far the wheels rolled.
@@ -15,7 +15,7 @@ import org.team11785.starforge.tuning.SpinWheelRadius;
 public class WheelRadiusSpinMeasurement extends Command {
   private final Drive drive;
   private double[] startWheelPositionsRadians;
-  private Rotation2d lastRotation = Rotation2d.kZero;
+  private Rotation2d lastRotation = Rotation2d.ZERO;
   private double robotTurnRadians = 0.0;
 
   public WheelRadiusSpinMeasurement(Drive drive) {
@@ -61,7 +61,7 @@ public class WheelRadiusSpinMeasurement extends Command {
         "\tWheel Radius: "
             + formatter.format(wheelRadiusMeters)
             + " meters, "
-            + formatter.format(Units.metersToInches(wheelRadiusMeters))
+            + formatter.format(UnitConversions.metersToInches(wheelRadiusMeters))
             + " inches");
   }
 }

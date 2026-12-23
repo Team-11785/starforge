@@ -28,7 +28,7 @@ import org.team11785.starforge.mechanism.pivot.PivotConfig;
  * with the starting angle at boot; with {@code PivotEncoder.sparkAbsolute} the Spark closes its
  * loop on a through-bore on its data port, which reads (-π, π]. Gravity is the Spark's kCos with a
  * radians-to-rotations ratio. A trapezoid runs as MAXMotion; an exponential profile runs on the
- * roboRIO with the cosine model feedforward as the arbitrary feedforward.
+ * Systemcore with the cosine model feedforward as the arbitrary feedforward.
  */
 public class PivotIOSpark implements PivotIO {
   private static final int ONLY_SLOT = 0;

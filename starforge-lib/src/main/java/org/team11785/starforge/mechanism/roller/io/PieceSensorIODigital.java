@@ -1,8 +1,8 @@
 package org.team11785.starforge.mechanism.roller.io;
 
-import edu.wpi.first.wpilibj.DigitalInput;
+import org.wpilib.hardware.discrete.DigitalInput;
 
-/** A beam break or limit switch on a roboRIO DIO port. */
+/** A beam break or limit switch on a Systemcore DIO port. */
 public class PieceSensorIODigital implements PieceSensorIO {
   private final DigitalInput input;
   private final boolean trippedWhenLow;

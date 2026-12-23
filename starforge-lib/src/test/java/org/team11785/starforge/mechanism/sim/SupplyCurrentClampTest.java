@@ -3,10 +3,10 @@ package org.team11785.starforge.mechanism.sim;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.wpi.first.math.system.plant.DCMotor;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.mechanism.config.CurrentLimits;
 import org.team11785.starforge.mechanism.config.Gearbox;
+import org.wpilib.math.system.DCMotor;
 
 /** 6328's supply limit: 80 A, dropping to 40 A once it has been limiting for 1.5 s. */
 class SupplyCurrentClampTest {

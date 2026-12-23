@@ -1,9 +1,9 @@
 package org.team11785.starforge.swerve.characterization;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import org.team11785.starforge.swerve.Drive;
 import org.team11785.starforge.swerve.command.PointModules;
+import org.wpilib.command2.SequentialCommandGroup;
+import org.wpilib.math.geometry.Rotation2d;
 
 /**
  * Measures the drive motors' velocity feedforward (kS, kV): points the modules straight, then ramps
@@ -14,6 +14,6 @@ public class FeedforwardCharacterization extends SequentialCommandGroup {
 
   public FeedforwardCharacterization(Drive drive) {
     addCommands(
-        new PointModules(drive, Rotation2d.kZero, ORIENT_SECONDS), new FeedforwardRamp(drive));
+        new PointModules(drive, Rotation2d.ZERO, ORIENT_SECONDS), new FeedforwardRamp(drive));
   }
 }

@@ -3,7 +3,7 @@ package org.team11785.starforge.mechanism.config;
 /**
  * Where a mechanism's motors sit on CAN.
  *
- * @param busName the CAN bus name ("rio" for the roboRIO bus, or a CANivore name)
+ * @param busName the CAN bus name ("can_s0" to "can_s4" for Systemcore's ports, or a CANivore name)
  * @param leaderId the motor that runs the closed loop
  * @param followerId the motor that copies the leader, or {@link #NO_FOLLOWER}
  * @param followerOpposesLeader whether the follower spins against the leader

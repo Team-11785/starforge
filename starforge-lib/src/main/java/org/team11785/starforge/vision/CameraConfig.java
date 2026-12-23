@@ -1,9 +1,9 @@
 package org.team11785.starforge.vision;
 
-import edu.wpi.first.math.geometry.Transform3d;
+import org.wpilib.math.geometry.Transform3d;
 
 /**
- * One AprilTag camera on the robot.
+ * One FieldTag camera on the robot.
  *
  * @param name the name set on the camera (Limelight web UI or PhotonVision UI); logs go under
  *     {@code Vision/<name>}

@@ -1,7 +1,5 @@
 package org.team11785.starforge.vision.photon;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.math.geometry.Transform3d;
 import org.photonvision.PhotonCamera;
 import org.photonvision.simulation.PhotonCameraSim;
 import org.photonvision.simulation.SimCameraProperties;
@@ -9,6 +7,8 @@ import org.photonvision.simulation.VisionSystemSim;
 import org.team11785.starforge.vision.RobotPoseSource;
 import org.team11785.starforge.vision.io.VisionIO;
 import org.team11785.starforge.vision.io.VisionIOInputs;
+import org.wpilib.fields.Field;
+import org.wpilib.math.geometry.Transform3d;
 
 /**
  * A simulated camera. PhotonVision renders the tags it would see from where the robot really is,
@@ -27,7 +27,7 @@ public class VisionIOPhotonVisionSim implements VisionIO {
   public VisionIOPhotonVisionSim(
       String cameraName,
       Transform3d robotToCamera,
-      AprilTagFieldLayout fieldLayout,
+      Field fieldLayout,
       RobotPoseSource truePose,
       SimCameraProperties properties) {
     this.truePose = truePose;
@@ -40,10 +40,7 @@ public class VisionIOPhotonVisionSim implements VisionIO {
 
   /** A Limelight 2 class camera at 960x720, which is what the Orion robots used. */
   public VisionIOPhotonVisionSim(
-      String cameraName,
-      Transform3d robotToCamera,
-      AprilTagFieldLayout fieldLayout,
-      RobotPoseSource truePose) {
+      String cameraName, Transform3d robotToCamera, Field fieldLayout, RobotPoseSource truePose) {
     this(cameraName, robotToCamera, fieldLayout, truePose, SimCameraProperties.LL2_960_720());
   }
 
@@ -55,7 +52,7 @@ public class VisionIOPhotonVisionSim implements VisionIO {
 
   /** No video streams: they cost CPU and open ports that clash when several sims run at once. */
   private static PhotonCameraSim createCameraSim(
-      PhotonCamera camera, SimCameraProperties properties, AprilTagFieldLayout fieldLayout) {
+      PhotonCamera camera, SimCameraProperties properties, Field fieldLayout) {
     PhotonCameraSim cameraSim = new PhotonCameraSim(camera, properties, fieldLayout);
     cameraSim.enableRawStream(false);
     cameraSim.enableProcessedStream(false);

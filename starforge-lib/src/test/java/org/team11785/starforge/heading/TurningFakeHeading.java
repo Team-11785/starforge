@@ -1,12 +1,12 @@
 package org.team11785.starforge.heading;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Twist2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Twist2d;
 
 /** A heading source that turns a fixed amount every sample and can be unplugged. */
 class TurningFakeHeading implements HeadingSource {
   private final Rotation2d turnPerSample;
-  private Rotation2d heading = Rotation2d.kZero;
+  private Rotation2d heading = Rotation2d.ZERO;
   private boolean connected = true;
   private int periodicCalls = 0;
 

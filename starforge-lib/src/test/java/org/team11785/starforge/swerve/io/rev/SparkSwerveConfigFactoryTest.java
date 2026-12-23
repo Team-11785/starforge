@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.wpi.first.math.geometry.Translation2d;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.hardware.rev.RecordingSparkConfigTarget;
@@ -12,6 +11,7 @@ import org.team11785.starforge.hardware.rev.SparkHardware;
 import org.team11785.starforge.hardware.rev.SparkSettings;
 import org.team11785.starforge.swerve.sim.DriveMotorModel;
 import org.team11785.starforge.swerve.tuner.DriveFeedforwardCheck;
+import org.wpilib.math.geometry.Translation2d;
 
 class SparkSwerveConfigFactoryTest {
   private static final double EPSILON = 1e-9;
@@ -113,7 +113,7 @@ class SparkSwerveConfigFactoryTest {
         true,
         SteerEncoderType.SPARK_DATA_PORT,
         true,
-        "rio",
+        "can_s0",
         4.8,
         0.1,
         0.1);

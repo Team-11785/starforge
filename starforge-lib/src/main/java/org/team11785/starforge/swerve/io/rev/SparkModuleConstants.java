@@ -1,6 +1,6 @@
 package org.team11785.starforge.swerve.io.rev;
 
-import edu.wpi.first.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Translation2d;
 
 /**
  * One module's ids and offsets.

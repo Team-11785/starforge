@@ -1,6 +1,6 @@
 package org.team11785.starforge.mechanism.steptest;
 
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
+import org.wpilib.command2.SequentialCommandGroup;
 
 /**
  * The scored step test for any mechanism: hold the start value, step, grade. Results land under

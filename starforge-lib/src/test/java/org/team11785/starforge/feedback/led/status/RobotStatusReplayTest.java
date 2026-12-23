@@ -8,9 +8,10 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * Log, then replay, for the robot-wide LEDs. In replay the roboRIO is not there: the battery reads
- * the sim's 12.0 V and no alerts are up. With the battery and alert counts logged as inputs every
- * frame matches the robot's; read directly, the low battery, brownout and error states are lost.
+ * Log, then replay, for the robot-wide LEDs. In replay the Systemcore is not there: the battery
+ * reads the sim's 12.0 V and no alerts are up. With the battery and alert counts logged as inputs
+ * every frame matches the robot's; read directly, the low battery, brownout and error states are
+ * lost.
  */
 class RobotStatusReplayTest {
   private static final double REPLAY_HOST_VOLTS = 12.0;

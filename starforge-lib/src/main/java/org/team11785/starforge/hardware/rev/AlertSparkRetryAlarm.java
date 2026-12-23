@@ -1,11 +1,11 @@
 package org.team11785.starforge.hardware.rev;
 
 import com.revrobotics.REVLibError;
-import edu.wpi.first.wpilibj.Alert;
-import edu.wpi.first.wpilibj.Alert.AlertType;
-import edu.wpi.first.wpilibj.DriverStation;
 import java.util.HashMap;
 import java.util.Map;
+import org.wpilib.driverstation.DriverStation;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 
 /**
  * Raises a WPILib error {@link Alert} naming the Spark and the failed call, and prints it to the
@@ -39,6 +39,6 @@ public class AlertSparkRetryAlarm implements SparkRetryAlarm {
   private Alert createAlert(String failedCall, REVLibError lastError) {
     String text =
         String.format(TEXT_FORMAT, deviceName, failedCall, SparkRetry.MAX_ATTEMPTS, lastError);
-    return new Alert(text, AlertType.kError);
+    return new Alert(text, Level.HIGH);
   }
 }

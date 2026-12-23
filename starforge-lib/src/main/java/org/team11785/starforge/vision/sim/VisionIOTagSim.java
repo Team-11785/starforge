@@ -1,10 +1,5 @@
 package org.team11785.starforge.vision.sim;
 
-import edu.wpi.first.apriltag.AprilTag;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform3d;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -14,6 +9,11 @@ import org.team11785.starforge.vision.RobotPoseSource;
 import org.team11785.starforge.vision.VisionClock;
 import org.team11785.starforge.vision.io.VisionIO;
 import org.team11785.starforge.vision.io.VisionIOInputs;
+import org.wpilib.fields.FieldTag;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Transform3d;
 
 /**
  * A simple simulated camera with no native code: it works out which tags of the field layout are in
@@ -28,7 +28,7 @@ public class VisionIOTagSim implements VisionIO {
 
   private final RobotPoseSource truePose;
   private final Transform3d robotToCamera;
-  private final List<AprilTag> tags;
+  private final List<FieldTag> tags;
   private final SimCameraSpec spec;
   private final TagVisibility visibility;
   private final VisionClock clock;
@@ -42,7 +42,7 @@ public class VisionIOTagSim implements VisionIO {
   public VisionIOTagSim(
       RobotPoseSource truePose,
       Transform3d robotToCamera,
-      List<AprilTag> tags,
+      List<FieldTag> tags,
       SimCameraSpec spec,
       VisionClock clock,
       Random noise) {
@@ -74,10 +74,10 @@ public class VisionIOTagSim implements VisionIO {
   private double collectVisibleTags(Pose3d cameraPose) {
     visibleIds.clear();
     double totalMeters = 0.0;
-    for (AprilTag tag : tags) {
-      if (visibility.canSee(cameraPose, tag.pose)) {
-        visibleIds.add(tag.ID);
-        totalMeters += visibility.distanceMeters(cameraPose, tag.pose);
+    for (FieldTag tag : tags) {
+      if (visibility.canSee(cameraPose, tag.getPose())) {
+        visibleIds.add(tag.getID());
+        totalMeters += visibility.distanceMeters(cameraPose, tag.getPose());
       }
     }
     return visibleIds.isEmpty() ? 0.0 : totalMeters / visibleIds.size();

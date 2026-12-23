@@ -3,15 +3,15 @@ package org.team11785.starforge.mechanism.visualization;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Translation3d;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.mechanism.elevator.ContinuousStages;
 import org.team11785.starforge.mechanism.elevator.ElevatorPoses;
 import org.team11785.starforge.mechanism.elevator.ElevatorVisualization;
 import org.team11785.starforge.mechanism.elevator.StagePickup;
 import org.team11785.starforge.mechanism.mount.FixedMount;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Translation3d;
 
 class ComponentPoseLayoutTest {
   private static final double MAST_RADIANS = Math.toRadians(82.0);
@@ -34,14 +34,14 @@ class ComponentPoseLayoutTest {
   private final ElevatorPoses elevator =
       new ElevatorPoses(
           new ElevatorVisualization(
-              Translation3d.kZero,
+              Translation3d.ZERO,
               CARRIAGE_OFFSET,
               new ContinuousStages(
                   new StagePickup(FIRST_PICKUP_OFFSET, RESTING),
                   new StagePickup(SECOND_PICKUP_OFFSET, RESTING))),
           MAST_RADIANS);
   private final FixedMount climber =
-      new FixedMount(new Pose3d(CLIMBER_X, CLIMBER_Y, CLIMBER_Z, Rotation3d.kZero));
+      new FixedMount(new Pose3d(CLIMBER_X, CLIMBER_Y, CLIMBER_Z, Rotation3d.ZERO));
 
   @Test
   void fillsTheModelOrderFromRegisteredSources() {

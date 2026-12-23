@@ -1,8 +1,8 @@
 package org.team11785.starforge.mechanism.command;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import org.team11785.starforge.mechanism.config.MotionConstraints;
 import org.team11785.starforge.mechanism.config.MotionSwitchable;
+import org.wpilib.command2.Command;
 
 /**
  * Switches a mechanism to another set of Motion Magic constraints (a slow, fast or algae profile)

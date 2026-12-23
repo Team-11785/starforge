@@ -1,6 +1,6 @@
 package org.team11785.starforge.input;
 
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import org.wpilib.command2.button.CommandXboxController;
 
 /** An Xbox controller: the left stick moves, the right stick turns. */
 public class XboxDriveInput implements DriveInput {

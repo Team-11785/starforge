@@ -1,8 +1,8 @@
 package org.team11785.starforge.feedback.led.status;
 
-import edu.wpi.first.wpilibj.Alert;
-import edu.wpi.first.wpilibj.Alert.AlertType;
 import java.util.List;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 
 /** Counts a fixed list of {@link Alert}s the robot hands in. No allocation, no NetworkTables. */
 public class RegisteredAlertCounts implements AlertCounts {
@@ -14,19 +14,19 @@ public class RegisteredAlertCounts implements AlertCounts {
 
   @Override
   public int activeErrors() {
-    return countActive(AlertType.kError);
+    return countActive(Level.HIGH);
   }
 
   @Override
   public int activeWarnings() {
-    return countActive(AlertType.kWarning);
+    return countActive(Level.MEDIUM);
   }
 
-  private int countActive(AlertType type) {
+  private int countActive(Level type) {
     int count = 0;
     for (int index = 0; index < alerts.size(); index++) {
       Alert alert = alerts.get(index);
-      if (alert.get() && alert.getType() == type) {
+      if (alert.get() && alert.getLevel() == type) {
         count++;
       }
     }

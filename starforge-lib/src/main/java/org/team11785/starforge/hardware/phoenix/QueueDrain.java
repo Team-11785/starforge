@@ -1,8 +1,8 @@
 package org.team11785.starforge.hardware.phoenix;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.util.Units;
 import java.util.Queue;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.util.UnitConversions;
 
 /**
  * Empties an odometry-thread queue into an array. Takes only the samples present when it starts, so
@@ -22,7 +22,7 @@ public final class QueueDrain {
   public static double[] rotationsToRadians(Queue<Double> rotationsQueue) {
     double[] radians = new double[rotationsQueue.size()];
     for (int i = 0; i < radians.length; i++) {
-      radians[i] = Units.rotationsToRadians(rotationsQueue.poll());
+      radians[i] = UnitConversions.rotationsToRadians(rotationsQueue.poll());
     }
     return radians;
   }

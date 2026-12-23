@@ -1,6 +1,6 @@
 package org.team11785.starforge.swerve.io;
 
-import edu.wpi.first.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation2d;
 
 /** One swerve module's motors and encoder. The default methods do nothing, which replay needs. */
 public interface ModuleIO {

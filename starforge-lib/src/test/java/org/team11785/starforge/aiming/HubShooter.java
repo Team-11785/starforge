@@ -1,7 +1,5 @@
 package org.team11785.starforge.aiming;
 
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.system.plant.DCMotor;
 import org.team11785.starforge.aiming.ballistic.BallisticShotModel;
 import org.team11785.starforge.aiming.ballistic.DragModel;
 import org.team11785.starforge.aiming.ballistic.LaunchGeometry;
@@ -16,6 +14,8 @@ import org.team11785.starforge.mechanism.config.ProfileShape;
 import org.team11785.starforge.mechanism.config.SoftLimits;
 import org.team11785.starforge.mechanism.model.FeedforwardFromModel;
 import org.team11785.starforge.mechanism.pivot.PivotConfig;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.system.DCMotor;
 
 /**
  * A made-up shooter for a 2026-style hub: a 15 cm, 215 g ball out of a 2-inch flywheel that keeps
@@ -40,7 +40,7 @@ public final class HubShooter {
   private static final double STEEP_RADIANS = Math.toRadians(70.0);
   private static final double FLAT_RADIANS = Math.toRadians(50.0);
   private static final double HOOD_FLATTEST_RADIANS = Math.toRadians(40.0);
-  private static final String BUS = "rio";
+  private static final String BUS = "can_s0";
   private static final int HOOD_ID = 31;
   private static final int ONE_MOTOR = 1;
   private static final double HOOD_REDUCTION = 50.0;

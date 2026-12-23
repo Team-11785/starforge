@@ -1,9 +1,9 @@
 package org.team11785.starforge.swerve.tuner;
 
-import edu.wpi.first.wpilibj.Alert;
-import edu.wpi.first.wpilibj.Alert.AlertType;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.swerve.sim.DriveMotorModel;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 
 /**
  * Startup sanity check of the drive feedforward: the gains the Talons will run next to what the
@@ -117,10 +117,10 @@ public class DriveFeedforwardCheck {
             ratio,
             configuredKvVoltsPerRotPerSec * ratio,
             model.expectedKvVoltsPerRotPerSec());
-    new Alert(text, AlertType.kWarning).set(true);
+    new Alert(text, Level.MEDIUM).set(true);
   }
 
   private void warnMissingKs() {
-    new Alert(String.format(MISSING_KS_TEXT, simFrictionVolts), AlertType.kWarning).set(true);
+    new Alert(String.format(MISSING_KS_TEXT, simFrictionVolts), Level.MEDIUM).set(true);
   }
 }

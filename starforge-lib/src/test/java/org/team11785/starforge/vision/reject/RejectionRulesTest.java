@@ -16,6 +16,8 @@ import org.team11785.starforge.vision.FakeYawRate;
 import org.team11785.starforge.vision.TestObservations;
 
 class RejectionRulesTest {
+  private static final double HALF_LENGTH_METERS = FIELD_LENGTH_METERS / 2.0;
+  private static final double HALF_WIDTH_METERS = FIELD_WIDTH_METERS / 2.0;
   private static final double MAX_AMBIGUITY = 0.3;
   private static final double MAX_HEIGHT_METERS = 0.75;
   private static final double MARGIN_METERS = 0.5;
@@ -57,10 +59,12 @@ class RejectionRulesTest {
     FieldBoundsRule rule =
         new FieldBoundsRule(FIELD_LENGTH_METERS, FIELD_WIDTH_METERS, MARGIN_METERS);
 
-    assertFalse(rule.rejects(TestObservations.of(-0.4, MID_Y_METERS, 0, 0, 2, 1)));
-    assertTrue(rule.rejects(TestObservations.of(-0.6, MID_Y_METERS, 0, 0, 2, 1)));
+    assertFalse(
+        rule.rejects(TestObservations.of(-HALF_LENGTH_METERS - 0.4, MID_Y_METERS, 0, 0, 2, 1)));
     assertTrue(
-        rule.rejects(TestObservations.of(MID_X_METERS, FIELD_WIDTH_METERS + 0.6, 0, 0, 2, 1)));
+        rule.rejects(TestObservations.of(-HALF_LENGTH_METERS - 0.6, MID_Y_METERS, 0, 0, 2, 1)));
+    assertTrue(
+        rule.rejects(TestObservations.of(MID_X_METERS, HALF_WIDTH_METERS + 0.6, 0, 0, 2, 1)));
   }
 
   @Test
@@ -118,7 +122,8 @@ class RejectionRulesTest {
     assertEquals(
         RejectReason.OUT_OF_FIELD,
         pipeline.firstRejection(
-            TestObservations.of(-5.0, MID_Y_METERS, 0, CLEAR_AMBIGUITY, 1, ONE_METER)));
+            TestObservations.of(
+                -FIELD_LENGTH_METERS, MID_Y_METERS, 0, CLEAR_AMBIGUITY, 1, ONE_METER)));
     assertEquals(
         RejectReason.TOO_FAR,
         pipeline.firstRejection(

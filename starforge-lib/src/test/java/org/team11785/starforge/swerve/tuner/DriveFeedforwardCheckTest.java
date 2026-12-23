@@ -3,9 +3,9 @@ package org.team11785.starforge.swerve.tuner;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.wpi.first.math.system.plant.DCMotor;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.swerve.sim.DriveMotorModel;
+import org.wpilib.math.system.DCMotor;
 
 class DriveFeedforwardCheckTest {
   private static final double SIM_FRICTION_VOLTS = 0.2;

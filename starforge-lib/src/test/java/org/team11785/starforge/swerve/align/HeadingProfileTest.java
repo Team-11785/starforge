@@ -3,8 +3,8 @@ package org.team11785.starforge.swerve.align;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.wpi.first.math.MathUtil;
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.util.MathUtil;
 
 class HeadingProfileTest {
   private static final double DT_SECONDS = 0.02;

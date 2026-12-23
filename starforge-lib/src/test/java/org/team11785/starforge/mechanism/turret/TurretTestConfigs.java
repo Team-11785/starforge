@@ -1,6 +1,5 @@
 package org.team11785.starforge.mechanism.turret;
 
-import edu.wpi.first.math.system.plant.DCMotor;
 import org.team11785.starforge.mechanism.config.CanMotorIds;
 import org.team11785.starforge.mechanism.config.CurrentLimits;
 import org.team11785.starforge.mechanism.config.Gearbox;
@@ -9,6 +8,7 @@ import org.team11785.starforge.mechanism.config.MotorGroupConfig;
 import org.team11785.starforge.mechanism.config.ProfileShape;
 import org.team11785.starforge.mechanism.config.SoftLimits;
 import org.team11785.starforge.mechanism.model.FeedforwardFromModel;
+import org.wpilib.math.system.DCMotor;
 
 /**
  * A turret like a 2022-style shooter turret: one Kraken X60 at 40:1, ±270° of cable wrap. The
@@ -18,7 +18,7 @@ public final class TurretTestConfigs {
   public static final double WRAP_RADIANS = Math.toRadians(270.0);
   public static final double TOLERANCE_RADIANS = Math.toRadians(1.0);
 
-  private static final String BUS = "rio";
+  private static final String BUS = "can_s0";
   private static final int TURRET_ID = 30;
   private static final int ONE_MOTOR = 1;
   private static final double REDUCTION = 40.0;

@@ -1,7 +1,7 @@
 package org.team11785.starforge.sensor.encoder;
 
 /**
- * A quadrature encoder on two roboRIO DIOs, decoded 4x.
+ * A quadrature encoder on two Systemcore DIOs, decoded 4x.
  *
  * @param channelA the A-phase DIO
  * @param channelB the B-phase DIO

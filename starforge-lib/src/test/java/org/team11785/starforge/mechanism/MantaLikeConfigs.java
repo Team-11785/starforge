@@ -1,7 +1,5 @@
 package org.team11785.starforge.mechanism;
 
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.util.Units;
 import org.team11785.starforge.mechanism.config.CanMotorIds;
 import org.team11785.starforge.mechanism.config.CurrentLimits;
 import org.team11785.starforge.mechanism.config.Gearbox;
@@ -14,10 +12,12 @@ import org.team11785.starforge.mechanism.flywheel.FlywheelConfig;
 import org.team11785.starforge.mechanism.model.FeedforwardFromModel;
 import org.team11785.starforge.mechanism.pivot.PivotConfig;
 import org.team11785.starforge.mechanism.roller.RollerConfig;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.util.UnitConversions;
 
 /** Mechanism configs with 6328 Manta's constants, shared by the sim tests. */
 public final class MantaLikeConfigs {
-  private static final String BUS = "rio";
+  private static final String BUS = "can_s0";
   private static final double STATOR_AMPS = 80.0;
   private static final double SUPPLY_AMPS = 60.0;
   private static final int ELEVATOR_LEADER_ID = 17;
@@ -31,9 +31,9 @@ public final class MantaLikeConfigs {
   private static final double DIRECT_DRIVE = 1.0;
 
   private static final double ELEVATOR_REDUCTION = 4.0 * (1.72 / 1.8);
-  private static final double ELEVATOR_DRUM_RADIUS_METERS = Units.inchesToMeters(1.0);
-  private static final double ELEVATOR_MASS_KG = Units.lbsToKilograms(18.0);
-  private static final double ELEVATOR_MAST_RADIANS = Units.degreesToRadians(82.0);
+  private static final double ELEVATOR_DRUM_RADIUS_METERS = UnitConversions.inchesToMeters(1.0);
+  private static final double ELEVATOR_MASS_KG = UnitConversions.lbsToKilograms(18.0);
+  private static final double ELEVATOR_MAST_RADIANS = UnitConversions.degreesToRadians(82.0);
   private static final double ELEVATOR_MAX_METERS = 1.83;
   private static final double ELEVATOR_TOLERANCE_METERS = 0.01;
   private static final double ELEVATOR_KP = 60.0;
@@ -42,16 +42,17 @@ public final class MantaLikeConfigs {
   private static final double ELEVATOR_ACCELERATION = 4.0;
 
   private static final double PIVOT_REDUCTION = (80.0 / 10.0) * (82.0 / 20.0);
-  private static final double PIVOT_MASS_KG = Units.lbsToKilograms(6.0);
-  private static final double PIVOT_LENGTH_METERS = Units.inchesToMeters(7.2);
+  private static final double PIVOT_MASS_KG = UnitConversions.lbsToKilograms(6.0);
+  private static final double PIVOT_LENGTH_METERS = UnitConversions.inchesToMeters(7.2);
   private static final double HALF = 0.5;
+
   /** A uniform arm, matching the mL²/3 inertia: center of mass halfway out, inside the arm. */
   private static final double PIVOT_CENTER_OF_MASS_METERS = HALF * PIVOT_LENGTH_METERS;
 
   private static final double ONE_THIRD = 1.0 / 3.0;
-  private static final double PIVOT_MIN_RADIANS = Units.degreesToRadians(-87.0);
-  private static final double PIVOT_MAX_RADIANS = Units.degreesToRadians(10.8);
-  private static final double PIVOT_TOLERANCE_RADIANS = Units.degreesToRadians(1.0);
+  private static final double PIVOT_MIN_RADIANS = UnitConversions.degreesToRadians(-87.0);
+  private static final double PIVOT_MAX_RADIANS = UnitConversions.degreesToRadians(10.8);
+  private static final double PIVOT_TOLERANCE_RADIANS = UnitConversions.degreesToRadians(1.0);
   private static final double PIVOT_KP = 40.0;
   private static final double PIVOT_KD = 0.5;
   private static final double PIVOT_CRUISE = 6.0;

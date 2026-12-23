@@ -1,11 +1,11 @@
 package org.team11785.starforge.superstructure;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import org.team11785.starforge.aiming.MovingShotSolution;
 import org.team11785.starforge.mechanism.pivot.PivotConfig;
 import org.team11785.starforge.mechanism.pivot.io.PivotIOInputs;
 import org.team11785.starforge.mechanism.pivot.io.PivotIOSim;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /** A simulated hood (a pivot) that follows the shot's launch angle while told to. */
 final class SimHoodShotJoint implements SuperstructureJoint, ShotFollower {
@@ -25,7 +25,7 @@ final class SimHoodShotJoint implements SuperstructureJoint, ShotFollower {
   }
 
   @Override
-  public void follow(MovingShotSolution shot, Pose2d robot, ChassisSpeeds fieldSpeeds) {
+  public void follow(MovingShotSolution shot, Pose2d robot, ChassisVelocities fieldSpeeds) {
     if (following) {
       runTo(shot.hoodRadians());
     }

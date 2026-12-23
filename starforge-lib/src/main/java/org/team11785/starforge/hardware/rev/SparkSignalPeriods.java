@@ -1,8 +1,8 @@
 package org.team11785.starforge.hardware.rev;
 
 /**
- * How often each Spark sends the status frames Starforge reads. Every frame costs CAN time on the
- * roboRIO bus, which has no CAN FD: see page 27 for the load each choice adds.
+ * How often each Spark sends the status frames Starforge reads. Sparks speak classic CAN, not CAN
+ * FD, so every frame costs time on their bus: see page 27 for the load each choice adds.
  *
  * @param outputPeriodMs status 0: applied output, bus voltage, current, temperature and limit
  *     switches (REVLib default 10 ms; followers read the leader's applied output from it)

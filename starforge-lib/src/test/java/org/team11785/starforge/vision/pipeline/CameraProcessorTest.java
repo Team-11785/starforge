@@ -58,7 +58,9 @@ class CameraProcessorTest {
 
   @Test
   void recordsRejectionsWithTheirReason() {
-    PoseObservation offField = TestObservations.of(-5.0, 4.0, 0.0, 0.0, 2, 1.0);
+    PoseObservation offField =
+        TestObservations.of(
+            -TestObservations.FIELD_LENGTH_METERS, TestObservations.MID_Y_METERS, 0.0, 0.0, 2, 1.0);
 
     processor.process(new PoseObservation[] {offField, TestObservations.clear()}, results);
 

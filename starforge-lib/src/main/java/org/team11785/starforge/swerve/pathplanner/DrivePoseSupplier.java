@@ -1,8 +1,8 @@
 package org.team11785.starforge.swerve.pathplanner;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import java.util.function.Supplier;
 import org.team11785.starforge.swerve.Drive;
+import org.wpilib.math.geometry.Pose2d;
 
 /** Gives PathPlanner the robot's odometry pose. */
 public class DrivePoseSupplier implements Supplier<Pose2d> {

@@ -1,9 +1,9 @@
 package org.team11785.starforge.aiming.adapter;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import org.team11785.starforge.aiming.ShotMeasurements;
 import org.team11785.starforge.mechanism.flywheel.Flywheel;
 import org.team11785.starforge.mechanism.pivot.PivotArm;
+import org.wpilib.math.geometry.Pose2d;
 
 /** A fixed shooter aimed by turning the drive: the robot's heading is the aim. */
 public class DriveShotMeasurements implements ShotMeasurements {

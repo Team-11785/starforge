@@ -1,6 +1,6 @@
 package org.team11785.starforge.swerve.pathplanner;
 
-import edu.wpi.first.math.system.plant.DCMotor;
+import org.wpilib.math.system.DCMotor;
 
 /**
  * The robot as PathPlanner models it, plus the path-following gains. Wheel size, gearing, top speed

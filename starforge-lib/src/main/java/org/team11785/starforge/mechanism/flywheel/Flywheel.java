@@ -1,6 +1,5 @@
 package org.team11785.starforge.mechanism.flywheel;
 
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.mechanism.enable.DriverStationEnableState;
 import org.team11785.starforge.mechanism.enable.EnableState;
@@ -9,6 +8,7 @@ import org.team11785.starforge.mechanism.flywheel.io.FlywheelIO;
 import org.team11785.starforge.mechanism.flywheel.io.FlywheelIOInputsAutoLogged;
 import org.team11785.starforge.mechanism.steptest.StepTestable;
 import org.team11785.starforge.mechanism.tunable.TunableGains;
+import org.wpilib.command2.SubsystemBase;
 
 /**
  * A flywheel held at a target speed. On enable it stops until a command spins it. Running a voltage

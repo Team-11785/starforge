@@ -7,8 +7,6 @@ import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 import com.revrobotics.spark.SparkBase;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.units.measure.Angle;
 import org.team11785.starforge.hardware.phoenix.CANcoderConfigurationAttempt;
 import org.team11785.starforge.hardware.phoenix.PhoenixRetry;
 import org.team11785.starforge.hardware.phoenix.PhoenixSignals;
@@ -16,6 +14,8 @@ import org.team11785.starforge.hardware.rev.MotorEncoderReader;
 import org.team11785.starforge.hardware.rev.SparkConfigTarget;
 import org.team11785.starforge.hardware.rev.SparkFeedbackReader;
 import org.team11785.starforge.hardware.rev.SparkRetry;
+import org.wpilib.math.util.UnitConversions;
+import org.wpilib.units.measure.Angle;
 
 /**
  * A CANcoder on the module (SDS and other non-MAXSwerve modules). A Spark cannot close its loop on
@@ -63,13 +63,13 @@ public class CANcoderSteerEncoder implements SteerAbsoluteEncoder {
   public SparkFeedbackReader steerFeedback(SparkBase steer, SparkRetry retry) {
     MotorEncoderReader reader = new MotorEncoderReader(steer.getEncoder(), retry);
     absolutePosition.waitForUpdate(BOOT_WAIT_SECONDS);
-    reader.resetPosition(Units.rotationsToRadians(absolutePosition.getValueAsDouble()));
+    reader.resetPosition(UnitConversions.rotationsToRadians(absolutePosition.getValueAsDouble()));
     return reader;
   }
 
   @Override
   public void sample() {
-    absoluteRadians = Units.rotationsToRadians(absolutePosition.getValueAsDouble());
+    absoluteRadians = UnitConversions.rotationsToRadians(absolutePosition.getValueAsDouble());
     connected = BaseStatusSignal.isAllGood(absolutePosition);
   }
 

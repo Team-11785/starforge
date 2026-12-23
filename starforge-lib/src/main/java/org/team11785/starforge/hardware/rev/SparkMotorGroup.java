@@ -8,12 +8,12 @@ import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkClosedLoopController.ArbFFUnits;
 import com.revrobotics.spark.config.SparkBaseConfig;
-import edu.wpi.first.math.filter.Debouncer;
-import edu.wpi.first.math.filter.Debouncer.DebounceType;
 import org.team11785.starforge.hardware.phoenix.HardLimitState;
 import org.team11785.starforge.hardware.phoenix.NoHardLimitState;
 import org.team11785.starforge.mechanism.config.CanMotorIds;
 import org.team11785.starforge.mechanism.config.HardwareLimits;
+import org.wpilib.math.filter.Debouncer;
+import org.wpilib.math.filter.Debouncer.DebounceType;
 
 /**
  * A leader Spark and its optional follower, the REV counterpart of {@code TalonFXMotorGroup}:
@@ -35,7 +35,7 @@ public class SparkMotorGroup implements SparkSetpointSink {
   private final SparkFollowerMotor follower;
   private final SoftLimitBypass softLimitBypass;
   private final Debouncer connectedDebounce =
-      new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.kFalling);
+      new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.FALLING);
   private double position = 0.0;
   private double velocity = 0.0;
   private double appliedOutput = 0.0;

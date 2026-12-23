@@ -2,12 +2,12 @@ package org.team11785.starforge.simulation.gamepiece;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 class LaunchKinematicsTest {
   private static final double EPSILON = 1e-9;
@@ -16,10 +16,10 @@ class LaunchKinematicsTest {
   private static final double EXIT_HEIGHT_METERS = 0.3;
   private static final double THIRTY_DEGREES = Math.toRadians(30.0);
   private static final double SPIN_RAD_PER_SEC = 2.0;
-  private static final ChassisSpeeds STANDING = new ChassisSpeeds();
+  private static final ChassisVelocities STANDING = new ChassisVelocities();
 
   /** At (1, 2) facing +Y (90°). */
-  private static final Pose2d ROBOT = new Pose2d(1.0, 2.0, Rotation2d.kCCW_90deg);
+  private static final Pose2d ROBOT = new Pose2d(1.0, 2.0, Rotation2d.CCW_90DEG);
 
   /** Half a meter ahead of the robot center, 30° above the horizon. */
   private static final Pose3d EXIT_UP_30 =
@@ -49,8 +49,8 @@ class LaunchKinematicsTest {
 
   @Test
   void robotMotionAndSpinAddToThePiece() {
-    ChassisSpeeds movingAndSpinning = new ChassisSpeeds(1.0, 0.0, SPIN_RAD_PER_SEC);
-    Pose3d levelExit = new Pose3d(EXIT_FORWARD_METERS, 0.0, EXIT_HEIGHT_METERS, Rotation3d.kZero);
+    ChassisVelocities movingAndSpinning = new ChassisVelocities(1.0, 0.0, SPIN_RAD_PER_SEC);
+    Pose3d levelExit = new Pose3d(EXIT_FORWARD_METERS, 0.0, EXIT_HEIGHT_METERS, Rotation3d.ZERO);
 
     ProjectileStart start = LaunchKinematics.start(ROBOT, movingAndSpinning, levelExit, 0.0);
 
@@ -62,7 +62,7 @@ class LaunchKinematicsTest {
   @Test
   void sidewaysExitLaunchesSideways() {
     Pose3d leftExit = new Pose3d(0.0, 0.0, 0.0, new Rotation3d(0.0, 0.0, Math.PI / 2.0));
-    Pose2d facingX = new Pose2d(0.0, 0.0, Rotation2d.kZero);
+    Pose2d facingX = new Pose2d(0.0, 0.0, Rotation2d.ZERO);
 
     ProjectileStart start = LaunchKinematics.start(facingX, STANDING, leftExit, EXIT_SPEED);
 

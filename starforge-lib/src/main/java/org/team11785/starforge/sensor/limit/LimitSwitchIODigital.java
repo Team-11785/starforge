@@ -1,8 +1,8 @@
 package org.team11785.starforge.sensor.limit;
 
-import edu.wpi.first.wpilibj.DigitalInput;
+import org.wpilib.hardware.discrete.DigitalInput;
 
-/** A limit switch or hall-effect sensor on a roboRIO DIO, normally open or normally closed. */
+/** A limit switch or hall-effect sensor on a Systemcore DIO, normally open or normally closed. */
 public class LimitSwitchIODigital implements LimitSwitchIO {
   private final DigitalInput input;
   private final LimitSwitchReading reading;

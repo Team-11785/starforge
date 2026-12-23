@@ -1,7 +1,5 @@
 package org.team11785.starforge.mechanism.pivot;
 
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.mechanism.config.MotionConstraints;
 import org.team11785.starforge.mechanism.config.MotionSwitchable;
@@ -17,6 +15,8 @@ import org.team11785.starforge.mechanism.seed.PositionSeed;
 import org.team11785.starforge.mechanism.seed.SeedTarget;
 import org.team11785.starforge.mechanism.steptest.StepTestable;
 import org.team11785.starforge.mechanism.tunable.MechanismTuning;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.math.geometry.Pose3d;
 
 /**
  * A pivot driven to angles within its soft limits. Its pose follows whatever it is mounted on, so a

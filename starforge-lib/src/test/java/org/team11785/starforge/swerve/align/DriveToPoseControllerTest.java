@@ -3,11 +3,11 @@ package org.team11785.starforge.swerve.align;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.util.MathUtil;
 
 class DriveToPoseControllerTest {
   private static final double DT_SECONDS = 0.02;
@@ -16,7 +16,7 @@ class DriveToPoseControllerTest {
   private static final double MAX_SECONDS = 4.0;
   private static final double MAX_OVERSHOOT_METERS = 0.03;
   private static final double FIRST_STEP_SPEED_TOLERANCE = 0.15;
-  private static final Pose2d START = new Pose2d(2.0, 2.0, Rotation2d.kZero);
+  private static final Pose2d START = new Pose2d(2.0, 2.0, Rotation2d.ZERO);
   private static final Pose2d GOAL = new Pose2d(5.0, 4.0, Rotation2d.fromDegrees(120.0));
 
   private final DriveToPoseController controller =
@@ -27,7 +27,7 @@ class DriveToPoseControllerTest {
 
   @Test
   void convergesWithinToleranceAndTimeWithoutOvershoot() {
-    ClosedLoopRun run = runFrom(START, new ChassisSpeeds());
+    ClosedLoopRun run = runFrom(START, new ChassisVelocities());
 
     assertTrue(run.atGoal, "not at goal after " + MAX_SECONDS + " s");
     assertTrue(run.seconds < MAX_SECONDS);
@@ -42,15 +42,15 @@ class DriveToPoseControllerTest {
 
   @Test
   void picksUpTheDriversSpeedWithoutAJerk() {
-    ChassisSpeeds driverSpeed = new ChassisSpeeds(2.0, 0.0, 0.0);
+    ChassisVelocities driverSpeed = new ChassisVelocities(2.0, 0.0, 0.0);
     controller.reset(START, driverSpeed, GOAL);
     Pose2d oneLoopLater =
         new Pose2d(
-            START.getX() + driverSpeed.vxMetersPerSecond * DT_SECONDS,
-            START.getY() + driverSpeed.vyMetersPerSecond * DT_SECONDS,
+            START.getX() + driverSpeed.vx * DT_SECONDS,
+            START.getY() + driverSpeed.vy * DT_SECONDS,
             START.getRotation());
 
-    ChassisSpeeds first = controller.calculate(oneLoopLater, DT_SECONDS);
+    ChassisVelocities first = controller.calculate(oneLoopLater, DT_SECONDS);
 
     double towardGoal = speedToward(first, START, GOAL);
     double driverTowardGoal = speedToward(driverSpeed, START, GOAL);
@@ -59,7 +59,7 @@ class DriveToPoseControllerTest {
 
   @Test
   void convergesWhenStartingAtSpeed() {
-    ClosedLoopRun run = runFrom(START, new ChassisSpeeds(2.5, -1.0, 1.0));
+    ClosedLoopRun run = runFrom(START, new ChassisVelocities(2.5, -1.0, 1.0));
 
     assertTrue(run.atGoal);
     assertTrue(run.overshootMeters <= MAX_OVERSHOOT_METERS, "overshoot " + run.overshootMeters);
@@ -69,11 +69,11 @@ class DriveToPoseControllerTest {
   void turnsTheShortWayAcrossPi() {
     Pose2d start = new Pose2d(1.0, 1.0, Rotation2d.fromDegrees(170.0));
     Pose2d goal = new Pose2d(1.0, 1.0, Rotation2d.fromDegrees(-170.0));
-    controller.reset(start, new ChassisSpeeds(), goal);
+    controller.reset(start, new ChassisVelocities(), goal);
 
-    ChassisSpeeds first = controller.calculate(start, DT_SECONDS);
+    ChassisVelocities first = controller.calculate(start, DT_SECONDS);
 
-    assertTrue(first.omegaRadiansPerSecond > 0.0);
+    assertTrue(first.omega > 0.0);
     assertEquals(Math.toRadians(20.0), controller.headingErrorRadians(), 1e-9);
   }
 
@@ -84,18 +84,19 @@ class DriveToPoseControllerTest {
         new DriveToPoseController(
             AlignGains.defaults(), AlignTolerance.defaults(), new FixedAlignConstraints(slow));
     HolonomicPlant plant =
-        new HolonomicPlant(START, new ChassisSpeeds(), PLANT_LAG_SECONDS, PLANT_MAX_ACCELERATION);
-    slowController.reset(START, new ChassisSpeeds(), GOAL);
+        new HolonomicPlant(
+            START, new ChassisVelocities(), PLANT_LAG_SECONDS, PLANT_MAX_ACCELERATION);
+    slowController.reset(START, new ChassisVelocities(), GOAL);
     double fastest = 0.0;
     for (int i = 0; i < 100; i++) {
-      ChassisSpeeds command = slowController.calculate(plant.pose(), DT_SECONDS);
-      fastest = Math.max(fastest, Math.hypot(command.vxMetersPerSecond, command.vyMetersPerSecond));
+      ChassisVelocities command = slowController.calculate(plant.pose(), DT_SECONDS);
+      fastest = Math.max(fastest, Math.hypot(command.vx, command.vy));
       plant.step(command, DT_SECONDS);
     }
     assertTrue(fastest <= slow.maxLinearVelocityMetersPerSec() * 1.1, "fastest " + fastest);
   }
 
-  private ClosedLoopRun runFrom(Pose2d start, ChassisSpeeds startSpeed) {
+  private ClosedLoopRun runFrom(Pose2d start, ChassisVelocities startSpeed) {
     HolonomicPlant plant =
         new HolonomicPlant(start, startSpeed, PLANT_LAG_SECONDS, PLANT_MAX_ACCELERATION);
     controller.reset(start, startSpeed, GOAL);
@@ -117,16 +118,16 @@ class DriveToPoseControllerTest {
     return run;
   }
 
-  private static double speedToward(ChassisSpeeds speeds, Pose2d from, Pose2d to) {
+  private static double speedToward(ChassisVelocities speeds, Pose2d from, Pose2d to) {
     double dx = to.getX() - from.getX();
     double dy = to.getY() - from.getY();
     double length = Math.hypot(dx, dy);
-    return (speeds.vxMetersPerSecond * dx + speeds.vyMetersPerSecond * dy) / length;
+    return (speeds.vx * dx + speeds.vy * dy) / length;
   }
 
   @Test
   void headingErrorIsWrapped() {
-    controller.reset(START, new ChassisSpeeds(), GOAL);
+    controller.reset(START, new ChassisVelocities(), GOAL);
     controller.calculate(START, DT_SECONDS);
 
     assertEquals(

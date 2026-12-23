@@ -1,6 +1,6 @@
 package org.team11785.starforge.swerve.align;
 
-import edu.wpi.first.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose2d;
 
 /** Always the same pose. */
 public class FixedGoal implements AlignGoal {

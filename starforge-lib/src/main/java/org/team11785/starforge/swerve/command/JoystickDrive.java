@@ -1,13 +1,12 @@
 package org.team11785.starforge.swerve.command;
 
-import edu.wpi.first.math.filter.SlewRateLimiter;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj2.command.Command;
-import org.team11785.starforge.field.AllianceFlip;
+import org.team11785.starforge.field.DriverPerspective;
 import org.team11785.starforge.input.DriveInput;
 import org.team11785.starforge.input.ShapedDriveInput;
 import org.team11785.starforge.swerve.Drive;
+import org.wpilib.command2.Command;
+import org.wpilib.math.filter.SlewRateLimiter;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
  * Field-relative driving from any {@link DriveInput}, such as {@code XboxDriveInput}.
@@ -20,6 +19,7 @@ public class JoystickDrive extends Command {
   private static final double ROTATION_SLEW_PER_SEC = 3.0;
 
   private final Drive drive;
+  private final DriverPerspective perspective = DriverPerspective.ofDriverStation();
   private final DriveInput input;
   private final SlewRateLimiter forwardLimiter = new SlewRateLimiter(TRANSLATION_SLEW_PER_SEC);
   private final SlewRateLimiter leftLimiter = new SlewRateLimiter(TRANSLATION_SLEW_PER_SEC);
@@ -44,24 +44,17 @@ public class JoystickDrive extends Command {
     double left = leftLimiter.calculate(input.left());
     double counterClockwise = rotationLimiter.calculate(input.counterClockwise());
 
-    ChassisSpeeds fieldSpeeds =
-        new ChassisSpeeds(
+    ChassisVelocities fieldSpeeds =
+        new ChassisVelocities(
             forward * drive.getMaxLinearSpeedMetersPerSec(),
             left * drive.getMaxLinearSpeedMetersPerSec(),
             counterClockwise * drive.getMaxAngularSpeedRadPerSec());
-    drive.runVelocity(ChassisSpeeds.fromFieldRelativeSpeeds(fieldSpeeds, driverForward()));
+    drive.runVelocity(
+        fieldSpeeds.toRobotRelative(perspective.headingSeenByDriver(drive.getRotation())));
   }
 
   @Override
   public boolean isFinished() {
     return false;
-  }
-
-  /** The robot heading measured from the driver's "forward", which flips on the red alliance. */
-  private Rotation2d driverForward() {
-    if (AllianceFlip.isRedAlliance()) {
-      return drive.getRotation().plus(Rotation2d.k180deg);
-    }
-    return drive.getRotation();
   }
 }

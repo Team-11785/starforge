@@ -1,10 +1,5 @@
 package org.team11785.starforge.superstructure;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import org.team11785.starforge.aiming.HubShooter;
 import org.team11785.starforge.aiming.ShootOnTheMove;
 import org.team11785.starforge.aiming.ShotAimer;
@@ -19,6 +14,11 @@ import org.team11785.starforge.mechanism.turret.TurretTestConfigs;
 import org.team11785.starforge.mechanism.turret.io.TurretIOSim;
 import org.team11785.starforge.simulation.gamepiece.LaunchKinematics;
 import org.team11785.starforge.simulation.gamepiece.ProjectileStart;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Translation3d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
  * The page 28 example: a turret, a hood and a flywheel in one superstructure with two states. STOW
@@ -91,14 +91,14 @@ final class TurretShooterSuperstructure {
           new RecordingAlarms());
 
   private Pose2d robot;
-  private ChassisSpeeds fieldSpeeds = new ChassisSpeeds();
+  private ChassisVelocities fieldSpeeds = new ChassisVelocities();
   private double nowSeconds = 0.0;
 
   TurretShooterSuperstructure(Pose2d start) {
     robot = start;
   }
 
-  void drive(ChassisSpeeds newFieldSpeeds) {
+  void drive(ChassisVelocities newFieldSpeeds) {
     fieldSpeeds = newFieldSpeeds;
   }
 
@@ -138,10 +138,8 @@ final class TurretShooterSuperstructure {
   private void moveRobot() {
     robot =
         new Pose2d(
-            robot.getX() + fieldSpeeds.vxMetersPerSecond * LOOP_SECONDS,
-            robot.getY() + fieldSpeeds.vyMetersPerSecond * LOOP_SECONDS,
-            robot
-                .getRotation()
-                .plus(new Rotation2d(fieldSpeeds.omegaRadiansPerSecond * LOOP_SECONDS)));
+            robot.getX() + fieldSpeeds.vx * LOOP_SECONDS,
+            robot.getY() + fieldSpeeds.vy * LOOP_SECONDS,
+            robot.getRotation().plus(new Rotation2d(fieldSpeeds.omega * LOOP_SECONDS)));
   }
 }

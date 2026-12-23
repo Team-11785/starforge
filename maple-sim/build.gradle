@@ -1,0 +1,40 @@
+plugins {
+    id "java-library"
+    id "maven-publish"
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+    withSourcesJar()
+}
+
+dependencies {
+    [
+        "wpimath",
+        "wpiutil",
+        "wpiunits",
+        "ntcore",
+        "hal",
+        "wpilibj",
+        "telemetry",
+        "tunables"
+    ].each { module ->
+        compileOnly "org.wpilib.$module:$module-java:$wpilibVersion"
+    }
+    compileOnly "us.hebi.quickbuf:quickbuf-runtime:$quickbufVersion"
+    api "org.dyn4j:dyn4j:$dyn4jVersion"
+}
+
+publishing {
+    publications {
+        mapleSim(MavenPublication) {
+            artifactId = "starforge-maple-sim"
+            from components.java
+            pom {
+                name = "maple-sim for WPILib 2027"
+                description = "Season-free maple-sim core (Iron Maple, MIT) ported to WPILib 2027 for Starforge."
+            }
+        }
+    }
+}

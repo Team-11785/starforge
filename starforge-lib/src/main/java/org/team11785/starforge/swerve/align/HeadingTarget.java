@@ -1,6 +1,6 @@
 package org.team11785.starforge.swerve.align;
 
-import edu.wpi.first.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose2d;
 
 /** Which way the robot should face, worked out from where it is. */
 public interface HeadingTarget {

@@ -2,8 +2,8 @@ package org.team11785.starforge.mechanism.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import edu.wpi.first.math.system.plant.DCMotor;
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.system.DCMotor;
 
 class MechanismUnitsTest {
   private static final double REDUCTION = 4.0;

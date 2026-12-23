@@ -1,8 +1,8 @@
 package org.team11785.starforge.operator;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import java.util.List;
 import java.util.Locale;
+import org.wpilib.math.geometry.Pose2d;
 
 /**
  * Writes a {@link TargetGrid} as the JSON the operator app reads (format {@value #FORMAT}, page 26

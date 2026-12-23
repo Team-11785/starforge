@@ -3,10 +3,10 @@ package org.team11785.starforge.heading;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import edu.wpi.first.math.geometry.Twist2d;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.geometry.Twist2d;
 
 class HeadingChainTest {
   private static final double PRIMARY_DEGREES_PER_SAMPLE = 1.0;

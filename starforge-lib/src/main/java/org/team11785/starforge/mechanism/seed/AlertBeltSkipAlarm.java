@@ -1,8 +1,8 @@
 package org.team11785.starforge.mechanism.seed;
 
-import edu.wpi.first.wpilibj.Alert;
-import edu.wpi.first.wpilibj.Alert.AlertType;
-import edu.wpi.first.wpilibj.DriverStation;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 
 /**
  * Raises a WPILib error {@link Alert} for the drive team and the pit: a belt or chain skipped, so
@@ -17,13 +17,13 @@ public class AlertBeltSkipAlarm implements BeltSkipAlarm {
   private final Alert alert;
 
   public AlertBeltSkipAlarm(String mechanismName) {
-    alert = new Alert(String.format(TEXT_FORMAT, mechanismName), AlertType.kError);
+    alert = new Alert(String.format(TEXT_FORMAT, mechanismName), Level.HIGH);
   }
 
   @Override
   public void raise(double disagreement) {
     alert.set(true);
-    DriverStation.reportWarning(
+    DriverStationErrors.reportWarning(
         String.format(DETAIL_FORMAT, alert.getText(), disagreement), NO_STACK_TRACE);
   }
 }

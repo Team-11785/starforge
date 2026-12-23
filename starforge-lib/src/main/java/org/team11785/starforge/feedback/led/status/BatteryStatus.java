@@ -4,8 +4,8 @@ import org.team11785.starforge.feedback.FeedbackRequest;
 import org.team11785.starforge.feedback.FeedbackSource;
 
 /**
- * Brownout (held for a while, since the roboRIO flag lasts only milliseconds) and low battery. Low
- * battery is judged only while disabled, since under load every battery sags below a resting
+ * Brownout (held for a while, since the Systemcore flag lasts only milliseconds) and low battery.
+ * Low battery is judged only while disabled, since under load every battery sags below a resting
  * threshold, and only after {@link #LOW_CONFIRM_LOOPS} loops in a row below it, so one stale
  * reading (the sim's 12.0 V before the battery model runs) does not flash it.
  */

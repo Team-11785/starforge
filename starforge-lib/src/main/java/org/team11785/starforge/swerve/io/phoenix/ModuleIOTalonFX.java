@@ -28,22 +28,23 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.ClosedLoopOutputType;
-import edu.wpi.first.math.filter.Debouncer;
-import edu.wpi.first.math.filter.Debouncer.DebounceType;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Temperature;
-import edu.wpi.first.units.measure.Voltage;
 import java.util.Queue;
+import org.team11785.starforge.hardware.phoenix.CANcoderConfigurationAttempt;
 import org.team11785.starforge.hardware.phoenix.PhoenixContext;
 import org.team11785.starforge.hardware.phoenix.PhoenixRetry;
 import org.team11785.starforge.hardware.phoenix.QueueDrain;
 import org.team11785.starforge.swerve.io.ModuleIO;
 import org.team11785.starforge.swerve.io.ModuleIOInputs;
 import org.team11785.starforge.swerve.steer.SteerExpoConstants;
+import org.wpilib.math.filter.Debouncer;
+import org.wpilib.math.filter.Debouncer.DebounceType;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.util.UnitConversions;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Temperature;
+import org.wpilib.units.measure.Voltage;
 
 /**
  * A module with a Talon FX drive motor, a Talon FX steer motor and a CANcoder, configured from the
@@ -53,6 +54,7 @@ import org.team11785.starforge.swerve.steer.SteerExpoConstants;
 public class ModuleIOTalonFX implements ModuleIO {
   private static final double DISCONNECT_DEBOUNCE_SECONDS = 0.5;
   private static final String DRIVE_KIND = "Drive Talon FX";
+  private static final String ENCODER_KIND = "Steer CANcoder";
   private static final String STEER_KIND = "Steer Talon FX";
   private static final String UNSUPPORTED_FEEDBACK =
       "ModuleIOTalonFX supports RemoteCANcoder, FusedCANcoder and SyncCANcoder steer feedback only.";
@@ -108,7 +110,7 @@ public class ModuleIOTalonFX implements ModuleIO {
 
     configureDriveMotor(canBus.getName());
     configureTurnMotor(canBus.getName());
-    configureCancoder();
+    configureCancoder(canBus.getName());
 
     timestampQueue = phoenix.odometryThread().makeTimestampQueue();
     drivePosition = driveTalon.getPosition();
@@ -159,7 +161,7 @@ public class ModuleIOTalonFX implements ModuleIO {
 
   @Override
   public void setDriveVelocity(double velocityRadPerSec) {
-    double velocityRotPerSec = Units.radiansToRotations(velocityRadPerSec);
+    double velocityRotPerSec = UnitConversions.radiansToRotations(velocityRadPerSec);
     if (constants.DriveMotorClosedLoopOutput == ClosedLoopOutputType.TorqueCurrentFOC) {
       driveTalon.setControl(velocityTorqueCurrentRequest.withVelocity(velocityRotPerSec));
     } else {
@@ -221,14 +223,15 @@ public class ModuleIOTalonFX implements ModuleIO {
     };
   }
 
-  private void configureCancoder() {
+  private void configureCancoder(String busName) {
     CANcoderConfiguration cancoderConfig = constants.EncoderInitialConfigs;
     cancoderConfig.MagnetSensor.MagnetOffset = constants.EncoderOffset;
     cancoderConfig.MagnetSensor.SensorDirection =
         constants.EncoderInverted
             ? SensorDirectionValue.Clockwise_Positive
             : SensorDirectionValue.CounterClockwise_Positive;
-    cancoder.getConfigurator().apply(cancoderConfig);
+    PhoenixRetry.forDevice(ENCODER_KIND, constants.EncoderId, busName)
+        .applyConfiguration(new CANcoderConfigurationAttempt(cancoder, cancoderConfig));
   }
 
   private void setSignalRates(PhoenixContext phoenix) {
@@ -265,8 +268,9 @@ public class ModuleIOTalonFX implements ModuleIO {
     boolean driveOk =
         BaseStatusSignal.isAllGood(drivePosition, driveVelocity, driveAppliedVolts, driveCurrent);
     inputs.driveConnected = driveConnectedDebounce.calculate(driveOk);
-    inputs.drivePositionRad = Units.rotationsToRadians(drivePosition.getValueAsDouble());
-    inputs.driveVelocityRadPerSec = Units.rotationsToRadians(driveVelocity.getValueAsDouble());
+    inputs.drivePositionRad = UnitConversions.rotationsToRadians(drivePosition.getValueAsDouble());
+    inputs.driveVelocityRadPerSec =
+        UnitConversions.rotationsToRadians(driveVelocity.getValueAsDouble());
     inputs.driveAppliedVolts = driveAppliedVolts.getValueAsDouble();
     inputs.driveCurrentAmps = driveCurrent.getValueAsDouble();
     inputs.driveTempCelsius = driveTemp.getValueAsDouble();
@@ -280,7 +284,8 @@ public class ModuleIOTalonFX implements ModuleIO {
     inputs.turnEncoderConnected = turnEncoderConnectedDebounce.calculate(turnEncoderOk);
     inputs.turnAbsolutePosition = Rotation2d.fromRotations(turnAbsolutePosition.getValueAsDouble());
     inputs.turnPosition = Rotation2d.fromRotations(turnPosition.getValueAsDouble());
-    inputs.turnVelocityRadPerSec = Units.rotationsToRadians(turnVelocity.getValueAsDouble());
+    inputs.turnVelocityRadPerSec =
+        UnitConversions.rotationsToRadians(turnVelocity.getValueAsDouble());
     inputs.turnAppliedVolts = turnAppliedVolts.getValueAsDouble();
     inputs.turnCurrentAmps = turnCurrent.getValueAsDouble();
     inputs.turnTempCelsius = turnTemp.getValueAsDouble();
@@ -293,6 +298,6 @@ public class ModuleIOTalonFX implements ModuleIO {
   }
 
   private static Debouncer disconnectDebouncer() {
-    return new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.kFalling);
+    return new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.FALLING);
   }
 }

@@ -1,11 +1,11 @@
 package org.team11785.starforge.heading;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Twist2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Twist2d;
 
 /** A heading source the test controls directly. */
 class FakeHeading implements HeadingSource {
-  Rotation2d heading = Rotation2d.kZero;
+  Rotation2d heading = Rotation2d.ZERO;
   boolean connected = true;
 
   @Override

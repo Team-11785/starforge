@@ -3,11 +3,11 @@ package org.team11785.starforge.mechanism.sim;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.wpi.first.math.system.plant.DCMotor;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.mechanism.config.Gearbox;
 import org.team11785.starforge.mechanism.config.MechanismUnits;
 import org.team11785.starforge.mechanism.config.SoftLimits;
+import org.wpilib.math.system.DCMotor;
 
 class MotorPlantTest {
   private static final double DT = 0.001;

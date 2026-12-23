@@ -6,8 +6,9 @@ package org.team11785.starforge.swerve.steer;
  * <p>Phoenix builds its exponential profile from these as the voltage model {@code V = kV·v +
  * kA·a}: with the supply voltage as the limit, the profile's top speed is {@code V / kV} and its
  * acceleration limit at rest is {@code V / kA}. That is exactly WPILib's {@code
- * ExponentialProfile.Constraints.fromCharacteristics(maxVolts, kV, kA)}. The separate cruise-
- * velocity cap is not modeled; the Talon IOs set it to the same speed the kV model already allows.
+ * ExponentialProfile.Constraints.fromCharacteristics(maxVolts, kV, kA)}. The separate
+ * cruise-velocity cap is not modeled; the Talon IOs set it to the same speed the kV model already
+ * allows.
  *
  * @param kvVoltSecondsPerRadian volts per rad/s
  * @param kaVoltSecondsSquaredPerRadian volts per rad/s²

@@ -11,10 +11,10 @@ import org.team11785.starforge.mechanism.pivot.io.PivotIOInputs;
 import org.team11785.starforge.mechanism.seed.ExternalPositionSource;
 
 /**
- * A pivot whose position loop runs on the roboRIO from a roboRIO-wired sensor, driving any pivot IO
- * (Talon FX or sim) in voltage mode. It runs at the loop rate (50 Hz), so expect softer gains and
- * slower settling than Motion Magic. Reported position is the external sensor's; velocity is the
- * motor's. Pair it with seed and check so the Talon's own soft limits stay right.
+ * A pivot whose position loop runs on the Systemcore from a Systemcore-wired sensor, driving any
+ * pivot IO (Talon FX or sim) in voltage mode. It runs at the loop rate (50 Hz), so expect softer
+ * gains and slower settling than Motion Magic. Reported position is the external sensor's; velocity
+ * is the motor's. Pair it with seed and check so the Talon's own soft limits stay right.
  */
 public class PivotIORioControl implements PivotIO {
   private final PivotIO motor;

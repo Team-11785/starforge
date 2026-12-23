@@ -1,14 +1,14 @@
 package org.team11785.starforge.superstructure;
 
-import edu.wpi.first.wpilibj.Alert;
-import edu.wpi.first.wpilibj.Alert.AlertType;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 
 /** Shows superstructure faults as WPILib error {@link Alert}s on the dashboard. */
 public class AlertSuperstructureAlarms implements SuperstructureAlarms {
   private static final String NO_TEXT = "";
 
-  private final Alert edgeAlert = new Alert(NO_TEXT, AlertType.kError);
-  private final Alert homingAlert = new Alert(NO_TEXT, AlertType.kError);
+  private final Alert edgeAlert = new Alert(NO_TEXT, Level.HIGH);
+  private final Alert homingAlert = new Alert(NO_TEXT, Level.HIGH);
 
   @Override
   public void edgeTimedOut(String text) {

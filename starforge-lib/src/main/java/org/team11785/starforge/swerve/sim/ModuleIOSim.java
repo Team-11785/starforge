@@ -1,17 +1,17 @@
 package org.team11785.starforge.swerve.sim;
 
-import static edu.wpi.first.units.Units.Amps;
-import static edu.wpi.first.units.Units.Radians;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.Volts;
+import static org.wpilib.units.Units.Amps;
+import static org.wpilib.units.Units.Radians;
+import static org.wpilib.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.Volts;
 
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.units.measure.Angle;
 import org.ironmaple.simulation.drivesims.SwerveModuleSimulation;
 import org.team11785.starforge.swerve.io.ModuleIO;
 import org.team11785.starforge.swerve.io.ModuleIOInputs;
 import org.team11785.starforge.swerve.steer.SteerControlSpec;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.units.measure.Angle;
 
 /**
  * One maple-sim swerve module. The drive PID runs here at the loop rate and the steer loop on every
@@ -111,7 +111,7 @@ public class ModuleIOSim implements ModuleIO {
     inputs.turnEncoderConnected = true;
     inputs.turnAbsolutePosition = module.getSteerAbsoluteFacing();
     inputs.turnPosition = module.getSteerAbsoluteFacing();
-    inputs.turnVelocityRadPerSec = module.getSteerAbsoluteEncoderSpeed().in(RadiansPerSecond);
+    inputs.turnVelocityRadPerSec = module.getSteerAbsoluteEncoderVelocity().in(RadiansPerSecond);
     inputs.turnAppliedVolts = turnController.takeLoopAverageVolts();
     inputs.turnCurrentAmps = Math.abs(module.getSteerMotorStatorCurrent().in(Amps));
   }
@@ -124,7 +124,7 @@ public class ModuleIOSim implements ModuleIO {
   }
 
   private double wheelVelocityRadPerSec() {
-    return module.getDriveWheelFinalSpeed().in(RadiansPerSecond);
+    return module.getDriveWheelFinalVelocity().in(RadiansPerSecond);
   }
 
   private static double[] toRadians(Angle[] angles) {

@@ -1,6 +1,6 @@
 package org.team11785.starforge.swerve.sim;
 
-import edu.wpi.first.math.system.plant.DCMotor;
+import org.wpilib.math.system.DCMotor;
 
 /**
  * One steer motor driving its module through the steer gearbox, described from the module
@@ -30,10 +30,7 @@ public class SteerMotorModel {
    * @return inertia in kg·m² about the steering axis, the rotor's share included
    */
   public double inertiaFromKa(double kaVoltsPerRotPerSecSq) {
-    return kaVoltsPerRotPerSecSq
-        * motor.KtNMPerAmp
-        * gearRatio
-        / (motor.rOhms * RADIANS_PER_ROTATION);
+    return kaVoltsPerRotPerSecSq * motor.Kt * gearRatio / (motor.R * RADIANS_PER_ROTATION);
   }
 
   /**
@@ -52,6 +49,6 @@ public class SteerMotorModel {
    * @return volts per mechanism rot/s
    */
   public double expectedKvVoltsPerRotPerSec() {
-    return gearRatio * RADIANS_PER_ROTATION / motor.KvRadPerSecPerVolt;
+    return gearRatio * RADIANS_PER_ROTATION / motor.Kv;
   }
 }

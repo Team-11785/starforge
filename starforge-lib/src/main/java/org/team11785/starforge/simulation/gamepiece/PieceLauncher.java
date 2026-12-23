@@ -1,8 +1,8 @@
 package org.team11785.starforge.simulation.gamepiece;
 
-import edu.wpi.first.math.geometry.Pose3d;
 import org.ironmaple.simulation.SimulatedArena;
 import org.ironmaple.simulation.drivesims.AbstractDriveTrainSimulation;
+import org.wpilib.math.geometry.Pose3d;
 
 /**
  * Ejects a held piece as a maple-sim projectile from a mechanism's exit pose, at an exit speed. The
@@ -41,7 +41,7 @@ public class PieceLauncher {
     ProjectileStart start =
         LaunchKinematics.start(
             drivetrain.getSimulatedDriveTrainPose(),
-            drivetrain.getDriveTrainSimulatedChassisSpeedsFieldRelative(),
+            drivetrain.getDriveTrainSimulatedChassisVelocitiesFieldRelative(),
             exitPoseOnRobot,
             exitSpeedMetersPerSec);
     arena.addGamePieceProjectile(projectiles.create(start));

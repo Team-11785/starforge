@@ -3,9 +3,6 @@ package org.team11785.starforge.operator.chargedup;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.field.FakeAlliance;
@@ -27,6 +24,9 @@ import org.team11785.starforge.swerve.align.AlignGains;
 import org.team11785.starforge.swerve.align.AlignTolerance;
 import org.team11785.starforge.swerve.align.DriveToPoseController;
 import org.team11785.starforge.swerve.align.FixedAlignConstraints;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
  * A red 2023 robot in the middle of the field. A scripted operator picks the high cone node in
@@ -38,7 +38,7 @@ class ChargedUpOperatorSimTest {
   private static final int MAX_LOOPS = 400;
   private static final double POSITION_TOLERANCE_METERS = 0.03;
   private static final double HEADING_TOLERANCE_DEGREES = 2.0;
-  private static final Pose2d START = new Pose2d(11.0, 3.5, Rotation2d.kZero);
+  private static final Pose2d START = new Pose2d(-2.7, 0.5, Rotation2d.PI);
   private static final String TARGET = ChargedUpGrid.targetId(2, ChargedUpGrid.HIGH_ROW);
   private static final List<ScriptedSelection> SCRIPT =
       List.of(
@@ -53,8 +53,7 @@ class ChargedUpOperatorSimTest {
           new OperatorSelectionIOSim(SCRIPT, clock),
           new OperatorSelectionIOInputs(),
           new NoInputsLog());
-  private final MirroredFieldSymmetry symmetry =
-      new MirroredFieldSymmetry(ChargedUpGrid.fieldLayout().getFieldLength());
+  private final MirroredFieldSymmetry symmetry = new MirroredFieldSymmetry();
   private final OperatorTargeting targeting =
       new OperatorTargeting(
           selection, symmetry, new FakeAlliance(true), new StatesByName(arm.graph), arm.stow);
@@ -108,22 +107,22 @@ class ChargedUpOperatorSimTest {
     selection.refresh();
     if (selection.changedThisLoop()) {
       arm.follower.request(targeting.state().state());
-      drive.reset(pose, new ChassisSpeeds(), targeting.goal().goal(pose));
+      drive.reset(pose, new ChassisVelocities(), targeting.goal().goal(pose));
       driving = true;
     }
     arm.loop();
     if (driving) {
-      ChassisSpeeds speeds = drive.calculate(pose, ChargedUpSuperstructure.LOOP_SECONDS);
+      ChassisVelocities speeds = drive.calculate(pose, ChargedUpSuperstructure.LOOP_SECONDS);
       pose = integrate(pose, speeds);
     }
     publisher.update();
   }
 
-  private static Pose2d integrate(Pose2d from, ChassisSpeeds fieldSpeeds) {
+  private static Pose2d integrate(Pose2d from, ChassisVelocities fieldSpeeds) {
     double dt = ChargedUpSuperstructure.LOOP_SECONDS;
     return new Pose2d(
-        from.getX() + fieldSpeeds.vxMetersPerSecond * dt,
-        from.getY() + fieldSpeeds.vyMetersPerSecond * dt,
-        from.getRotation().plus(new Rotation2d(fieldSpeeds.omegaRadiansPerSecond * dt)));
+        from.getX() + fieldSpeeds.vx * dt,
+        from.getY() + fieldSpeeds.vy * dt,
+        from.getRotation().plus(new Rotation2d(fieldSpeeds.omega * dt)));
   }
 }

@@ -2,14 +2,14 @@ package org.team11785.starforge.swerve.odometry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.heading.EncoderHeading;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.kinematics.SwerveModulePosition;
 
 class SwerveOdometryTest {
   private static final double HALF_TRACK_METERS = 0.25;
@@ -61,7 +61,7 @@ class SwerveOdometryTest {
     odometry.addSample(SAMPLE_PERIOD_SECS, 0, spinningWheels(0.2));
     SwerveModulePosition[] current = spinningWheels(0.2);
 
-    odometry.resetPose(new Pose2d(1.0, 2.0, Rotation2d.kZero), current);
+    odometry.resetPose(new Pose2d(1.0, 2.0, Rotation2d.ZERO), current);
 
     assertEquals(0.0, odometry.getPose().getRotation().getDegrees(), ANGLE_EPSILON_DEGREES);
     assertEquals(1.0, odometry.getPose().getX(), POSITION_EPSILON);
@@ -79,7 +79,8 @@ class SwerveOdometryTest {
   private static SwerveModulePosition[] spinningWheels(double distanceMeters) {
     SwerveModulePosition[] positions = new SwerveModulePosition[MODULE_TRANSLATIONS.length];
     for (int i = 0; i < positions.length; i++) {
-      Rotation2d tangent = MODULE_TRANSLATIONS[i].getAngle().plus(Rotation2d.kCCW_90deg);
+      Rotation2d tangent =
+          MODULE_TRANSLATIONS[i].getAngle().orElseThrow().plus(Rotation2d.CCW_PI_2);
       positions[i] = new SwerveModulePosition(distanceMeters, tangent);
     }
     return positions;

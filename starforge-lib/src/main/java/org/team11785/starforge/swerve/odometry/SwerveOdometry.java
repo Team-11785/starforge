@@ -1,16 +1,16 @@
 package org.team11785.starforge.swerve.odometry;
 
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Twist2d;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
 import org.team11785.starforge.heading.HeadingSource;
 import org.team11785.starforge.vision.VisionMeasurementSink;
+import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Twist2d;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
 
 /**
  * Tracks where the robot is on the field from wheel samples and a heading source. Plain math with
@@ -21,14 +21,14 @@ public class SwerveOdometry implements VisionMeasurementSink {
   private final HeadingSource headingSource;
   private final SwerveDrivePoseEstimator poseEstimator;
   private SwerveModulePosition[] lastPositions;
-  private Rotation2d rawHeading = Rotation2d.kZero;
+  private Rotation2d rawHeading = Rotation2d.ZERO;
 
   public SwerveOdometry(SwerveDriveKinematics kinematics, HeadingSource headingSource) {
     this.kinematics = kinematics;
     this.headingSource = headingSource;
     this.lastPositions = zeroPositions(kinematics.getModules().length);
     this.poseEstimator =
-        new SwerveDrivePoseEstimator(kinematics, rawHeading, lastPositions, Pose2d.kZero);
+        new SwerveDrivePoseEstimator(kinematics, rawHeading, lastPositions, Pose2d.ZERO);
   }
 
   /** Adds one odometry sample: every module's position at the same moment. */

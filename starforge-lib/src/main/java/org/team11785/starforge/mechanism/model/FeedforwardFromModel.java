@@ -1,7 +1,7 @@
 package org.team11785.starforge.mechanism.model;
 
-import edu.wpi.first.math.system.plant.DCMotor;
 import org.team11785.starforge.mechanism.config.Gearbox;
+import org.wpilib.math.system.DCMotor;
 
 /**
  * Predicts kG, kV and kA from the DC motor model, the reduction and the moving mass or inertia, so
@@ -51,10 +51,10 @@ public final class FeedforwardFromModel {
   /** Volts needed per newton-meter at the output with the output held still. */
   private static double voltsPerOutputTorque(Gearbox gearbox) {
     DCMotor motors = gearbox.combinedMotors();
-    return motors.rOhms / (motors.KtNMPerAmp * gearbox.reduction());
+    return motors.R / (motors.Kt * gearbox.reduction());
   }
 
   private static double backEmfVoltsPerOutputRadianPerSecond(Gearbox gearbox) {
-    return gearbox.reduction() / gearbox.motor().KvRadPerSecPerVolt;
+    return gearbox.reduction() / gearbox.motor().Kv;
   }
 }

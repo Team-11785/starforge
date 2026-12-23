@@ -1,7 +1,5 @@
 package org.team11785.starforge.swerve.characterization;
 
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj2.command.Command;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.ArrayList;
@@ -9,6 +7,8 @@ import java.util.List;
 import org.team11785.starforge.swerve.Drive;
 import org.team11785.starforge.tuning.FeedforwardFit;
 import org.team11785.starforge.tuning.FeedforwardGains;
+import org.wpilib.command2.Command;
+import org.wpilib.system.Timer;
 
 /**
  * Ramps the drive voltage up slowly and records velocity against voltage. When cancelled, fits and

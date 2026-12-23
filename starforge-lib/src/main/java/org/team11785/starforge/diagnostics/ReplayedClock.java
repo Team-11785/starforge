@@ -10,6 +10,6 @@ import org.littletonrobotics.junction.Logger;
 public class ReplayedClock implements MicrosecondClock {
   @Override
   public long nowMicroseconds() {
-    return Logger.getTimestamp();
+    return Logger.getTimestampNanos() / NANOSECONDS_PER_MICROSECOND;
   }
 }

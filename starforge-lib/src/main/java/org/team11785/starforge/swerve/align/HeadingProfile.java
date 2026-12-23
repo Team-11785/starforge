@@ -1,7 +1,8 @@
 package org.team11785.starforge.swerve.align;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import org.team11785.starforge.motion.ProfileState;
+import org.team11785.starforge.motion.TrapezoidMotion;
+import org.wpilib.math.util.MathUtil;
 
 /**
  * A trapezoid profile on the heading, with a P loop around it and the profile's velocity as
@@ -11,11 +12,10 @@ import edu.wpi.first.math.trajectory.TrapezoidProfile;
 public class HeadingProfile {
   private static final double STILL_GOAL = 0.0;
 
-  private final TrapezoidProfile.State setpoint = new TrapezoidProfile.State();
-  private final TrapezoidProfile.State goal = new TrapezoidProfile.State();
+  private final ProfileState setpoint = new ProfileState();
   private final double kp;
   private AlignConstraints constraints;
-  private TrapezoidProfile profile;
+  private TrapezoidMotion motion;
 
   /**
    * @param kp rad/s per radian behind the setpoint
@@ -49,15 +49,11 @@ public class HeadingProfile {
       double goalRateRadPerSec,
       AlignConstraints limits) {
     useConstraints(limits);
-    goal.position = nearSetpoint(goalRadians);
-    goal.velocity = clampRate(goalRateRadPerSec);
-    TrapezoidProfile.State next = profile.calculate(dtSeconds, setpoint, goal);
-    setpoint.position = next.position;
-    setpoint.velocity = next.velocity;
+    motion.step(setpoint, nearSetpoint(goalRadians), clampRate(goalRateRadPerSec), dtSeconds);
     return setpoint.velocity + kp * (setpoint.position - nearSetpoint(headingRadians));
   }
 
-  public TrapezoidProfile.State setpoint() {
+  public ProfileState setpoint() {
     return setpoint;
   }
 
@@ -68,7 +64,7 @@ public class HeadingProfile {
   private void useConstraints(AlignConstraints limits) {
     if (!limits.equals(constraints)) {
       constraints = limits;
-      profile = new TrapezoidProfile(limits.angular());
+      motion = new TrapezoidMotion(limits.angular().maxVelocity, limits.angular().maxAcceleration);
     }
   }
 

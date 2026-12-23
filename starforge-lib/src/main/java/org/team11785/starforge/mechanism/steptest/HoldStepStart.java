@@ -1,7 +1,7 @@
 package org.team11785.starforge.mechanism.steptest;
 
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.command2.Command;
+import org.wpilib.system.Timer;
 
 /** Holds the step test's start value long enough for the mechanism to settle there. */
 public class HoldStepStart extends Command {

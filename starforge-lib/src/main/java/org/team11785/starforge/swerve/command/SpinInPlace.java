@@ -1,9 +1,9 @@
 package org.team11785.starforge.swerve.command;
 
-import edu.wpi.first.math.filter.SlewRateLimiter;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj2.command.Command;
 import org.team11785.starforge.swerve.Drive;
+import org.wpilib.command2.Command;
+import org.wpilib.math.filter.SlewRateLimiter;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /** Turns in place counter-clockwise, ramping up to a fixed rate, until cancelled. */
 public class SpinInPlace extends Command {
@@ -25,7 +25,7 @@ public class SpinInPlace extends Command {
 
   @Override
   public void execute() {
-    drive.runVelocity(new ChassisSpeeds(0.0, 0.0, rampLimiter.calculate(rateRadPerSec)));
+    drive.runVelocity(new ChassisVelocities(0.0, 0.0, rampLimiter.calculate(rateRadPerSec)));
   }
 
   @Override

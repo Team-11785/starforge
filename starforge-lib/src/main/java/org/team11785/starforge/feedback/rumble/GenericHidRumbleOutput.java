@@ -1,7 +1,7 @@
 package org.team11785.starforge.feedback.rumble;
 
-import edu.wpi.first.wpilibj.GenericHID;
-import edu.wpi.first.wpilibj.GenericHID.RumbleType;
+import org.wpilib.driverstation.GenericHID;
+import org.wpilib.driverstation.GenericHID.RumbleType;
 
 /** Any WPILib controller ({@code XboxController}, {@code PS5Controller}) as a rumble output. */
 public class GenericHidRumbleOutput implements RumbleOutput {
@@ -13,7 +13,7 @@ public class GenericHidRumbleOutput implements RumbleOutput {
 
   @Override
   public void setRumble(double left, double right) {
-    controller.setRumble(RumbleType.kLeftRumble, left);
-    controller.setRumble(RumbleType.kRightRumble, right);
+    controller.setRumble(RumbleType.LEFT_RUMBLE, left);
+    controller.setRumble(RumbleType.RIGHT_RUMBLE, right);
   }
 }

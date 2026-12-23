@@ -1,7 +1,7 @@
 package org.team11785.starforge.mechanism.command;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import org.team11785.starforge.mechanism.flywheel.Flywheel;
+import org.wpilib.command2.Command;
 
 /** Spins the flywheel up and finishes once it is at speed; the flywheel keeps spinning. */
 public class SpinUpFlywheel extends Command {

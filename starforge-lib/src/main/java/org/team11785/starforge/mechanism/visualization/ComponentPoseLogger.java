@@ -1,7 +1,7 @@
 package org.team11785.starforge.mechanism.visualization;
 
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.Logger;
+import org.wpilib.command2.SubsystemBase;
 
 /**
  * Logs a {@link ComponentPoseLayout} every loop, for example under {@code

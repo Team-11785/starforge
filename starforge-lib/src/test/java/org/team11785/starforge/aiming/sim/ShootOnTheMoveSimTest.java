@@ -3,11 +3,6 @@ package org.team11785.starforge.aiming.sim;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.aiming.HubShooter;
 import org.team11785.starforge.aiming.MovingShotSolution;
@@ -18,6 +13,11 @@ import org.team11785.starforge.aiming.ballistic.DragModel;
 import org.team11785.starforge.aiming.ballistic.ProjectileFlight;
 import org.team11785.starforge.simulation.gamepiece.LaunchKinematics;
 import org.team11785.starforge.simulation.gamepiece.ProjectileStart;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Translation3d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
  * Fires shots from a moving, spinning robot and checks where they come down. Each (distance, robot
@@ -113,8 +113,8 @@ class ShootOnTheMoveSimTest {
       for (double spin : SPINS_RAD_PER_SEC) {
         Rotation2d drive =
             Rotation2d.fromDegrees(FULL_CIRCLE_DEGREES * direction / DRIVE_DIRECTIONS);
-        ChassisSpeeds fieldSpeeds =
-            new ChassisSpeeds(speed * drive.getCos(), speed * drive.getSin(), spin);
+        ChassisVelocities fieldSpeeds =
+            new ChassisVelocities(speed * drive.getCos(), speed * drive.getSin(), spin);
         fireOne(cell, map, landing, robotAt(distance), fieldSpeeds, compensate);
       }
     }
@@ -125,12 +125,13 @@ class ShootOnTheMoveSimTest {
       ShotMap map,
       ShotLanding landing,
       Pose2d robot,
-      ChassisSpeeds fieldSpeeds,
+      ChassisVelocities fieldSpeeds,
       boolean compensate) {
     ShootOnTheMove solver =
         new ShootOnTheMove(
             map, HubShooter.target(), TURRET_ON_ROBOT, VirtualTargetSettings.DEFAULT);
-    MovingShotSolution shot = solver.solve(robot, compensate ? fieldSpeeds : new ChassisSpeeds());
+    MovingShotSolution shot =
+        solver.solve(robot, compensate ? fieldSpeeds : new ChassisVelocities());
     if (shot.distanceMeters() < map.minimumDistanceMeters()
         || shot.distanceMeters() > map.maximumDistanceMeters()) {
       cell.addOutOfRange();
@@ -143,7 +144,7 @@ class ShootOnTheMoveSimTest {
   }
 
   private static ProjectileStart launch(
-      Pose2d robot, ChassisSpeeds fieldSpeeds, MovingShotSolution shot) {
+      Pose2d robot, ChassisVelocities fieldSpeeds, MovingShotSolution shot) {
     double turretYawOnRobot = shot.fieldHeadingRadians() - robot.getRotation().getRadians();
     return LaunchKinematics.start(
         robot,

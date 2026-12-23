@@ -5,7 +5,7 @@ package org.team11785.starforge.mechanism.pivot;
  * CANcoder knows the absolute angle. Fused needs Phoenix Pro; remote works without it. {@link
  * #SPARK_ABSOLUTE} is for {@code PivotIOSpark} only. With an external absolute encoder the Talon
  * still runs on its rotor sensor ({@link #readsAbsoluteAngle()} is false) and an {@code
- * ExternalPositionSeed} sets it from the roboRIO-wired encoder.
+ * ExternalPositionSeed} sets it from the Systemcore-wired encoder.
  */
 public enum PivotEncoderType {
   ROTOR(false),

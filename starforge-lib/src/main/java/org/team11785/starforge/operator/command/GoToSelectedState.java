@@ -1,9 +1,9 @@
 package org.team11785.starforge.operator.command;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import org.team11785.starforge.operator.SelectedState;
 import org.team11785.starforge.superstructure.Superstructure;
 import org.team11785.starforge.superstructure.SuperstructureState;
+import org.wpilib.command2.Command;
 
 /**
  * Requests the selected target's superstructure state, chosen when the command starts, and finishes

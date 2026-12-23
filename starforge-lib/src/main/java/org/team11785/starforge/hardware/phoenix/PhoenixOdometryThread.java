@@ -10,8 +10,6 @@ package org.team11785.starforge.hardware.phoenix;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.wpilibj.RobotController;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
@@ -19,6 +17,8 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.DoubleSupplier;
+import org.wpilib.system.RobotController;
+import org.wpilib.units.measure.Angle;
 
 /**
  * Reads high-rate odometry signals into queues on a background thread, so every loop gets all the
@@ -32,7 +32,7 @@ public class PhoenixOdometryThread extends Thread {
   private static final int QUEUE_CAPACITY = 20;
   private static final double WAIT_PERIODS_BEFORE_TIMEOUT = 2.0;
   private static final double MILLISECONDS_PER_SECOND = 1000.0;
-  private static final double MICROSECONDS_PER_SECOND = 1e6;
+  private static final double NANOSECONDS_PER_SECOND = 1e9;
   private static final double UNUSED_ODOMETRY_HZ = 100.0;
   private static final String THREAD_NAME = "PhoenixOdometryThread";
 
@@ -171,7 +171,7 @@ public class PhoenixOdometryThread extends Thread {
    * clock, so this is close but not exact.
    */
   private double sampleTimestampSeconds() {
-    double timestamp = RobotController.getFPGATime() / MICROSECONDS_PER_SECOND;
+    double timestamp = RobotController.getMonotonicTime() / NANOSECONDS_PER_SECOND;
     double totalLatency = 0.0;
     for (BaseStatusSignal signal : phoenixSignals) {
       totalLatency += signal.getTimestamp().getLatency();

@@ -1,7 +1,7 @@
 package org.team11785.starforge.mechanism.command;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import org.team11785.starforge.mechanism.pivot.PivotArm;
+import org.wpilib.command2.Command;
 
 /** Moves the pivot to an angle and finishes there; the pivot keeps holding it. */
 public class MoveToAngle extends Command {

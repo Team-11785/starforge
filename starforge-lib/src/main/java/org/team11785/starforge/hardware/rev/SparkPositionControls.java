@@ -12,7 +12,7 @@ public final class SparkPositionControls {
   private SparkPositionControls() {}
 
   /**
-   * @param feedforward the model feedforward, used only by the roboRIO-side profile
+   * @param feedforward the model feedforward, used only by the Systemcore-side profile
    */
   public static SparkPositionControl forMotion(
       MotionConstraints motion,
@@ -22,11 +22,12 @@ public final class SparkPositionControls {
       SparkSettings settings) {
     return switch (motion.shape()) {
       case TRAPEZOID -> new MaxMotionPositionControl(sink);
-      case EXPONENTIAL -> new RioProfiledSparkPositionControl(
-          sink,
-          new ExponentialSetpoints(gains, settings.nominalVolts()),
-          feedforward,
-          settings.loopPeriodSeconds());
+      case EXPONENTIAL ->
+          new RioProfiledSparkPositionControl(
+              sink,
+              new ExponentialSetpoints(gains, settings.nominalVolts()),
+              feedforward,
+              settings.loopPeriodSeconds());
     };
   }
 }

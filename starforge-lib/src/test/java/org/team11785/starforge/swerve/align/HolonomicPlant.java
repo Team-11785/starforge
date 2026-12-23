@@ -1,8 +1,8 @@
 package org.team11785.starforge.swerve.align;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
  * A simple holonomic robot for closed-loop tests: field-relative velocity follows the command with
@@ -14,41 +14,36 @@ class HolonomicPlant {
   private double x;
   private double y;
   private double heading;
-  private final ChassisSpeeds velocity;
+  private final ChassisVelocities velocity;
 
   HolonomicPlant(
-      Pose2d start, ChassisSpeeds startVelocity, double lagSeconds, double maxAcceleration) {
+      Pose2d start, ChassisVelocities startVelocity, double lagSeconds, double maxAcceleration) {
     x = start.getX();
     y = start.getY();
     heading = start.getRotation().getRadians();
-    velocity =
-        new ChassisSpeeds(
-            startVelocity.vxMetersPerSecond,
-            startVelocity.vyMetersPerSecond,
-            startVelocity.omegaRadiansPerSecond);
+    velocity = new ChassisVelocities(startVelocity.vx, startVelocity.vy, startVelocity.omega);
     this.lagSeconds = lagSeconds;
     maxAccelerationMetersPerSecSq = maxAcceleration;
   }
 
-  void step(ChassisSpeeds command, double dtSeconds) {
-    double ax = (command.vxMetersPerSecond - velocity.vxMetersPerSecond) / lagSeconds;
-    double ay = (command.vyMetersPerSecond - velocity.vyMetersPerSecond) / lagSeconds;
+  void step(ChassisVelocities command, double dtSeconds) {
+    double ax = (command.vx - velocity.vx) / lagSeconds;
+    double ay = (command.vy - velocity.vy) / lagSeconds;
     double scale =
         Math.min(1.0, maxAccelerationMetersPerSecSq / Math.max(1e-9, Math.hypot(ax, ay)));
-    velocity.vxMetersPerSecond += ax * scale * dtSeconds;
-    velocity.vyMetersPerSecond += ay * scale * dtSeconds;
-    velocity.omegaRadiansPerSecond +=
-        (command.omegaRadiansPerSecond - velocity.omegaRadiansPerSecond) / lagSeconds * dtSeconds;
-    x += velocity.vxMetersPerSecond * dtSeconds;
-    y += velocity.vyMetersPerSecond * dtSeconds;
-    heading += velocity.omegaRadiansPerSecond * dtSeconds;
+    velocity.vx += ax * scale * dtSeconds;
+    velocity.vy += ay * scale * dtSeconds;
+    velocity.omega += (command.omega - velocity.omega) / lagSeconds * dtSeconds;
+    x += velocity.vx * dtSeconds;
+    y += velocity.vy * dtSeconds;
+    heading += velocity.omega * dtSeconds;
   }
 
   Pose2d pose() {
     return new Pose2d(x, y, new Rotation2d(heading));
   }
 
-  ChassisSpeeds velocity() {
+  ChassisVelocities velocity() {
     return velocity;
   }
 }

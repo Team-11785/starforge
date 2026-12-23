@@ -1,6 +1,6 @@
 package org.team11785.starforge.hardware.rev;
 
-import edu.wpi.first.math.system.plant.DCMotor;
+import org.wpilib.math.system.DCMotor;
 
 /**
  * A brushless REV motor. The NEO and NEO 550 report speed from hall sensors; the NEO Vortex has a

@@ -1,18 +1,19 @@
 package org.team11785.starforge.mechanism.tunable;
 
-import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
+import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.Tunables;
 
 /**
- * A dashboard number under {@code /Tuning/<key>}. AdvantageKit logs it as an input, so a replay
- * reads the value the robot saw instead of the dashboard.
+ * A dashboard number under {@code /Tunables/Tuning/<key>}. AdvantageKit logs every WPILib tunable
+ * as an input, so a replay reads the value the robot saw instead of the dashboard.
  */
 public class LoggedTunableNumber implements TunableNumber {
-  private static final String TABLE = "/Tuning/";
+  private static final String TABLE = "Tuning/";
 
-  private final LoggedNetworkNumber number;
+  private final TunableDouble number;
 
   public LoggedTunableNumber(String key, double defaultValue) {
-    number = new LoggedNetworkNumber(TABLE + key, defaultValue);
+    number = Tunables.addDouble(TABLE + key, defaultValue);
   }
 
   @Override

@@ -3,13 +3,13 @@ package org.team11785.starforge.mechanism.model;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N2;
-import edu.wpi.first.math.system.LinearSystem;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.system.plant.LinearSystemId;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.mechanism.config.Gearbox;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N2;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.LinearSystem;
+import org.wpilib.math.system.Models;
 
 class FeedforwardFromModelTest {
   private static final double GRAVITY = 9.80665;
@@ -40,7 +40,7 @@ class FeedforwardFromModelTest {
     ModelFeedforward model =
         FeedforwardFromModel.elevator(elevatorGearbox, DRUM_RADIUS_METERS, MASS_KG, VERTICAL);
     LinearSystem<N2, N1, N2> plant =
-        LinearSystemId.createElevatorSystem(
+        Models.linearPositionFromPhysicalConstants(
             DCMotor.getKrakenX60Foc(TWO_MOTORS), MASS_KG, DRUM_RADIUS_METERS, REDUCTION);
 
     assertClose(kVOf(plant, VELOCITY_ROW), model.kV());
@@ -65,7 +65,7 @@ class FeedforwardFromModelTest {
     ModelFeedforward model =
         FeedforwardFromModel.arm(armGearbox, ARM_MOI, ARM_MASS_KG, ARM_CENTER_OF_MASS_METERS);
     LinearSystem<N2, N1, N2> plant =
-        LinearSystemId.createSingleJointedArmSystem(
+        Models.angularPositionFromPhysicalConstants(
             DCMotor.getKrakenX60Foc(1), ARM_MOI, ARM_REDUCTION);
 
     assertClose(kVOf(plant, VELOCITY_ROW), model.kV());
@@ -87,7 +87,8 @@ class FeedforwardFromModelTest {
     Gearbox gearbox = new Gearbox(DCMotor.getKrakenX60Foc(1), TWO_MOTORS, 1.0);
     ModelFeedforward model = FeedforwardFromModel.flywheel(gearbox, FLYWHEEL_MOI);
     LinearSystem<N1, N1, N1> plant =
-        LinearSystemId.createFlywheelSystem(DCMotor.getKrakenX60Foc(TWO_MOTORS), FLYWHEEL_MOI, 1.0);
+        Models.angularVelocityFromPhysicalConstants(
+            DCMotor.getKrakenX60Foc(TWO_MOTORS), FLYWHEEL_MOI, 1.0);
 
     assertClose(
         -plant.getA(FLYWHEEL_ROW, FLYWHEEL_ROW) / plant.getB(FLYWHEEL_ROW, INPUT), model.kV());

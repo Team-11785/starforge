@@ -1,11 +1,12 @@
 package org.team11785.starforge.sensor.encoder;
 
-import edu.wpi.first.wpilibj.DutyCycleEncoder;
+import org.wpilib.hardware.rotation.DutyCycleEncoder;
 
 /**
- * A duty-cycle (PWM) absolute encoder on a roboRIO DIO: REV Through Bore, US Digital MA3, CTRE Mag
- * in PWM mode. WPILib's {@link DutyCycleEncoder} is built with a full range of 1 and no expected
- * zero, so it returns raw rotations in [0, 1); Starforge applies the offset, ratio and inversion.
+ * A duty-cycle (PWM) absolute encoder on a Systemcore DIO: REV Through Bore, US Digital MA3, CTRE
+ * Mag in PWM mode. WPILib's {@link DutyCycleEncoder} is built with a full range of 1 and no
+ * expected zero, so it returns raw rotations in [0, 1); Starforge applies the offset, ratio and
+ * inversion.
  */
 public class AbsoluteEncoderIODutyCycle implements AbsoluteEncoderIO {
   private static final double ONE_ROTATION_FULL_RANGE = 1.0;

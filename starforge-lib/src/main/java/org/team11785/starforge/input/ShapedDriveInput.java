@@ -1,6 +1,6 @@
 package org.team11785.starforge.input;
 
-import edu.wpi.first.math.MathUtil;
+import org.wpilib.math.util.MathUtil;
 
 /**
  * A {@link DriveInput} with {@link JoystickShaping}'s feel applied, without allocating: the

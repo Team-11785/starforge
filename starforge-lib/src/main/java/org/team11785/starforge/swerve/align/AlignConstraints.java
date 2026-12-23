@@ -1,6 +1,6 @@
 package org.team11785.starforge.swerve.align;
 
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import org.wpilib.math.trajectory.TrapezoidProfile;
 
 /** Speed and acceleration limits for one alignment, in meters and radians. */
 public record AlignConstraints(

@@ -1,9 +1,9 @@
 package org.team11785.starforge.mechanism.pivot;
 
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.geometry.Translation3d;
 import org.team11785.starforge.mechanism.mount.MechanismMount;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Transform3d;
+import org.wpilib.math.geometry.Translation3d;
 
 /**
  * The robot-relative pose of a pivot's component. WPILib poses are immutable, so a new pose is
@@ -12,7 +12,7 @@ import org.team11785.starforge.mechanism.mount.MechanismMount;
 public class PivotPoses {
   private final MechanismMount mount;
   private final PivotVisualization visualization;
-  private Pose3d pose = Pose3d.kZero;
+  private Pose3d pose = Pose3d.ZERO;
   private Pose3d lastMountPose = null;
   private double lastAngleRadians = Double.NaN;
 
@@ -30,7 +30,7 @@ public class PivotPoses {
     lastAngleRadians = angleRadians;
     Transform3d turn =
         new Transform3d(
-            Translation3d.kZero,
+            Translation3d.ZERO,
             visualization.axis().rotation(visualization.componentAngle(angleRadians)));
     pose = mountPose.transformBy(visualization.axisFromMount()).transformBy(turn);
   }

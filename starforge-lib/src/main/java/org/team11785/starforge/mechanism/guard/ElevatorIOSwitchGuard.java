@@ -6,8 +6,8 @@ import org.team11785.starforge.mechanism.elevator.io.ElevatorIO;
 import org.team11785.starforge.mechanism.elevator.io.ElevatorIOInputs;
 
 /**
- * An elevator IO that stops when it is driving into a pressed roboRIO switch: voltage toward it is
- * zeroed at once, and each loop a move or voltage still heading into it is stopped. About 20 ms
+ * An elevator IO that stops when it is driving into a pressed Systemcore switch: voltage toward it
+ * is zeroed at once, and each loop a move or voltage still heading into it is stopped. About 20 ms
  * slower than a Talon hardware limit.
  */
 public class ElevatorIOSwitchGuard implements ElevatorIO {

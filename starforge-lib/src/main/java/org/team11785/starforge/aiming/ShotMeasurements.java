@@ -1,6 +1,6 @@
 package org.team11785.starforge.aiming;
 
-import edu.wpi.first.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose2d;
 
 /**
  * Strategy: what the shooter is doing now, for the ready gate. {@code TurretShotMeasurements} reads

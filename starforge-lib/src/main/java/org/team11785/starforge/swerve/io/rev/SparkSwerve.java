@@ -1,6 +1,5 @@
 package org.team11785.starforge.swerve.io.rev;
 
-import edu.wpi.first.math.geometry.Translation2d;
 import java.util.List;
 import org.team11785.starforge.hardware.phoenix.PhoenixOdometryThread;
 import org.team11785.starforge.hardware.phoenix.PhoenixSignals;
@@ -13,6 +12,7 @@ import org.team11785.starforge.swerve.steer.SteerControlSpec;
 import org.team11785.starforge.swerve.steer.SteerExpoConstants;
 import org.team11785.starforge.swerve.steer.SteerGains;
 import org.team11785.starforge.swerve.tuner.DriveFeedforwardCheck;
+import org.wpilib.math.geometry.Translation2d;
 
 /**
  * A Spark swerve seen through the library's configs, the REV counterpart of {@code TunerSwerve}.
@@ -123,14 +123,16 @@ public class SparkSwerve {
 
   private SteerAbsoluteEncoder steerEncoder(SparkModuleConstants module, PhoenixSignals signals) {
     return switch (drivetrain.steerEncoder()) {
-      case SPARK_DATA_PORT -> new DataPortSteerEncoder(
-          module.encoderOffsetRotations(), drivetrain.steerEncoderInverted());
-      case CANCODER -> new CANcoderSteerEncoder(
-          module.cancoderId(),
-          drivetrain.canBusName(),
-          module.encoderOffsetRotations(),
-          drivetrain.steerEncoderInverted(),
-          signals);
+      case SPARK_DATA_PORT ->
+          new DataPortSteerEncoder(
+              module.encoderOffsetRotations(), drivetrain.steerEncoderInverted());
+      case CANCODER ->
+          new CANcoderSteerEncoder(
+              module.cancoderId(),
+              drivetrain.canBusName(),
+              module.encoderOffsetRotations(),
+              drivetrain.steerEncoderInverted(),
+              signals);
     };
   }
 

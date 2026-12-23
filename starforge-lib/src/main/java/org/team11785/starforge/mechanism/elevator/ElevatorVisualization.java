@@ -1,6 +1,6 @@
 package org.team11785.starforge.mechanism.elevator;
 
-import edu.wpi.first.math.geometry.Translation3d;
+import org.wpilib.math.geometry.Translation3d;
 
 /**
  * Where an elevator's AdvantageScope components sit.

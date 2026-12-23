@@ -1,7 +1,7 @@
 package org.team11785.starforge.vision.sim;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import org.team11785.starforge.vision.RobotPoseSource;
+import org.wpilib.math.geometry.Pose2d;
 
 /** A robot that stays where the test put it. */
 class FixedRobotPose implements RobotPoseSource {

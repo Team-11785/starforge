@@ -87,7 +87,7 @@ TOPICS = (
       ("heading/FallbackHeading.java", "jump-free fallback"),
       ("heading/T265Trust.java", "T265 freshness"),
       ("vision/trust/VisionTrust.java", "accept and std devs"),
-      ("vision/limelight/LimelightBotpose.java", "Limelight parsing")),
+      ("vision/limelight/LimelightObservations.java", "Limelight parsing")),
      "8"),
     ("Loop timing",
      (("diagnostics/TimedStage.java", "stage names"),

@@ -1,7 +1,7 @@
 package org.team11785.starforge.operator;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import java.util.List;
+import org.wpilib.math.geometry.Pose2d;
 
 /**
  * One place the robot can score: its id, where it sits in the operator's grid (column, row, group),

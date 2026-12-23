@@ -28,6 +28,7 @@ class LimitSwitchHomingTest {
   private static final int MAX_LOOPS = 250;
   private static final int SETTLE_LOOPS = 50;
   private static final double TOLERANCE_METERS = 0.01;
+
   /** The switch is read once per loop, so the zero lands up to a loop of homing travel late. */
   private static final double ONE_LOOP_OF_TRAVEL_METERS = 0.03;
 

@@ -1,5 +1,5 @@
 plugins {
-    id "com.diffplug.spotless" version "6.12.0"
+    id "com.diffplug.spotless" version "8.12.0"
 }
 
 allprojects {
@@ -7,10 +7,15 @@ allprojects {
     version = starforgeVersion
 
     repositories {
+        mavenLocal {
+            content {
+                includeGroup "org.littletonrobotics.akit"
+            }
+        }
         mavenCentral()
         maven {
             name = "frcHome"
-            url = "${System.getProperty('user.home')}/wpilib/2026/maven"
+            url = "${System.getProperty('user.home')}/wpilib/2027/maven"
         }
         maven {
             name = "wpilib"

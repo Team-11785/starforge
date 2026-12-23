@@ -1,7 +1,7 @@
 package org.team11785.starforge.mechanism.turret;
 
-import edu.wpi.first.math.MathUtil;
 import org.team11785.starforge.mechanism.config.SoftLimits;
+import org.wpilib.math.util.MathUtil;
 
 /**
  * Picks which turn of a goal angle to drive to. The same direction is reachable at every goal + 2πk

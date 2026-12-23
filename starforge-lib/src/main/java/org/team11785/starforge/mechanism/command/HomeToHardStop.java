@@ -1,14 +1,14 @@
 package org.team11785.starforge.mechanism.command;
 
-import edu.wpi.first.wpilibj.Alert;
-import edu.wpi.first.wpilibj.Alert.AlertType;
-import edu.wpi.first.wpilibj2.command.Command;
 import org.team11785.starforge.diagnostics.MicrosecondClock;
 import org.team11785.starforge.diagnostics.ReplayedClock;
 import org.team11785.starforge.mechanism.homing.Homeable;
 import org.team11785.starforge.mechanism.homing.HomingProgress;
 import org.team11785.starforge.mechanism.homing.HomingSettings;
 import org.team11785.starforge.mechanism.homing.TimedHoming;
+import org.wpilib.command2.Command;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 
 /**
  * Homes an elevator or pivot: drives slowly into its hard stop with the soft limits ignored until
@@ -40,8 +40,7 @@ public class HomeToHardStop extends Command {
     homing = new TimedHoming(mechanism, settings, timeoutSeconds);
     timeoutAlert =
         new Alert(
-            String.format(TIMEOUT_TEXT_FORMAT, mechanism.getName(), timeoutSeconds),
-            AlertType.kError);
+            String.format(TIMEOUT_TEXT_FORMAT, mechanism.getName(), timeoutSeconds), Level.HIGH);
     addRequirements(mechanism);
   }
 

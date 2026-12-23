@@ -1,11 +1,11 @@
 package org.team11785.starforge.swerve.pathplanner;
 
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import java.util.function.Supplier;
 import org.team11785.starforge.swerve.Drive;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /** Gives PathPlanner the robot's measured robot-relative speeds. */
-public class DriveSpeedsSupplier implements Supplier<ChassisSpeeds> {
+public class DriveSpeedsSupplier implements Supplier<ChassisVelocities> {
   private final Drive drive;
 
   public DriveSpeedsSupplier(Drive drive) {
@@ -13,7 +13,7 @@ public class DriveSpeedsSupplier implements Supplier<ChassisSpeeds> {
   }
 
   @Override
-  public ChassisSpeeds get() {
+  public ChassisVelocities get() {
     return drive.getChassisSpeeds();
   }
 }

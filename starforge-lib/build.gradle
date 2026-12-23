@@ -4,54 +4,94 @@ plugins {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
     withSourcesJar()
     withJavadocJar()
 }
 
 /**
- * WPILib, AdvantageKit, Phoenix 6, REVLib, maple-sim, PathPlannerLib, Studica and PhotonLib are
- * compileOnly: every robot project already has them through GradleRIO and its vendordeps, so the
- * robot's own versions are the ones that run. Versions match the Orion robot's vendordeps; REVLib
- * matches REV's 2026 vendordep (REVLib-2026.json), the release built for WPILib 2026.
+ * Library code that needs a vendor whose WPILib 2027 release is not out yet. A vendor's code is
+ * compiled only while its name is in starforgeVendors (gradle.properties), so one late vendor
+ * never blocks the rest of the library.
+ */
+ext.vendorSources = [
+    rev: [
+        "**/hardware/rev/**",
+        "**/swerve/io/rev/**",
+        "**/*IOSpark*",
+        "**/PivotSparkFeedback*",
+        "**/UnusedSparkConfigTarget*",
+        "**/SparkFeedbackAttaching*"
+    ],
+    pathplanner: ["**/swerve/pathplanner/**"],
+    photonvision: ["**/vision/photon/**"],
+    studica: ["**/swerve/io/navx/**"]
+]
+ext.enabledVendors = starforgeVendors.tokenize(",")
+
+vendorSources.each { vendor, patterns ->
+    if (!enabledVendors.contains(vendor)) {
+        sourceSets.main.java.exclude(patterns)
+        sourceSets.test.java.exclude(patterns)
+    }
+}
+
+/**
+ * WPILib, AdvantageKit, Phoenix 6 and the optional vendors are compileOnly: every robot project
+ * already has them through GradleRIO and its vendordeps, so the robot's own versions are the ones
+ * that run.
  */
 dependencies {
-    compileOnly "edu.wpi.first.wpimath:wpimath-java:$wpilibVersion"
-    compileOnly "edu.wpi.first.wpiutil:wpiutil-java:$wpilibVersion"
-    compileOnly "edu.wpi.first.wpiunits:wpiunits-java:$wpilibVersion"
-    compileOnly "edu.wpi.first.ntcore:ntcore-java:$wpilibVersion"
-    compileOnly "edu.wpi.first.hal:hal-java:$wpilibVersion"
-    compileOnly "edu.wpi.first.wpilibj:wpilibj-java:$wpilibVersion"
-    compileOnly "edu.wpi.first.wpilibNewCommands:wpilibNewCommands-java:$wpilibVersion"
-    compileOnly "edu.wpi.first.apriltag:apriltag-java:$wpilibVersion"
-    compileOnly "edu.wpi.first.cscore:cscore-java:$wpilibVersion"
-    compileOnly "org.photonvision:photonlib-java:$photonlibVersion"
-    compileOnly "org.photonvision:photontargeting-java:$photonlibVersion"
-    compileOnly "org.littletonrobotics.akit:akit-java:$advantageKitVersion"
-    compileOnly "com.ctre.phoenix6:wpiapi-java:$phoenix6Version"
-    compileOnly "com.revrobotics.frc:REVLib-java:$revlibVersion"
-    compileOnly "org.ironmaple:maplesim-java:$mapleSimVersion"
-    compileOnly "org.dyn4j:dyn4j:$dyn4jVersion"
-    compileOnly "com.pathplanner.lib:PathplannerLib-java:$pathplannerVersion"
-    compileOnly "com.studica.frc:Studica-java:$studicaVersion"
-    annotationProcessor "org.littletonrobotics.akit:akit-autolog:$advantageKitVersion"
-    compileOnly "us.hebi.quickbuf:quickbuf-runtime:$quickbufVersion"
-    compileOnly "com.fasterxml.jackson.core:jackson-annotations:$jacksonVersion"
+    api project(":maple-sim")
 
-    testImplementation "edu.wpi.first.wpimath:wpimath-java:$wpilibVersion"
-    testImplementation "edu.wpi.first.wpiutil:wpiutil-java:$wpilibVersion"
-    testImplementation "edu.wpi.first.wpiunits:wpiunits-java:$wpilibVersion"
-    testImplementation "edu.wpi.first.ntcore:ntcore-java:$wpilibVersion"
-    testImplementation "edu.wpi.first.hal:hal-java:$wpilibVersion"
-    testImplementation "edu.wpi.first.wpilibj:wpilibj-java:$wpilibVersion"
-    testImplementation "edu.wpi.first.apriltag:apriltag-java:$wpilibVersion"
-    testImplementation "org.ejml:ejml-simple:$ejmlVersion"
+    [
+        "wpimath",
+        "wpiutil",
+        "wpiunits",
+        "ntcore",
+        "hal",
+        "wpilibj",
+        "fields",
+        "cscore",
+        "datalog",
+        "telemetry",
+        "tunables",
+        "drivers"
+    ].each { module ->
+        compileOnly "org.wpilib.$module:$module-java:$wpilibVersion"
+        testImplementation "org.wpilib.$module:$module-java:$wpilibVersion"
+    }
+    compileOnly "org.wpilib.commandsv2:commandsv2-java:$wpilibVersion"
+    testImplementation "org.wpilib.commandsv2:commandsv2-java:$wpilibVersion"
+
+    compileOnly "org.littletonrobotics.akit:akit-java:$advantageKitVersion"
+    testImplementation "org.littletonrobotics.akit:akit-java:$advantageKitVersion"
+    annotationProcessor "org.littletonrobotics.akit:akit-processor:$advantageKitVersion"
+
+    compileOnly "com.ctre.phoenix6:wpiapi-java:$phoenix6Version"
     testImplementation "com.ctre.phoenix6:wpiapi-java:$phoenix6Version"
-    testImplementation "com.revrobotics.frc:REVLib-java:$revlibVersion"
+
+    compileOnly "us.hebi.quickbuf:quickbuf-runtime:$quickbufVersion"
     testImplementation "us.hebi.quickbuf:quickbuf-runtime:$quickbufVersion"
-    testImplementation "com.fasterxml.jackson.core:jackson-annotations:$jacksonVersion"
-    testImplementation "com.fasterxml.jackson.core:jackson-core:$jacksonVersion"
+    compileOnly "io.avaje:avaje-jsonb:$avajeVersion"
+    testImplementation "io.avaje:avaje-jsonb:$avajeVersion"
+    testImplementation "org.ejml:ejml-java9module:$ejmlVersion"
+
+    if (enabledVendors.contains("rev")) {
+        compileOnly "com.revrobotics.frc:REVLib-java:$revlibVersion"
+        testImplementation "com.revrobotics.frc:REVLib-java:$revlibVersion"
+    }
+    if (enabledVendors.contains("pathplanner")) {
+        compileOnly "com.pathplanner.lib:PathplannerLib-java:$pathplannerVersion"
+    }
+    if (enabledVendors.contains("photonvision")) {
+        compileOnly "org.photonvision:photonlib-java:$photonlibVersion"
+        compileOnly "org.photonvision:photontargeting-java:$photonlibVersion"
+    }
+    if (enabledVendors.contains("studica")) {
+        compileOnly "com.studica.frc:Studica-java:$studicaVersion"
+    }
     testImplementation "com.fasterxml.jackson.core:jackson-databind:$jacksonVersion"
     testImplementation "org.junit.jupiter:junit-jupiter:$junitVersion"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"

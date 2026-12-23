@@ -2,8 +2,8 @@ package org.team11785.starforge.swerve.sim;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import edu.wpi.first.math.system.plant.DCMotor;
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.system.DCMotor;
 
 class SimDriveGainsTest {
   private static final double MANTA_RATIO = 6.12;
@@ -24,7 +24,7 @@ class SimDriveGainsTest {
 
     SimDriveGains gains = SimDriveGains.fromMotorModel(model, KP, KD);
 
-    double expected = MANTA_RATIO * 2.0 * Math.PI / kraken.KvRadPerSecPerVolt;
+    double expected = MANTA_RATIO * 2.0 * Math.PI / kraken.Kv;
     assertEquals(expected, gains.kvVoltSecondsPerRotation(), EPSILON);
     assertEquals(0.76, gains.kvVoltSecondsPerRotation(), 0.02);
     assertEquals(KP, gains.kp(), EPSILON);

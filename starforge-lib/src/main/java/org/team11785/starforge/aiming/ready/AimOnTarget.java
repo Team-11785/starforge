@@ -1,6 +1,6 @@
 package org.team11785.starforge.aiming.ready;
 
-import edu.wpi.first.math.MathUtil;
+import org.wpilib.math.util.MathUtil;
 
 /**
  * The aim is within the target's angular size: atan(r·f / d) for a target of radius r at distance

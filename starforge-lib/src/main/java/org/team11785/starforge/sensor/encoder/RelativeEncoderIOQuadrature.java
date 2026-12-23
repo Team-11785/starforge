@@ -1,16 +1,19 @@
 package org.team11785.starforge.sensor.encoder;
 
-import edu.wpi.first.wpilibj.CounterBase.EncodingType;
-import edu.wpi.first.wpilibj.Encoder;
+import org.wpilib.hardware.discrete.CounterBase.EncodingType;
+import org.wpilib.hardware.rotation.QuadratureEncoder;
 
-/** A quadrature encoder on two roboRIO DIOs (WPILib {@link Encoder}), decoded 4x. */
+/**
+ * A quadrature encoder on two Systemcore I/O pins (WPILib {@link QuadratureEncoder}), decoded 4x.
+ */
 public class RelativeEncoderIOQuadrature implements RelativeEncoderIO {
-  private final Encoder encoder;
+  private final QuadratureEncoder encoder;
   private double positionAtReset = 0.0;
 
   public RelativeEncoderIOQuadrature(QuadratureEncoderConfig config) {
     encoder =
-        new Encoder(config.channelA(), config.channelB(), config.inverted(), EncodingType.k4X);
+        new QuadratureEncoder(
+            config.channelA(), config.channelB(), config.inverted(), EncodingType.X4);
     encoder.setDistancePerPulse(config.distancePerPulse());
   }
 

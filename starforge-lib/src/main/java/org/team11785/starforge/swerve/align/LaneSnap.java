@@ -1,9 +1,9 @@
 package org.team11785.starforge.swerve.align;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
  * Snap to lane: the driver keeps control along a line (a wall, a scoring row) while a P loop pulls
@@ -36,12 +36,11 @@ public class LaneSnap implements TranslationAssist {
   }
 
   @Override
-  public void adjust(Pose2d robotPose, ChassisSpeeds fieldSpeeds) {
-    double alongSpeed =
-        fieldSpeeds.vxMetersPerSecond * alongX + fieldSpeeds.vyMetersPerSecond * alongY;
+  public void adjust(Pose2d robotPose, ChassisVelocities fieldSpeeds) {
+    double alongSpeed = fieldSpeeds.vx * alongX + fieldSpeeds.vy * alongY;
     double sidewaysSpeed = correction(offsetFromLane(robotPose));
-    fieldSpeeds.vxMetersPerSecond = alongSpeed * alongX - sidewaysSpeed * alongY;
-    fieldSpeeds.vyMetersPerSecond = alongSpeed * alongY + sidewaysSpeed * alongX;
+    fieldSpeeds.vx = alongSpeed * alongX - sidewaysSpeed * alongY;
+    fieldSpeeds.vy = alongSpeed * alongY + sidewaysSpeed * alongX;
   }
 
   /** Signed distance from the lane, positive to the lane's left. */

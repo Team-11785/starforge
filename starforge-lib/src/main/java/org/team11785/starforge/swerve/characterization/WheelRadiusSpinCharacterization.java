@@ -1,10 +1,10 @@
 package org.team11785.starforge.swerve.characterization;
 
-import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import edu.wpi.first.wpilibj2.command.WaitCommand;
 import org.team11785.starforge.swerve.Drive;
 import org.team11785.starforge.swerve.command.SpinInPlace;
+import org.wpilib.command2.ParallelCommandGroup;
+import org.wpilib.command2.SequentialCommandGroup;
+import org.wpilib.command2.WaitCommand;
 
 /**
  * Measures the wheel radius by spinning in place and comparing heading turn to wheel roll. Needs a

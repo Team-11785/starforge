@@ -7,12 +7,12 @@ import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
-import edu.wpi.first.math.filter.Debouncer;
-import edu.wpi.first.math.filter.Debouncer.DebounceType;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Temperature;
 import org.team11785.starforge.mechanism.config.CanMotorIds;
 import org.team11785.starforge.mechanism.config.MotorGroupConfig;
+import org.wpilib.math.filter.Debouncer;
+import org.wpilib.math.filter.Debouncer.DebounceType;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Temperature;
 
 /** A Talon FX that copies the leader's output. */
 public class TalonFXFollower implements FollowerMotor {
@@ -23,7 +23,7 @@ public class TalonFXFollower implements FollowerMotor {
   private final StatusSignal<Temperature> temperature;
   private final BaseStatusSignal[] healthSignals;
   private final Debouncer connectedDebounce =
-      new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.kFalling);
+      new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.FALLING);
 
   public TalonFXFollower(MotorGroupConfig motors, PhoenixContext phoenix) {
     CanMotorIds ids = motors.ids();

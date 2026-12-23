@@ -1,9 +1,9 @@
 package org.team11785.starforge.feedback.led.status;
 
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StringArraySubscriber;
 import org.team11785.starforge.diagnostics.MicrosecondClock;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StringArraySubscriber;
 
 /**
  * Counts every WPILib {@code Alert} in one group (the default group is "Alerts") from the arrays

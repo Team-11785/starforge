@@ -1,8 +1,5 @@
 package org.team11785.starforge.operator.command;
 
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import org.team11785.starforge.operator.OperatorTargeting;
 import org.team11785.starforge.superstructure.AtGoal;
 import org.team11785.starforge.superstructure.Superstructure;
@@ -11,6 +8,9 @@ import org.team11785.starforge.superstructure.command.GoToState;
 import org.team11785.starforge.swerve.Drive;
 import org.team11785.starforge.swerve.align.DriveToPoseController;
 import org.team11785.starforge.swerve.align.command.DriveToPose;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.ParallelCommandGroup;
+import org.wpilib.command2.SequentialCommandGroup;
 
 /**
  * The operator's one button: drive to the selected target while the superstructure goes to its

@@ -10,13 +10,13 @@ import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
-import edu.wpi.first.math.system.plant.DCMotor;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.swerve.DriveConfig;
 import org.team11785.starforge.swerve.sim.DriveMotorModel;
 import org.team11785.starforge.swerve.sim.SwerveModuleSimSpec;
 import org.team11785.starforge.swerve.steer.SteerControlSpec;
+import org.wpilib.math.system.DCMotor;
 
 class TunerSwerveTest {
   private static final double EPSILON = 1e-9;
@@ -36,7 +36,7 @@ class TunerSwerveTest {
 
   private final TunerSwerve swerve =
       new TunerSwerve(
-          new CANBus("rio"),
+          new CANBus("can_s0"),
           new SwerveDrivetrainConstants(),
           SPEED_AT_12_VOLTS,
           List.of(
@@ -89,7 +89,7 @@ class TunerSwerveTest {
   void measuredDriveKsIsNotFlagged() {
     TunerSwerve withKs =
         new TunerSwerve(
-            new CANBus("rio"),
+            new CANBus("can_s0"),
             new SwerveDrivetrainConstants(),
             SPEED_AT_12_VOLTS,
             List.of(

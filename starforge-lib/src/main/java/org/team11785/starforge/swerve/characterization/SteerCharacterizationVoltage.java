@@ -1,10 +1,10 @@
 package org.team11785.starforge.swerve.characterization;
 
-import static edu.wpi.first.units.Units.Volts;
+import static org.wpilib.units.Units.Volts;
 
-import edu.wpi.first.units.measure.Voltage;
 import java.util.function.Consumer;
 import org.team11785.starforge.swerve.Drive;
+import org.wpilib.units.measure.Voltage;
 
 /** Sends a SysId voltage to the steer motors, drive motors held at zero. */
 public class SteerCharacterizationVoltage implements Consumer<Voltage> {

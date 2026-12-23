@@ -1,6 +1,6 @@
 package org.team11785.starforge.mechanism.steptest;
 
-import edu.wpi.first.wpilibj2.command.Subsystem;
+import org.wpilib.command2.Subsystem;
 
 /** A mechanism that can be stepped between two setpoints and graded. */
 public interface StepTestable extends Subsystem {

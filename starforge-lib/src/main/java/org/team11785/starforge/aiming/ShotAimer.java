@@ -1,7 +1,5 @@
 package org.team11785.starforge.aiming;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import org.team11785.starforge.aiming.ready.AimOnTarget;
 import org.team11785.starforge.aiming.ready.ReadyGateSettings;
 import org.team11785.starforge.aiming.ready.ReadyToShootGate;
@@ -9,6 +7,8 @@ import org.team11785.starforge.aiming.ready.RobotAcceleration;
 import org.team11785.starforge.aiming.ready.ShotBlocker;
 import org.team11785.starforge.aiming.ready.ShotConditions;
 import org.team11785.starforge.aiming.ready.StandardReadyChecks;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
  * The facade a robot calls once per loop while it may shoot: solves the moving shot, fills the
@@ -62,7 +62,7 @@ public class ShotAimer {
     return new ShotAimer(solver, gate, aim, measurements, recorder);
   }
 
-  public void update(Pose2d robot, ChassisSpeeds fieldSpeeds, double dtSeconds) {
+  public void update(Pose2d robot, ChassisVelocities fieldSpeeds, double dtSeconds) {
     MovingShotSolution solution = solver.solve(robot, fieldSpeeds);
     fillConditions(solution, robot, fieldSpeeds, dtSeconds);
     gate.update(conditions, dtSeconds);
@@ -96,7 +96,7 @@ public class ShotAimer {
   }
 
   private void fillConditions(
-      MovingShotSolution solution, Pose2d robot, ChassisSpeeds fieldSpeeds, double dtSeconds) {
+      MovingShotSolution solution, Pose2d robot, ChassisVelocities fieldSpeeds, double dtSeconds) {
     conditions.distanceMeters = solution.distanceMeters();
     conditions.flywheelGoalRadiansPerSecond = solution.flywheelRadiansPerSecond();
     conditions.flywheelRadiansPerSecond = measurements.flywheelRadiansPerSecond();
@@ -104,10 +104,8 @@ public class ShotAimer {
     conditions.hoodRadians = measurements.hoodRadians();
     conditions.aimGoalRadians = solution.fieldHeadingRadians();
     conditions.aimRadians = measurements.aimFieldRadians(robot);
-    conditions.robotSpeedMetersPerSec =
-        Math.hypot(fieldSpeeds.vxMetersPerSecond, fieldSpeeds.vyMetersPerSecond);
+    conditions.robotSpeedMetersPerSec = Math.hypot(fieldSpeeds.vx, fieldSpeeds.vy);
     conditions.robotAccelerationMetersPerSecSquared =
-        acceleration.update(
-            fieldSpeeds.vxMetersPerSecond, fieldSpeeds.vyMetersPerSecond, dtSeconds);
+        acceleration.update(fieldSpeeds.vx, fieldSpeeds.vy, dtSeconds);
   }
 }

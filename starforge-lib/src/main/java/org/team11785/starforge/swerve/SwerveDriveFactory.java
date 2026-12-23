@@ -1,6 +1,5 @@
 package org.team11785.starforge.swerve;
 
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.locks.Lock;
@@ -10,6 +9,7 @@ import org.team11785.starforge.heading.HeadingSource;
 import org.team11785.starforge.swerve.heading.GyroHeading;
 import org.team11785.starforge.swerve.io.ModuleIO;
 import org.team11785.starforge.swerve.odometry.SwerveOdometry;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
 
 /**
  * Builds a {@link Drive} from its IO objects. Heading comes from the first connected gyro, and from

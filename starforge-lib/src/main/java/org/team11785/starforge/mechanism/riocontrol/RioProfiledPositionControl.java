@@ -1,16 +1,16 @@
 package org.team11785.starforge.mechanism.riocontrol;
 
-import edu.wpi.first.math.controller.ProfiledPIDController;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.math.trajectory.TrapezoidProfile.State;
 import org.team11785.starforge.mechanism.config.LiveGains;
 import org.team11785.starforge.mechanism.config.MechanismGains;
 import org.team11785.starforge.mechanism.config.MotionConstraints;
 import org.team11785.starforge.mechanism.model.PositionFeedforward;
+import org.wpilib.math.controller.ProfiledPIDController;
+import org.wpilib.math.trajectory.TrapezoidProfile;
+import org.wpilib.math.trajectory.TrapezoidProfile.State;
 
 /**
- * A trapezoid-profiled PD loop with feedforward at the profile's setpoint, computed on the roboRIO
- * once per loop. Volts out, mechanism units in.
+ * A trapezoid-profiled PD loop with feedforward at the profile's setpoint, computed on the
+ * Systemcore once per loop. Volts out, mechanism units in.
  */
 public class RioProfiledPositionControl {
   private static final double NO_INTEGRAL = 0.0;

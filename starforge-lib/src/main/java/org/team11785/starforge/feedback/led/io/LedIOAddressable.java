@@ -1,27 +1,25 @@
 package org.team11785.starforge.feedback.led.io;
 
-import edu.wpi.first.wpilibj.AddressableLED;
-import edu.wpi.first.wpilibj.AddressableLEDBuffer;
 import org.team11785.starforge.feedback.led.LedFrame;
 import org.team11785.starforge.feedback.led.LedIO;
 import org.team11785.starforge.feedback.led.pattern.LedPixels;
 import org.team11785.starforge.feedback.led.pattern.RgbColor;
+import org.wpilib.hardware.led.AddressableLED;
+import org.wpilib.hardware.led.AddressableLEDBuffer;
 
 /**
- * One WS2812-style strip on a roboRIO PWM port. The roboRIO drives only one AddressableLED, so
- * daisy-chain every strip and split it with segments. Works unchanged in simulation, where WPILib's
- * sim GUI shows it under "Addressable LEDs".
+ * One WS2812-style strip on a Systemcore I/O pin. Works unchanged in simulation, where WPILib's sim
+ * GUI shows it under "Addressable LEDs".
  */
 public class LedIOAddressable implements LedIO {
   private final AddressableLED strip;
   private final AddressableLEDBuffer buffer;
 
-  public LedIOAddressable(int pwmPort, int length) {
-    strip = new AddressableLED(pwmPort);
+  public LedIOAddressable(int channel, int length) {
+    strip = new AddressableLED(channel);
     buffer = new AddressableLEDBuffer(length);
     strip.setLength(length);
     strip.setData(buffer);
-    strip.start();
   }
 
   @Override

@@ -1,7 +1,7 @@
 package org.team11785.starforge.mechanism.sim;
 
-import edu.wpi.first.math.system.plant.DCMotor;
 import org.team11785.starforge.mechanism.config.Gearbox;
+import org.wpilib.math.system.DCMotor;
 
 /**
  * How far the simulated mechanism differs from the model the gains were computed from. A factor of
@@ -26,11 +26,11 @@ public record PlantMismatch(double inertiaScale, double kVScale) {
     DCMotor motor = gearbox.motor();
     DCMotor scaled =
         new DCMotor(
-            motor.nominalVoltageVolts,
-            motor.stallTorqueNewtonMeters,
-            motor.stallCurrentAmps,
-            motor.freeCurrentAmps,
-            motor.freeSpeedRadPerSec / kVScale,
+            motor.nominalVoltage,
+            motor.stallTorque,
+            motor.stallCurrent,
+            motor.freeCurrent,
+            motor.freeSpeed / kVScale,
             ONE_MOTOR);
     return new Gearbox(scaled, gearbox.motorCount(), gearbox.reduction());
   }

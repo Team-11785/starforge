@@ -1,9 +1,9 @@
 package org.team11785.starforge.aiming.sim;
 
-import edu.wpi.first.math.geometry.Translation2d;
 import org.team11785.starforge.aiming.ballistic.FlyingProjectile;
 import org.team11785.starforge.aiming.ballistic.ProjectileFlight;
 import org.team11785.starforge.simulation.gamepiece.ProjectileStart;
+import org.wpilib.math.geometry.Translation2d;
 
 /**
  * Flies a launched piece in plain Java and finds where it comes down through the target's height,

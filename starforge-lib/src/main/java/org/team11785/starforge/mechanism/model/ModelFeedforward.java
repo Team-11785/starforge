@@ -25,7 +25,7 @@ public record ModelFeedforward(double kG, double kV, double kA) {
    * one motor's winding resistance, and no kV, because the current loop already cancels back-EMF.
    */
   public ModelFeedforward inTorqueCurrent(Gearbox gearbox) {
-    double ohmsPerMotor = gearbox.motor().rOhms;
+    double ohmsPerMotor = gearbox.motor().R;
     return new ModelFeedforward(kG / ohmsPerMotor, NO_BACK_EMF_TERM, kA / ohmsPerMotor);
   }
 }

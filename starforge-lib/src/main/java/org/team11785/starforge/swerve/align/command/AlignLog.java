@@ -1,7 +1,7 @@
 package org.team11785.starforge.swerve.align.command;
 
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import org.littletonrobotics.junction.Logger;
+import org.team11785.starforge.motion.ProfileState;
 import org.team11785.starforge.swerve.align.DriveToPoseController;
 
 /**
@@ -29,8 +29,7 @@ public final class AlignLog {
     writeProfile(controller.distanceSetpoint(), controller.headingSetpoint());
   }
 
-  private static void writeProfile(
-      TrapezoidProfile.State distance, TrapezoidProfile.State heading) {
+  private static void writeProfile(ProfileState distance, ProfileState heading) {
     Logger.recordOutput(PROFILE_DISTANCE, distance.position);
     Logger.recordOutput(PROFILE_SPEED, distance.velocity);
     Logger.recordOutput(PROFILE_HEADING, heading.position);

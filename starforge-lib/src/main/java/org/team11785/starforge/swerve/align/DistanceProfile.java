@@ -1,6 +1,7 @@
 package org.team11785.starforge.swerve.align;
 
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import org.team11785.starforge.motion.ProfileState;
+import org.team11785.starforge.motion.TrapezoidMotion;
 
 /**
  * A trapezoid profile on the distance left to the goal: it starts at the robot's distance and speed
@@ -8,11 +9,12 @@ import edu.wpi.first.math.trajectory.TrapezoidProfile;
  * distance, so moving toward the goal is negative.
  */
 public class DistanceProfile {
-  private static final TrapezoidProfile.State AT_GOAL = new TrapezoidProfile.State(0.0, 0.0);
+  private static final double AT_GOAL = 0.0;
+  private static final double AT_REST = 0.0;
 
-  private final TrapezoidProfile.State setpoint = new TrapezoidProfile.State();
+  private final ProfileState setpoint = new ProfileState();
   private AlignConstraints constraints;
-  private TrapezoidProfile profile;
+  private TrapezoidMotion motion;
 
   /**
    * @param speedTowardGoalMetersPerSec how fast the robot already closes in; capped at the limit
@@ -25,15 +27,13 @@ public class DistanceProfile {
   }
 
   /** Advances one loop and returns the new setpoint (the same object every call). */
-  public TrapezoidProfile.State step(double dtSeconds, AlignConstraints limits) {
+  public ProfileState step(double dtSeconds, AlignConstraints limits) {
     useConstraints(limits);
-    TrapezoidProfile.State next = profile.calculate(dtSeconds, setpoint, AT_GOAL);
-    setpoint.position = next.position;
-    setpoint.velocity = next.velocity;
+    motion.step(setpoint, AT_GOAL, AT_REST, dtSeconds);
     return setpoint;
   }
 
-  public TrapezoidProfile.State setpoint() {
+  public ProfileState setpoint() {
     return setpoint;
   }
 
@@ -41,7 +41,7 @@ public class DistanceProfile {
   private void useConstraints(AlignConstraints limits) {
     if (!limits.equals(constraints)) {
       constraints = limits;
-      profile = new TrapezoidProfile(limits.linear());
+      motion = new TrapezoidMotion(limits.linear().maxVelocity, limits.linear().maxAcceleration);
     }
   }
 

@@ -1,11 +1,11 @@
 package org.team11785.starforge.swerve.tuning;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 import org.team11785.starforge.swerve.Drive;
 import org.team11785.starforge.swerve.command.PointModules;
 import org.team11785.starforge.tuning.DistanceFromStart;
+import org.wpilib.command2.SequentialCommandGroup;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.tunable.Tunables;
 
 /**
  * T3: wheel radius by tape measure. Works without a gyro, unlike the spin routine.
@@ -20,7 +20,7 @@ import org.team11785.starforge.tuning.DistanceFromStart;
  * </ol>
  */
 public class WheelRadiusTapeTest extends SequentialCommandGroup {
-  private static final String TUNABLE_PREFIX = "/Tuning/WheelRadiusTape/";
+  private static final String TUNABLE_PREFIX = "Tuning/WheelRadiusTape/";
   private static final double DEFAULT_SPEED_METERS_PER_SEC = 0.5;
   private static final double DEFAULT_TARGET_DISTANCE_METERS = 3.0;
   private static final double ORIENT_SECONDS = 1.0;
@@ -28,17 +28,16 @@ public class WheelRadiusTapeTest extends SequentialCommandGroup {
   public WheelRadiusTapeTest(Drive drive) {
     DistanceFromStart distanceFromStart = new DistanceFromStart();
     addCommands(
-        new PointModules(drive, Rotation2d.kZero, ORIENT_SECONDS),
+        new PointModules(drive, Rotation2d.ZERO, ORIENT_SECONDS),
         new DriveStraightDistance(
             drive,
-            new LoggedNetworkNumber(
-                TUNABLE_PREFIX + "SpeedMetersPerSec", DEFAULT_SPEED_METERS_PER_SEC),
-            new LoggedNetworkNumber(
+            Tunables.addDouble(TUNABLE_PREFIX + "SpeedMetersPerSec", DEFAULT_SPEED_METERS_PER_SEC),
+            Tunables.addDouble(
                 TUNABLE_PREFIX + "TargetDistanceMeters", DEFAULT_TARGET_DISTANCE_METERS),
             distanceFromStart),
         new ReportWheelRadiusCorrection(
             drive,
             distanceFromStart,
-            new LoggedNetworkNumber(TUNABLE_PREFIX + "MeasuredDistanceMeters", 0.0)));
+            Tunables.addDouble(TUNABLE_PREFIX + "MeasuredDistanceMeters", 0.0)));
   }
 }

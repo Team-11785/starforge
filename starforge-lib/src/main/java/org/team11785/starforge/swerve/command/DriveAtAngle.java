@@ -1,14 +1,14 @@
 package org.team11785.starforge.swerve.command;
 
-import edu.wpi.first.math.controller.ProfiledPIDController;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.wpilibj2.command.Command;
-import org.team11785.starforge.field.AllianceFlip;
+import org.team11785.starforge.field.DriverPerspective;
 import org.team11785.starforge.input.DriveInput;
 import org.team11785.starforge.input.ShapedDriveInput;
 import org.team11785.starforge.swerve.Drive;
+import org.wpilib.command2.Command;
+import org.wpilib.math.controller.ProfiledPIDController;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.trajectory.TrapezoidProfile;
 
 /**
  * Snap to angle: the {@link DriveInput}'s translation drives field-relative while a PID holds the
@@ -22,6 +22,7 @@ public class DriveAtAngle extends Command {
   private static final double ANGLE_MAX_ACCELERATION_RAD_PER_SEC_SQUARED = 20.0;
 
   private final Drive drive;
+  private final DriverPerspective perspective = DriverPerspective.ofDriverStation();
   private final DriveInput input;
   private final Rotation2d targetAngle;
   private final ProfiledPIDController angleController =
@@ -49,24 +50,17 @@ public class DriveAtAngle extends Command {
   public void execute() {
     double omegaRadPerSec =
         angleController.calculate(drive.getRotation().getRadians(), targetAngle.getRadians());
-    ChassisSpeeds fieldSpeeds =
-        new ChassisSpeeds(
+    ChassisVelocities fieldSpeeds =
+        new ChassisVelocities(
             input.forward() * drive.getMaxLinearSpeedMetersPerSec(),
             input.left() * drive.getMaxLinearSpeedMetersPerSec(),
             omegaRadPerSec);
-    drive.runVelocity(ChassisSpeeds.fromFieldRelativeSpeeds(fieldSpeeds, driverForward()));
+    drive.runVelocity(
+        fieldSpeeds.toRobotRelative(perspective.headingSeenByDriver(drive.getRotation())));
   }
 
   @Override
   public boolean isFinished() {
     return false;
-  }
-
-  /** The robot heading measured from the driver's "forward", which flips on the red alliance. */
-  private Rotation2d driverForward() {
-    if (AllianceFlip.isRedAlliance()) {
-      return drive.getRotation().plus(Rotation2d.k180deg);
-    }
-    return drive.getRotation();
   }
 }

@@ -6,7 +6,7 @@ package org.team11785.starforge.hardware.rev;
  * @param nominalVolts the voltage compensation target; the Spark's PID output is a duty cycle, so
  *     with compensation on a duty cycle of 1 is exactly this many volts and the gains convert
  * @param signals the status frame periods
- * @param loopPeriodSeconds the robot loop period, for a profile advanced on the roboRIO
+ * @param loopPeriodSeconds the robot loop period, for a profile advanced on the Systemcore
  */
 public record SparkSettings(
     double nominalVolts, SparkSignalPeriods signals, double loopPeriodSeconds) {

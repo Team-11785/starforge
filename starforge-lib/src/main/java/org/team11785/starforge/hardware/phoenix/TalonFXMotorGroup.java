@@ -9,17 +9,17 @@ import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
-import edu.wpi.first.math.filter.Debouncer;
-import edu.wpi.first.math.filter.Debouncer.DebounceType;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Temperature;
-import edu.wpi.first.units.measure.Voltage;
 import org.team11785.starforge.mechanism.config.CanMotorIds;
 import org.team11785.starforge.mechanism.config.HardwareLimits;
 import org.team11785.starforge.mechanism.config.MotorGroupConfig;
 import org.team11785.starforge.mechanism.config.ProfileShape;
+import org.wpilib.math.filter.Debouncer;
+import org.wpilib.math.filter.Debouncer.DebounceType;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Temperature;
+import org.wpilib.units.measure.Voltage;
 
 /**
  * A leader Talon FX and its optional follower: applies the configuration, registers the signals for
@@ -45,7 +45,7 @@ public class TalonFXMotorGroup {
   private final BaseStatusSignal[] healthSignals;
   private final BaseStatusSignal[] allSignals;
   private final Debouncer connectedDebounce =
-      new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.kFalling);
+      new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.FALLING);
   private final VoltageOut voltageRequest;
   private final VoltageOut homingVoltageRequest;
   private final VelocityRequest velocityRequest;

@@ -1,6 +1,6 @@
 package org.team11785.starforge.tuning;
 
-import edu.wpi.first.math.MathUtil;
+import org.wpilib.math.util.MathUtil;
 
 /** Error between two angles in degrees, taking the short way around. */
 public class WrappedDegreesError implements StepErrorMeasure {

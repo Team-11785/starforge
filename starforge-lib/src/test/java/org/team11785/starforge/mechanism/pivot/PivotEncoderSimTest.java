@@ -13,6 +13,7 @@ import org.team11785.starforge.mechanism.sim.StationaryMount;
 /** A pivot that boots off its hard stop: only an absolute encoder knows where it is. */
 class PivotEncoderSimTest {
   private static final double OFF_THE_STOP_RADIANS = Math.toRadians(30.0);
+
   /** One loop of the arm sagging under gravity before the first reading. */
   private static final double EPSILON = Math.toRadians(1.0);
 

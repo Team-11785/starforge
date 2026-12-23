@@ -18,7 +18,7 @@ import org.team11785.starforge.sensor.limit.LimitSwitchIOSim;
 import org.team11785.starforge.sensor.limit.SimSwitchPlacement;
 import org.team11785.starforge.sensor.limit.SwitchSide;
 
-/** A roboRIO top switch stops an elevator driven up open loop, about one loop late. */
+/** A Systemcore top switch stops an elevator driven up open loop, about one loop late. */
 class SwitchGuardTest {
   private static final double TOP_SWITCH_METERS = 0.8;
   private static final double HYSTERESIS_METERS = 0.005;

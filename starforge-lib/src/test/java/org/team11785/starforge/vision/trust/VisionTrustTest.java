@@ -4,18 +4,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.vision.PoseObservation;
 import org.team11785.starforge.vision.PoseObservationType;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation3d;
 
 class VisionTrustTest {
   private static final double FIELD_LENGTH_METERS = 16.541;
   private static final double FIELD_WIDTH_METERS = 8.069;
+  private static final double HALF_LENGTH_METERS = FIELD_LENGTH_METERS / 2.0;
+  private static final double HALF_WIDTH_METERS = FIELD_WIDTH_METERS / 2.0;
   private static final double TIMESTAMP_SECONDS = 1.0;
-  private static final double MID_FIELD_X_METERS = 8.0;
-  private static final double MID_FIELD_Y_METERS = 4.0;
+  private static final double MID_FIELD_X_METERS = 1.0;
+  private static final double MID_FIELD_Y_METERS = -0.5;
   private static final double CLEAR_AMBIGUITY = 0.1;
   private static final double HIGH_AMBIGUITY = 0.5;
   private static final double ONE_METER = 1.0;
@@ -67,12 +69,13 @@ class VisionTrustTest {
 
   @Test
   void rejectsPosesOffEachSideOfTheField() {
-    assertFalse(trust.isAccepted(observation(-0.1, MID_FIELD_Y_METERS, 0.0, 1)));
     assertFalse(
-        trust.isAccepted(observation(FIELD_LENGTH_METERS + 0.1, MID_FIELD_Y_METERS, 0.0, 1)));
-    assertFalse(trust.isAccepted(observation(MID_FIELD_X_METERS, -0.1, 0.0, 1)));
+        trust.isAccepted(observation(-HALF_LENGTH_METERS - 0.1, MID_FIELD_Y_METERS, 0.0, 1)));
     assertFalse(
-        trust.isAccepted(observation(MID_FIELD_X_METERS, FIELD_WIDTH_METERS + 0.1, 0.0, 1)));
+        trust.isAccepted(observation(HALF_LENGTH_METERS + 0.1, MID_FIELD_Y_METERS, 0.0, 1)));
+    assertFalse(
+        trust.isAccepted(observation(MID_FIELD_X_METERS, -HALF_WIDTH_METERS - 0.1, 0.0, 1)));
+    assertFalse(trust.isAccepted(observation(MID_FIELD_X_METERS, HALF_WIDTH_METERS + 0.1, 0.0, 1)));
   }
 
   @Test
@@ -134,7 +137,7 @@ class VisionTrustTest {
       double xMeters, double yMeters, double zMeters, int tagCount) {
     return new PoseObservation(
         TIMESTAMP_SECONDS,
-        new Pose3d(xMeters, yMeters, zMeters, Rotation3d.kZero),
+        new Pose3d(xMeters, yMeters, zMeters, Rotation3d.ZERO),
         CLEAR_AMBIGUITY,
         tagCount,
         ONE_METER,
@@ -144,7 +147,7 @@ class VisionTrustTest {
   private static PoseObservation withAmbiguity(double ambiguity, int tagCount) {
     return new PoseObservation(
         TIMESTAMP_SECONDS,
-        new Pose3d(MID_FIELD_X_METERS, MID_FIELD_Y_METERS, 0.0, Rotation3d.kZero),
+        new Pose3d(MID_FIELD_X_METERS, MID_FIELD_Y_METERS, 0.0, Rotation3d.ZERO),
         ambiguity,
         tagCount,
         ONE_METER,
@@ -155,7 +158,7 @@ class VisionTrustTest {
       double distanceMeters, int tagCount, PoseObservationType type) {
     return new PoseObservation(
         TIMESTAMP_SECONDS,
-        new Pose3d(MID_FIELD_X_METERS, MID_FIELD_Y_METERS, 0.0, Rotation3d.kZero),
+        new Pose3d(MID_FIELD_X_METERS, MID_FIELD_Y_METERS, 0.0, Rotation3d.ZERO),
         CLEAR_AMBIGUITY,
         tagCount,
         distanceMeters,

@@ -1,6 +1,6 @@
 package org.team11785.starforge.mechanism.pivot;
 
-import edu.wpi.first.math.geometry.Transform3d;
+import org.wpilib.math.geometry.Transform3d;
 
 /**
  * Where a pivot's AdvantageScope component sits: the pivot axis relative to its mount, the axis it

@@ -1,12 +1,12 @@
 package org.team11785.starforge.superstructure;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import org.team11785.starforge.aiming.MovingShotSolution;
 import org.team11785.starforge.mechanism.turret.TurretAimPlanner;
 import org.team11785.starforge.mechanism.turret.TurretConfig;
 import org.team11785.starforge.mechanism.turret.io.TurretIOInputs;
 import org.team11785.starforge.mechanism.turret.io.TurretIOSim;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
  * A simulated turret as a superstructure joint, standing in for a robot's own turret joint: a fixed
@@ -40,7 +40,7 @@ final class SimTurretShotJoint implements SuperstructureJoint, ShotFollower {
   }
 
   @Override
-  public void follow(MovingShotSolution shot, Pose2d robot, ChassisSpeeds fieldSpeeds) {
+  public void follow(MovingShotSolution shot, Pose2d robot, ChassisVelocities fieldSpeeds) {
     if (!following) {
       return;
     }
@@ -48,7 +48,7 @@ final class SimTurretShotJoint implements SuperstructureJoint, ShotFollower {
         shot.fieldHeadingRadians(),
         shot.headingRateRadPerSec(),
         robot.getRotation().getRadians(),
-        fieldSpeeds.omegaRadiansPerSecond,
+        fieldSpeeds.omega,
         inputs.positionRadians);
     planner.sendTo(io);
     aimedOnce = true;

@@ -2,8 +2,8 @@ package org.team11785.starforge.input;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import edu.wpi.first.math.geometry.Translation2d;
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.geometry.Translation2d;
 
 class ShapedDriveInputTest {
   private static final double EPSILON = 1e-9;

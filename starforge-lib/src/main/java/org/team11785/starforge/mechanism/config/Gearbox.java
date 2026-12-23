@@ -1,6 +1,6 @@
 package org.team11785.starforge.mechanism.config;
 
-import edu.wpi.first.math.system.plant.DCMotor;
+import org.wpilib.math.system.DCMotor;
 
 /**
  * The motors driving a mechanism and the reduction between them and the output.
@@ -14,11 +14,11 @@ public record Gearbox(DCMotor motor, int motorCount, double reduction) {
   /** The model of every motor together, as WPILib's sims and the model math expect. */
   public DCMotor combinedMotors() {
     return new DCMotor(
-        motor.nominalVoltageVolts,
-        motor.stallTorqueNewtonMeters,
-        motor.stallCurrentAmps,
-        motor.freeCurrentAmps,
-        motor.freeSpeedRadPerSec,
+        motor.nominalVoltage,
+        motor.stallTorque,
+        motor.stallCurrent,
+        motor.freeCurrent,
+        motor.freeSpeed,
         motorCount);
   }
 }

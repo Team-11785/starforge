@@ -1,6 +1,6 @@
 package org.team11785.starforge.swerve.sim;
 
-import edu.wpi.first.math.system.plant.DCMotor;
+import org.wpilib.math.system.DCMotor;
 
 /**
  * One swerve module as the physics sim builds it. Every module is built the same.

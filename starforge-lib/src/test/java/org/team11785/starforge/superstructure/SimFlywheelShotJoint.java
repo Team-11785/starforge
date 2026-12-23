@@ -1,11 +1,11 @@
 package org.team11785.starforge.superstructure;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import org.team11785.starforge.aiming.MovingShotSolution;
 import org.team11785.starforge.mechanism.flywheel.FlywheelConfig;
 import org.team11785.starforge.mechanism.flywheel.io.FlywheelIOInputs;
 import org.team11785.starforge.mechanism.flywheel.io.FlywheelIOSim;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /** A simulated flywheel that follows the shot's speed while told to. */
 final class SimFlywheelShotJoint implements SuperstructureJoint, ShotFollower {
@@ -25,7 +25,7 @@ final class SimFlywheelShotJoint implements SuperstructureJoint, ShotFollower {
   }
 
   @Override
-  public void follow(MovingShotSolution shot, Pose2d robot, ChassisSpeeds fieldSpeeds) {
+  public void follow(MovingShotSolution shot, Pose2d robot, ChassisVelocities fieldSpeeds) {
     if (following) {
       spinAt(shot.flywheelRadiansPerSecond());
     }

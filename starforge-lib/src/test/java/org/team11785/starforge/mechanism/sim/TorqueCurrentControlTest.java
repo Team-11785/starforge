@@ -2,13 +2,13 @@ package org.team11785.starforge.mechanism.sim;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import edu.wpi.first.math.system.plant.DCMotor;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.mechanism.ConfigVariants;
 import org.team11785.starforge.mechanism.config.Gearbox;
 import org.team11785.starforge.mechanism.elevator.ElevatorConfig;
 import org.team11785.starforge.mechanism.elevator.io.ElevatorIOInputs;
 import org.team11785.starforge.mechanism.elevator.io.ElevatorIOSim;
+import org.wpilib.math.system.DCMotor;
 
 class TorqueCurrentControlTest {
   private static final double DT = 0.001;

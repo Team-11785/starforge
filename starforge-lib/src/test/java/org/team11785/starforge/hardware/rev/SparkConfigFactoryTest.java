@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.wpi.first.math.system.plant.DCMotor;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.mechanism.config.CanMotorIds;
 import org.team11785.starforge.mechanism.config.CurrentLimits;
@@ -20,6 +19,7 @@ import org.team11785.starforge.mechanism.config.MotionConstraints;
 import org.team11785.starforge.mechanism.config.MotorGroupConfig;
 import org.team11785.starforge.mechanism.config.ProfileShape;
 import org.team11785.starforge.mechanism.config.SoftLimits;
+import org.wpilib.math.system.DCMotor;
 
 class SparkConfigFactoryTest {
   private static final double EPSILON = 1e-12;
@@ -32,7 +32,7 @@ class SparkConfigFactoryTest {
   private static final MechanismGains GAINS = new MechanismGains(36.0, 0.6, 0.15, 0.4, 2.5, 0.1);
   private static final MotorGroupConfig MOTORS =
       new MotorGroupConfig(
-          new CanMotorIds("rio", LEADER_ID, FOLLOWER_ID, true),
+          new CanMotorIds("can_s0", LEADER_ID, FOLLOWER_ID, true),
           new Gearbox(DCMotor.getNeoVortex(1), 2, REDUCTION),
           true,
           true,

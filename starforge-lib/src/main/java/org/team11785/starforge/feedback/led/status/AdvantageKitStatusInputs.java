@@ -12,7 +12,7 @@ public final class AdvantageKitStatusInputs {
 
   private AdvantageKitStatusInputs() {}
 
-  /** The roboRIO battery, logged under {@link #BATTERY_KEY}. */
+  /** The Systemcore battery, logged under {@link #BATTERY_KEY}. */
   public static LoggedBatteryMonitor battery() {
     BatteryInputsAutoLogged inputs = new BatteryInputsAutoLogged();
     return new LoggedBatteryMonitor(

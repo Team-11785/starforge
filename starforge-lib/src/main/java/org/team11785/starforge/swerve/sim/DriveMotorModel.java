@@ -1,6 +1,6 @@
 package org.team11785.starforge.swerve.sim;
 
-import edu.wpi.first.math.system.plant.DCMotor;
+import org.wpilib.math.system.DCMotor;
 
 /**
  * One drive motor pushing its share of the robot through the drive gearbox, described from the
@@ -72,7 +72,7 @@ public class DriveMotorModel {
    * @return volts per wheel rot/s
    */
   public double expectedKvVoltsPerRotPerSec() {
-    return gearRatio * RADIANS_PER_ROTATION / motor.KvRadPerSecPerVolt;
+    return gearRatio * RADIANS_PER_ROTATION / motor.Kv;
   }
 
   /**
@@ -83,8 +83,8 @@ public class DriveMotorModel {
    */
   public double expectedKaVoltsPerRotPerSecSq() {
     return RADIANS_PER_ROTATION
-        * motor.rOhms
+        * motor.R
         * reflectedInertiaKgMetersSquared()
-        / (gearRatio * motor.KtNMPerAmp);
+        / (gearRatio * motor.Kt);
   }
 }

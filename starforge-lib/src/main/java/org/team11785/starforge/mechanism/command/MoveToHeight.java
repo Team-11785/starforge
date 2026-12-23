@@ -1,7 +1,7 @@
 package org.team11785.starforge.mechanism.command;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import org.team11785.starforge.mechanism.elevator.Elevator;
+import org.wpilib.command2.Command;
 
 /** Moves the elevator to a height and finishes there; the elevator keeps holding it. */
 public class MoveToHeight extends Command {

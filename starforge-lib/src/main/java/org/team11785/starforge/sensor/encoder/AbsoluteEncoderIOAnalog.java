@@ -1,9 +1,9 @@
 package org.team11785.starforge.sensor.encoder;
 
-import edu.wpi.first.wpilibj.AnalogEncoder;
+import org.wpilib.hardware.rotation.AnalogEncoder;
 
 /**
- * An analog absolute encoder (MA3 analog, Thrifty, CTRE Mag in analog mode) on a roboRIO analog
+ * An analog absolute encoder (MA3 analog, Thrifty, CTRE Mag in analog mode) on a Systemcore analog
  * input. An analog signal cannot show a cut wire (0 V is a real angle), so it always reports
  * connected; prefer a duty-cycle encoder where the choice exists.
  */

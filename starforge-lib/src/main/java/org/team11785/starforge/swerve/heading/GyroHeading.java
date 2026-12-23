@@ -1,13 +1,13 @@
 package org.team11785.starforge.swerve.heading;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Twist2d;
-import edu.wpi.first.wpilibj.Alert;
-import edu.wpi.first.wpilibj.Alert.AlertType;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.heading.HeadingSource;
 import org.team11785.starforge.swerve.io.GyroIO;
 import org.team11785.starforge.swerve.io.GyroIOInputsAutoLogged;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Twist2d;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 
 /**
  * Heading read from a gyro. Holds its last value while the gyro is disconnected. Each gyro logs
@@ -20,7 +20,7 @@ public class GyroHeading implements HeadingSource {
   private final GyroIOInputsAutoLogged inputs = new GyroIOInputsAutoLogged();
   private final String logKey;
   private final Alert disconnectedAlert;
-  private Rotation2d lastHeading = Rotation2d.kZero;
+  private Rotation2d lastHeading = Rotation2d.ZERO;
 
   /**
    * @param name the gyro's name, logged under {@code Drive/Gyro/<name>}
@@ -28,7 +28,7 @@ public class GyroHeading implements HeadingSource {
   public GyroHeading(GyroIO io, String name) {
     this.io = io;
     logKey = LOG_KEY_PREFIX + name;
-    disconnectedAlert = new Alert(name + " gyro disconnected.", AlertType.kError);
+    disconnectedAlert = new Alert(name + " gyro disconnected.", Level.HIGH);
   }
 
   @Override

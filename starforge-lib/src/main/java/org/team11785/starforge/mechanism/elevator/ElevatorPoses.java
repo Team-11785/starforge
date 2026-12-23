@@ -1,8 +1,8 @@
 package org.team11785.starforge.mechanism.elevator;
 
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Translation3d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Translation3d;
 
 /**
  * Robot-relative poses of an elevator's stages and carriage along a mast in the x-z plane. WPILib
@@ -17,7 +17,7 @@ public class ElevatorPoses {
   private final StageKinematics stages;
   private final double[] stageTravels;
   private final Pose3d[] stagePoses;
-  private Pose3d carriagePose = Pose3d.kZero;
+  private Pose3d carriagePose = Pose3d.ZERO;
   private double lastCarriageTravelMeters = Double.NaN;
 
   public ElevatorPoses(ElevatorVisualization visualization, double mastAngleRadians) {
@@ -57,6 +57,6 @@ public class ElevatorPoses {
         mastOrigin.getX() + distanceMeters * mastCos,
         mastOrigin.getY(),
         mastOrigin.getZ() + distanceMeters * mastSin,
-        Rotation3d.kZero);
+        Rotation3d.ZERO);
   }
 }

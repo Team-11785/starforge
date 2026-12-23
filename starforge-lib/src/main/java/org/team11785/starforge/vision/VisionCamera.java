@@ -1,15 +1,15 @@
 package org.team11785.starforge.vision;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.wpilibj.Alert;
-import edu.wpi.first.wpilibj.Alert.AlertType;
 import java.util.Optional;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.vision.io.VisionIO;
 import org.team11785.starforge.vision.io.VisionIOInputsAutoLogged;
 import org.team11785.starforge.vision.pipeline.CameraProcessor;
 import org.team11785.starforge.vision.pipeline.CameraResults;
+import org.wpilib.fields.Field;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 
 /** One camera: its IO and logged inputs, its processing chain, and its log keys. */
 public class VisionCamera {
@@ -29,11 +29,11 @@ public class VisionCamera {
     logKey = LOG_PREFIX + config.name();
     log = new CameraResultsLog(logKey);
     disconnectedAlert =
-        new Alert("Vision camera " + config.name() + " is disconnected.", AlertType.kWarning);
+        new Alert("Vision camera " + config.name() + " is disconnected.", Level.MEDIUM);
   }
 
   /** Reads and logs this loop's frames, then sends the accepted ones to the estimator. */
-  public void periodic(AprilTagFieldLayout fieldLayout) {
+  public void periodic(Field fieldLayout) {
     io.updateInputs(inputs);
     Logger.processInputs(logKey, inputs);
     disconnectedAlert.set(!inputs.connected);
@@ -55,7 +55,7 @@ public class VisionCamera {
     return inputs.connected;
   }
 
-  private void addTagPoses(AprilTagFieldLayout fieldLayout) {
+  private void addTagPoses(Field fieldLayout) {
     for (int tagId : inputs.tagIds) {
       Optional<Pose3d> tagPose = fieldLayout.getTagPose(tagId);
       if (tagPose.isPresent()) {

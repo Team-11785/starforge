@@ -1,6 +1,6 @@
 package org.team11785.starforge.swerve.sim;
 
-import edu.wpi.first.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 
 /**
  * The sim drive velocity loop's gains. Tuner X has no separate set for simulation.
@@ -19,6 +19,6 @@ public record SimDriveGains(double kp, double kd, double kvVoltSecondsPerRotatio
   }
 
   public double kvVoltSecondsPerRadian() {
-    return 1.0 / Units.rotationsToRadians(1.0 / kvVoltSecondsPerRotation);
+    return 1.0 / UnitConversions.rotationsToRadians(1.0 / kvVoltSecondsPerRotation);
   }
 }

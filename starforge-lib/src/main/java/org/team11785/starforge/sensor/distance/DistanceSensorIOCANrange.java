@@ -7,12 +7,12 @@ import com.ctre.phoenix6.configs.CANrangeConfiguration;
 import com.ctre.phoenix6.hardware.CANrange;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.signals.MeasurementHealthValue;
-import edu.wpi.first.math.filter.Debouncer;
-import edu.wpi.first.math.filter.Debouncer.DebounceType;
-import edu.wpi.first.units.measure.Distance;
 import org.team11785.starforge.hardware.phoenix.CANrangeConfigurationAttempt;
 import org.team11785.starforge.hardware.phoenix.PhoenixContext;
 import org.team11785.starforge.hardware.phoenix.PhoenixRetry;
+import org.wpilib.math.filter.Debouncer;
+import org.wpilib.math.filter.Debouncer.DebounceType;
+import org.wpilib.units.measure.Distance;
 
 /**
  * A CANrange (Phoenix 6) as a distance sensor. A reading is valid when its signals are fresh, the
@@ -30,7 +30,7 @@ public class DistanceSensorIOCANrange implements DistanceSensorIO {
   private final BaseStatusSignal[] signals;
   private final DistanceRange range;
   private final Debouncer connectedDebounce =
-      new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.kFalling);
+      new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.FALLING);
 
   public DistanceSensorIOCANrange(CANrangeDistanceConfig config, PhoenixContext phoenix) {
     CANrange sensor = new CANrange(config.canId(), new CANBus(config.busName()));

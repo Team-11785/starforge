@@ -5,7 +5,7 @@ import org.team11785.starforge.mechanism.config.MotionConstraints;
 import org.team11785.starforge.mechanism.pivot.io.PivotIO;
 import org.team11785.starforge.mechanism.pivot.io.PivotIOInputs;
 
-/** A pivot IO guarded by roboRIO switches. See {@link ElevatorIOSwitchGuard}. */
+/** A pivot IO guarded by Systemcore switches. See {@link ElevatorIOSwitchGuard}. */
 public class PivotIOSwitchGuard implements PivotIO {
   private final PivotIO motor;
   private final OutputGuard guard;

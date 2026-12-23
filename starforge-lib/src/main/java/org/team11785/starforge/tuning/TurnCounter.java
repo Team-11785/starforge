@@ -1,6 +1,6 @@
 package org.team11785.starforge.tuning;
 
-import edu.wpi.first.math.MathUtil;
+import org.wpilib.math.util.MathUtil;
 
 /**
  * Adds up how far the robot has turned, counter-clockwise positive, across many full turns. Each

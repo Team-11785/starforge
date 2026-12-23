@@ -1,8 +1,8 @@
 package org.team11785.starforge.mechanism.command;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import org.team11785.starforge.mechanism.homing.Homeable;
 import org.team11785.starforge.mechanism.homing.HomingProcedure;
+import org.wpilib.command2.Command;
 
 /**
  * Runs any homing procedure (hard stop, limit switch) on a mechanism until it finds its reference,

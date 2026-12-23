@@ -1,12 +1,12 @@
 package org.team11785.starforge.simulation.gamepiece;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Translation3d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
  * Turns a mechanism's exit pose on the robot into a {@link ProjectileStart} on the field. The exit
@@ -27,7 +27,7 @@ public final class LaunchKinematics {
    */
   public static ProjectileStart start(
       Pose2d robotPose,
-      ChassisSpeeds fieldSpeeds,
+      ChassisVelocities fieldSpeeds,
       Pose3d exitPoseOnRobot,
       double exitSpeedMetersPerSec) {
     Translation3d direction = FORWARD.rotateBy(exitPoseOnRobot.getRotation());
@@ -57,10 +57,9 @@ public final class LaunchKinematics {
 
   /** The robot's velocity plus ω × r at the exit point. */
   private static Translation2d exitPointVelocity(
-      ChassisSpeeds fieldSpeeds, Translation2d exitOffset) {
-    double omega = fieldSpeeds.omegaRadiansPerSecond;
+      ChassisVelocities fieldSpeeds, Translation2d exitOffset) {
+    double omega = fieldSpeeds.omega;
     return new Translation2d(
-        fieldSpeeds.vxMetersPerSecond - omega * exitOffset.getY(),
-        fieldSpeeds.vyMetersPerSecond + omega * exitOffset.getX());
+        fieldSpeeds.vx - omega * exitOffset.getY(), fieldSpeeds.vy + omega * exitOffset.getX());
   }
 }

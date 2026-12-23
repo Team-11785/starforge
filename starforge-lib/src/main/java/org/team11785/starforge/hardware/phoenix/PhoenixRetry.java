@@ -34,6 +34,11 @@ public class PhoenixRetry {
     return new PhoenixRetry(new AlertRetryFailureAlarm(deviceName));
   }
 
+  /** Applies the configuration of a device this class has no overload for. */
+  public boolean applyConfiguration(PhoenixAttempt configurationAttempt) {
+    return retry(APPLY_CONFIGURATION, configurationAttempt);
+  }
+
   public boolean applyConfiguration(TalonFX talon, TalonFXConfiguration configuration) {
     return retry(APPLY_CONFIGURATION, new TalonFXConfigurationAttempt(talon, configuration));
   }

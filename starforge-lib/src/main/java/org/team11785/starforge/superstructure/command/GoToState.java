@@ -1,8 +1,8 @@
 package org.team11785.starforge.superstructure.command;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import org.team11785.starforge.superstructure.Superstructure;
 import org.team11785.starforge.superstructure.SuperstructureState;
+import org.wpilib.command2.Command;
 
 /**
  * Requests a state and finishes when the superstructure is stopped there. Before the mechanisms are

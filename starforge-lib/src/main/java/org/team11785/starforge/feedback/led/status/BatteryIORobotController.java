@@ -1,8 +1,8 @@
 package org.team11785.starforge.feedback.led.status;
 
-import edu.wpi.first.wpilibj.RobotController;
+import org.wpilib.system.RobotController;
 
-/** The roboRIO's battery voltage and brownout flag, on the robot and in sim. */
+/** The Systemcore's battery voltage and brownout flag, on the robot and in sim. */
 public class BatteryIORobotController implements BatteryIO {
   @Override
   public void updateInputs(BatteryInputs inputs) {

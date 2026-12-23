@@ -3,9 +3,9 @@ package org.team11785.starforge.hardware.rev;
 import com.revrobotics.REVLibError;
 import com.revrobotics.spark.SparkBase;
 import com.revrobotics.spark.config.SparkBaseConfig;
-import edu.wpi.first.math.filter.Debouncer;
-import edu.wpi.first.math.filter.Debouncer.DebounceType;
 import org.team11785.starforge.mechanism.config.CanMotorIds;
+import org.wpilib.math.filter.Debouncer;
+import org.wpilib.math.filter.Debouncer.DebounceType;
 
 /**
  * A Spark that copies the leader's applied output, read from the leader's status 0 frame; keep that
@@ -18,7 +18,7 @@ public class SparkFollower implements SparkFollowerMotor {
 
   private final SparkBase spark;
   private final Debouncer connectedDebounce =
-      new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.kFalling);
+      new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.FALLING);
   private double statorCurrentAmps = 0.0;
   private double temperatureCelsius = 0.0;
   private boolean connected = false;

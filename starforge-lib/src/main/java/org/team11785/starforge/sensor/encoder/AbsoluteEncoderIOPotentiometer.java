@@ -1,9 +1,9 @@
 package org.team11785.starforge.sensor.encoder;
 
-import edu.wpi.first.wpilibj.AnalogPotentiometer;
+import org.wpilib.hardware.rotation.AnalogPotentiometer;
 
 /**
- * A potentiometer on a roboRIO analog input, read as sensor rotations: 0 at 0 V and {@code
+ * A potentiometer on a Systemcore analog input, read as sensor rotations: 0 at 0 V and {@code
  * fullScaleRotations} at full scale (10 for a 10-turn pot). Use {@link NoWrap}; a pot never rolls
  * over. It always reports connected, like any analog sensor.
  */

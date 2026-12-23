@@ -1,7 +1,7 @@
 package org.team11785.starforge.sensor.limit;
 
 /**
- * A limit switch or hall-effect sensor between a roboRIO DIO's signal and ground.
+ * A limit switch or hall-effect sensor between a Systemcore DIO's signal and ground.
  *
  * @param channel the DIO
  * @param normallyClosed true for a switch whose contact is closed until pressed (recommended: a cut

@@ -1,7 +1,5 @@
 package org.team11785.starforge.mechanism.elevator;
 
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.mechanism.config.MotionConstraints;
 import org.team11785.starforge.mechanism.config.MotionSwitchable;
@@ -17,6 +15,8 @@ import org.team11785.starforge.mechanism.seed.PositionSeed;
 import org.team11785.starforge.mechanism.seed.SeedTarget;
 import org.team11785.starforge.mechanism.steptest.StepTestable;
 import org.team11785.starforge.mechanism.tunable.MechanismTuning;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.math.geometry.Pose3d;
 
 /**
  * An elevator driven to heights within its soft limits. Logs its inputs, goal and component poses
@@ -62,7 +62,7 @@ public class Elevator extends SubsystemBase
 
   /**
    * An elevator whose motor encoder is set and checked by an outside sensor (a linear absolute
-   * encoder or a roboRIO limit switch): pass an {@code ExternalPositionSeed}.
+   * encoder or a Systemcore limit switch): pass an {@code ExternalPositionSeed}.
    */
   public Elevator(
       ElevatorConfig config,

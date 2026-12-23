@@ -1,6 +1,6 @@
 package org.team11785.starforge.swerve.align;
 
-import edu.wpi.first.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 
 /**
  * How close is "there", and for how long it has to stay there before it counts.
@@ -17,7 +17,7 @@ public record AlignTolerance(
   public static AlignTolerance defaults() {
     return new AlignTolerance(
         DEFAULT_TRANSLATION_METERS,
-        Units.degreesToRadians(DEFAULT_ROTATION_DEGREES),
+        UnitConversions.degreesToRadians(DEFAULT_ROTATION_DEGREES),
         DEFAULT_DEBOUNCE_SECONDS);
   }
 

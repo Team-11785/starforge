@@ -5,9 +5,6 @@ import com.revrobotics.spark.SparkBase;
 import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.config.SparkBaseConfig;
-import edu.wpi.first.math.filter.Debouncer;
-import edu.wpi.first.math.filter.Debouncer.DebounceType;
-import edu.wpi.first.math.geometry.Rotation2d;
 import java.util.Queue;
 import org.team11785.starforge.hardware.phoenix.PhoenixOdometryThread;
 import org.team11785.starforge.hardware.phoenix.QueueDrain;
@@ -23,15 +20,18 @@ import org.team11785.starforge.hardware.rev.SparkRetry;
 import org.team11785.starforge.hardware.rev.SparkSettings;
 import org.team11785.starforge.swerve.io.ModuleIO;
 import org.team11785.starforge.swerve.io.ModuleIOInputs;
+import org.wpilib.math.filter.Debouncer;
+import org.wpilib.math.filter.Debouncer.DebounceType;
+import org.wpilib.math.geometry.Rotation2d;
 
 /**
  * A module with a Spark drive and a Spark steer, in wheel and module radians.
  *
  * <p>Drive velocity runs on the Spark with its own kS and kV per wheel radian. Steering is the
  * Spark's position PID with wrapping, not a profile (no Motion Magic Expo equivalent). Odometry
- * samples are read on the shared odometry thread and stamped with the roboRIO clock at read time:
- * REVLib 2026 gives Spark status frames no timestamp, so the true sample time is up to one frame
- * period earlier than logged.
+ * samples are read on the shared odometry thread and stamped with the Systemcore clock at read
+ * time: REVLib 2026 gives Spark status frames no timestamp, so the true sample time is up to one
+ * frame period earlier than logged.
  */
 public class ModuleIOSpark implements ModuleIO {
   private static final double DISCONNECT_DEBOUNCE_SECONDS = 0.5;
@@ -167,6 +167,6 @@ public class ModuleIOSpark implements ModuleIO {
   }
 
   private static Debouncer disconnectDebouncer() {
-    return new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.kFalling);
+    return new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.FALLING);
   }
 }

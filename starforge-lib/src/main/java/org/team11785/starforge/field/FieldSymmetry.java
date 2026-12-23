@@ -1,7 +1,7 @@
 package org.team11785.starforge.field;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Translation2d;
 
 /**
  * How the red half of the field mirrors the blue half. Flipping twice gives back the original pose,

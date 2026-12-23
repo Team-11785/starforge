@@ -1,6 +1,6 @@
 package org.team11785.starforge.swerve;
 
-import edu.wpi.first.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Translation2d;
 
 /**
  * The drivetrain's measurements and limits. {@code tuner.TunerSwerve} fills it in from a Tuner X

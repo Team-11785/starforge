@@ -3,11 +3,11 @@ package org.team11785.starforge.mechanism.pivot;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform3d;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.mechanism.mount.FixedMount;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Transform3d;
 
 class PivotPosesTest {
   private static final double EPSILON = 1e-9;
@@ -21,7 +21,7 @@ class PivotPosesTest {
   private static final double NO_OFFSET = 0.0;
 
   private final FixedMount climberMount =
-      new FixedMount(new Pose3d(CLIMBER_X, CLIMBER_Y, CLIMBER_Z, Rotation3d.kZero));
+      new FixedMount(new Pose3d(CLIMBER_X, CLIMBER_Y, CLIMBER_Z, Rotation3d.ZERO));
 
   @Test
   void climberTurnsAboutTheRobotXAxis() {
@@ -29,7 +29,7 @@ class PivotPosesTest {
         new PivotPoses(
             climberMount,
             new PivotVisualization(
-                Transform3d.kZero, ComponentAxis.ROLL, SAME_DIRECTION, ROLL_OFFSET));
+                Transform3d.ZERO, ComponentAxis.ROLL, SAME_DIRECTION, ROLL_OFFSET));
     poses.update(ARM_RADIANS);
 
     Pose3d pose = poses.pose();
@@ -43,7 +43,7 @@ class PivotPosesTest {
   void pitchStaysTheDefaultForOldConfigs() {
     PivotPoses poses =
         new PivotPoses(
-            climberMount, new PivotVisualization(Transform3d.kZero, CAD_INVERTED, NO_OFFSET));
+            climberMount, new PivotVisualization(Transform3d.ZERO, CAD_INVERTED, NO_OFFSET));
     poses.update(ARM_RADIANS);
 
     assertEquals(-ARM_RADIANS, poses.pose().getRotation().getY(), EPSILON);
@@ -53,7 +53,7 @@ class PivotPosesTest {
   void standingStillBuildsNoNewPose() {
     PivotPoses poses =
         new PivotPoses(
-            climberMount, new PivotVisualization(Transform3d.kZero, SAME_DIRECTION, NO_OFFSET));
+            climberMount, new PivotVisualization(Transform3d.ZERO, SAME_DIRECTION, NO_OFFSET));
     poses.update(ARM_RADIANS);
     Pose3d first = poses.pose();
     poses.update(ARM_RADIANS);

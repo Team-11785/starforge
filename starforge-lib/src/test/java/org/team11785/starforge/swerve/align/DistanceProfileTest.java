@@ -3,8 +3,8 @@ package org.team11785.starforge.swerve.align;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import org.junit.jupiter.api.Test;
+import org.team11785.starforge.motion.ProfileState;
 
 class DistanceProfileTest {
   private static final double DT_SECONDS = 0.02;
@@ -33,7 +33,7 @@ class DistanceProfileTest {
     profile.reset(START_DISTANCE_METERS, 0.0, limits);
     double expectedSeconds = trapezoidSeconds(START_DISTANCE_METERS);
     double seconds = 0.0;
-    TrapezoidProfile.State state = profile.setpoint();
+    ProfileState state = profile.setpoint();
     while (seconds < expectedSeconds + DT_SECONDS) {
       state = profile.step(DT_SECONDS, limits);
       seconds += DT_SECONDS;
@@ -47,7 +47,7 @@ class DistanceProfileTest {
     profile.reset(START_DISTANCE_METERS, 0.0, limits);
     double lastVelocity = 0.0;
     for (int i = 0; i < 200; i++) {
-      TrapezoidProfile.State state = profile.step(DT_SECONDS, limits);
+      ProfileState state = profile.step(DT_SECONDS, limits);
       assertTrue(-state.velocity <= limits.maxLinearVelocityMetersPerSec() + EPSILON);
       double acceleration = Math.abs(state.velocity - lastVelocity) / DT_SECONDS;
       assertTrue(acceleration <= limits.maxLinearAccelerationMetersPerSecSq() + EPSILON);
@@ -59,7 +59,7 @@ class DistanceProfileTest {
   void switchingToSlowLimitsTakesEffect() {
     profile.reset(START_DISTANCE_METERS, 0.0, limits);
     AlignConstraints slow = AlignConstraints.slow();
-    TrapezoidProfile.State state = profile.setpoint();
+    ProfileState state = profile.setpoint();
     for (int i = 0; i < 100; i++) {
       state = profile.step(DT_SECONDS, slow);
     }

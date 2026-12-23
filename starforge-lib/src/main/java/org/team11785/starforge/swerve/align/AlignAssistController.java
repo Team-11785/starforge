@@ -1,8 +1,8 @@
 package org.team11785.starforge.swerve.align;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.util.MathUtil;
 
 /**
  * The driver drives, the robot turns: translation comes from the driver through a {@link
@@ -14,7 +14,7 @@ public class AlignAssistController {
   private final TranslationAssist translationAssist;
   private final AlignConstraintsSource constraintsSource;
   private final HeadingProfile headingProfile;
-  private final ChassisSpeeds fieldSpeeds = new ChassisSpeeds();
+  private final ChassisVelocities fieldSpeeds = new ChassisVelocities();
   private double headingErrorRadians = 0.0;
 
   public AlignAssistController(
@@ -36,15 +36,15 @@ public class AlignAssistController {
   /**
    * @return field-relative speeds to command; the same object every call
    */
-  public ChassisSpeeds calculate(
+  public ChassisVelocities calculate(
       Pose2d robot, double driverVxMetersPerSec, double driverVyMetersPerSec, double dtSeconds) {
-    fieldSpeeds.vxMetersPerSecond = driverVxMetersPerSec;
-    fieldSpeeds.vyMetersPerSecond = driverVyMetersPerSec;
+    fieldSpeeds.vx = driverVxMetersPerSec;
+    fieldSpeeds.vy = driverVyMetersPerSec;
     translationAssist.adjust(robot, fieldSpeeds);
     double goalRadians = headingTarget.headingRadians(robot);
     double headingRadians = robot.getRotation().getRadians();
     headingErrorRadians = MathUtil.angleModulus(goalRadians - headingRadians);
-    fieldSpeeds.omegaRadiansPerSecond =
+    fieldSpeeds.omega =
         headingProfile.step(
             dtSeconds,
             headingRadians,

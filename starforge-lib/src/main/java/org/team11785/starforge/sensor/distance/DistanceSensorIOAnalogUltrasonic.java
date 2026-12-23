@@ -1,8 +1,8 @@
 package org.team11785.starforge.sensor.distance;
 
-import edu.wpi.first.wpilibj.AnalogInput;
+import org.wpilib.hardware.discrete.AnalogInput;
 
-/** An analog ultrasonic (MaxBotix style) on a roboRIO analog input. */
+/** An analog ultrasonic (MaxBotix style) on a Systemcore analog input. */
 public class DistanceSensorIOAnalogUltrasonic implements DistanceSensorIO {
   private final AnalogInput input;
   private final AnalogUltrasonicReading reading;
@@ -14,6 +14,6 @@ public class DistanceSensorIOAnalogUltrasonic implements DistanceSensorIO {
 
   @Override
   public void updateInputs(DistanceSensorIOInputs inputs) {
-    reading.fill(inputs, input.getAverageVoltage());
+    reading.fill(inputs, input.getVoltage());
   }
 }

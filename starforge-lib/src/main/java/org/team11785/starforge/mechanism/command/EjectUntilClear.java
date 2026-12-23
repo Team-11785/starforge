@@ -1,7 +1,7 @@
 package org.team11785.starforge.mechanism.command;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import org.team11785.starforge.mechanism.roller.Roller;
+import org.wpilib.command2.Command;
 
 /** Pushes the game piece out at a voltage until the roller no longer holds it, then stops. */
 public class EjectUntilClear extends Command {

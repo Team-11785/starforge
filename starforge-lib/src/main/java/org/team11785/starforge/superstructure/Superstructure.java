@@ -1,9 +1,9 @@
 package org.team11785.starforge.superstructure;
 
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 import org.team11785.starforge.diagnostics.MicrosecondClock;
 import org.team11785.starforge.diagnostics.ReplayedClock;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.command2.button.Trigger;
 
 /**
  * The subsystem that moves the elevator, pivot and rollers together through a {@link StateGraph}.

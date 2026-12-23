@@ -1,11 +1,11 @@
 package org.team11785.starforge.mechanism.seed;
 
 /**
- * Seed and check. The Talon closes its loop at 1 kHz on its rotor sensor; a roboRIO-wired sensor is
- * read only once per 20 ms loop, too slow and too late for that loop. So the external sensor only
- * corrects the Talon: it seeds the position the first loop it is available, and reseeds when the
- * mechanism has been still for {@code stillLoops} loops and the two disagree by more than {@code
- * reseedThreshold}. A disagreement above {@code skipAlertThreshold} while moving raises the
+ * Seed and check. The Talon closes its loop at 1 kHz on its rotor sensor; a Systemcore-wired sensor
+ * is read only once per 20 ms loop, too slow and too late for that loop. So the external sensor
+ * only corrects the Talon: it seeds the position the first loop it is available, and reseeds when
+ * the mechanism has been still for {@code stillLoops} loops and the two disagree by more than
+ * {@code reseedThreshold}. A disagreement above {@code skipAlertThreshold} while moving raises the
  * belt-skip alarm once. A disconnected sensor never reseeds.
  */
 public class ExternalPositionSeed implements PositionSeed {

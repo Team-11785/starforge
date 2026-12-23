@@ -1,8 +1,5 @@
 package org.team11785.starforge.swerve.align.command;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj2.command.Command;
 import org.team11785.starforge.swerve.Drive;
 import org.team11785.starforge.swerve.align.AlignConstraints;
 import org.team11785.starforge.swerve.align.AlignGains;
@@ -11,6 +8,9 @@ import org.team11785.starforge.swerve.align.AlignTolerance;
 import org.team11785.starforge.swerve.align.ChassisSpeedsFrames;
 import org.team11785.starforge.swerve.align.DriveToPoseController;
 import org.team11785.starforge.swerve.align.FixedAlignConstraints;
+import org.wpilib.command2.Command;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
  * Drives to a field pose with {@link DriveToPoseController}. The goal is chosen once, when the
@@ -24,8 +24,8 @@ public class DriveToPose extends Command {
   private final AlignGoal goalSource;
   private final DriveToPoseController controller;
   private final boolean endAtGoal;
-  private final ChassisSpeeds measuredFieldSpeeds = new ChassisSpeeds();
-  private final ChassisSpeeds robotSpeeds = new ChassisSpeeds();
+  private final ChassisVelocities measuredFieldSpeeds = new ChassisVelocities();
+  private final ChassisVelocities robotSpeeds = new ChassisVelocities();
 
   /**
    * @param endAtGoal true to finish once at the goal, false to keep holding the pose
@@ -62,7 +62,7 @@ public class DriveToPose extends Command {
   @Override
   public void execute() {
     Pose2d pose = drive.getPose();
-    ChassisSpeeds fieldSpeeds = controller.calculate(pose, LOOP_PERIOD_SECONDS);
+    ChassisVelocities fieldSpeeds = controller.calculate(pose, LOOP_PERIOD_SECONDS);
     ChassisSpeedsFrames.toRobotRelative(fieldSpeeds, pose.getRotation(), robotSpeeds);
     drive.runVelocity(robotSpeeds);
     AlignLog.write(controller);

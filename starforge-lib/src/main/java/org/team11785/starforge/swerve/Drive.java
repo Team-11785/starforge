@@ -8,39 +8,40 @@
  */
 package org.team11785.starforge.swerve;
 
-import edu.wpi.first.hal.FRCNetComm.tInstances;
-import edu.wpi.first.hal.FRCNetComm.tResourceType;
-import edu.wpi.first.hal.HAL;
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.concurrent.locks.Lock;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.heading.HeadingSource;
 import org.team11785.starforge.swerve.odometry.SwerveOdometry;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.hardware.hal.HAL;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
 
 /**
  * The swerve drive. Commands talk to this class only; it hides the modules, the heading source and
  * the odometry behind it. Build it with {@link SwerveDriveFactory}.
  */
 public class Drive extends SubsystemBase {
+  private static final String USAGE_RESOURCE = "RobotDrive";
+  private static final String USAGE_DATA = "Swerve_AdvantageKit";
   private static final double LOOP_PERIOD_SECS = 0.02;
   private static final String SETPOINTS_KEY = "SwerveStates/Setpoints";
   private static final String OPTIMIZED_SETPOINTS_KEY = "SwerveStates/SetpointsOptimized";
   private static final String CHASSIS_SETPOINT_KEY = "SwerveChassisSpeeds/Setpoints";
-  private static final SwerveModuleState[] NO_STATES = new SwerveModuleState[] {};
+  private static final SwerveModuleVelocity[] NO_STATES = new SwerveModuleVelocity[] {};
 
   private final Module[] modules;
-  private final SwerveModuleState[] pointedStates;
+  private final SwerveModuleVelocity[] pointedStates;
+  private final SwerveModuleVelocity[] optimizedStates;
   private final HeadingSource headingSource;
   private final SwerveOdometry odometry;
   private final SwerveDriveKinematics kinematics;
@@ -60,35 +61,37 @@ public class Drive extends SubsystemBase {
       Lock odometryLock) {
     this.modules = modules;
     this.pointedStates = stoppedStates(modules.length);
+    this.optimizedStates = stoppedStates(modules.length);
     this.headingSource = headingSource;
     this.odometry = odometry;
     this.kinematics = kinematics;
     this.config = config;
     this.odometryLock = odometryLock;
-    HAL.report(tResourceType.kResourceType_RobotDrive, tInstances.kRobotDriveSwerve_AdvantageKit);
+    HAL.reportUsage(USAGE_RESOURCE, USAGE_DATA);
   }
 
   @Override
   public void periodic() {
     readInputs();
-    if (DriverStation.isDisabled()) {
+    if (RobotState.isDisabled()) {
       stopModules();
     }
     updateOdometry();
   }
 
   /** Runs the drive at a robot-relative velocity, in meters and radians per second. */
-  public void runVelocity(ChassisSpeeds speeds) {
-    ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(speeds, LOOP_PERIOD_SECS);
-    SwerveModuleState[] setpointStates = kinematics.toSwerveModuleStates(discreteSpeeds);
-    SwerveDriveKinematics.desaturateWheelSpeeds(
-        setpointStates, config.maxLinearSpeedMetersPerSec());
+  public void runVelocity(ChassisVelocities speeds) {
+    ChassisVelocities discreteSpeeds = speeds.discretize(LOOP_PERIOD_SECS);
+    SwerveModuleVelocity[] setpointStates =
+        SwerveDriveKinematics.desaturateWheelVelocities(
+            kinematics.toSwerveModuleVelocities(discreteSpeeds),
+            config.maxLinearSpeedMetersPerSec());
     Logger.recordOutput(SETPOINTS_KEY, setpointStates);
     Logger.recordOutput(CHASSIS_SETPOINT_KEY, discreteSpeeds);
     for (int i = 0; i < modules.length; i++) {
-      modules[i].runSetpoint(setpointStates[i]);
+      optimizedStates[i] = modules[i].runSetpoint(setpointStates[i]);
     }
-    Logger.recordOutput(OPTIMIZED_SETPOINTS_KEY, setpointStates);
+    Logger.recordOutput(OPTIMIZED_SETPOINTS_KEY, optimizedStates);
   }
 
   /** Runs every drive motor open loop with the modules held straight. */
@@ -118,7 +121,7 @@ public class Drive extends SubsystemBase {
   }
 
   public void stop() {
-    runVelocity(new ChassisSpeeds());
+    runVelocity(new ChassisVelocities());
   }
 
   /**
@@ -128,7 +131,7 @@ public class Drive extends SubsystemBase {
   public void stopWithX() {
     Rotation2d[] headings = new Rotation2d[modules.length];
     for (int i = 0; i < modules.length; i++) {
-      headings[i] = config.moduleTranslations()[i].getAngle();
+      headings[i] = config.moduleTranslations()[i].getAngle().orElse(Rotation2d.ZERO);
     }
     kinematics.resetHeadings(headings);
     stop();
@@ -157,8 +160,8 @@ public class Drive extends SubsystemBase {
 
   /** The measured robot-relative speeds. */
   @AutoLogOutput(key = "SwerveChassisSpeeds/Measured")
-  public ChassisSpeeds getChassisSpeeds() {
-    return kinematics.toChassisSpeeds(getModuleStates());
+  public ChassisVelocities getChassisSpeeds() {
+    return kinematics.toChassisVelocities(getModuleStates());
   }
 
   public double getMaxLinearSpeedMetersPerSec() {
@@ -236,10 +239,10 @@ public class Drive extends SubsystemBase {
     }
   }
 
-  private static SwerveModuleState[] stoppedStates(int moduleCount) {
-    SwerveModuleState[] states = new SwerveModuleState[moduleCount];
+  private static SwerveModuleVelocity[] stoppedStates(int moduleCount) {
+    SwerveModuleVelocity[] states = new SwerveModuleVelocity[moduleCount];
     for (int i = 0; i < moduleCount; i++) {
-      states[i] = new SwerveModuleState();
+      states[i] = new SwerveModuleVelocity();
     }
     return states;
   }
@@ -269,8 +272,8 @@ public class Drive extends SubsystemBase {
   }
 
   @AutoLogOutput(key = "SwerveStates/Measured")
-  private SwerveModuleState[] getModuleStates() {
-    SwerveModuleState[] states = new SwerveModuleState[modules.length];
+  private SwerveModuleVelocity[] getModuleStates() {
+    SwerveModuleVelocity[] states = new SwerveModuleVelocity[modules.length];
     for (int i = 0; i < modules.length; i++) {
       states[i] = modules[i].getState();
     }

@@ -6,19 +6,19 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.aiming.HubShooter;
 import org.team11785.starforge.aiming.ballistic.ProjectileFlight;
 import org.team11785.starforge.aiming.ready.ShotBlocker;
 import org.team11785.starforge.aiming.sim.ShotLanding;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 class TurretShooterSuperstructureTest {
   private static final Pose2d START = new Pose2d(1.6, 2.2, Rotation2d.fromDegrees(10.0));
-  private static final ChassisSpeeds STRAFING = new ChassisSpeeds(0.4, 1.2, 0.6);
+  private static final ChassisVelocities STRAFING = new ChassisVelocities(0.4, 1.2, 0.6);
   private static final int MAX_LOOPS = 150;
   private static final int SETTLE_LOOPS = 25;
 

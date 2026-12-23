@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Every roboRIO-side sensor of a robot, refreshed together. Call {@link #refreshAll()} once per
+ * Every Systemcore-side sensor of a robot, refreshed together. Call {@link #refreshAll()} once per
  * loop at the top of {@code robotPeriodic}, before the scheduler, so every subsystem and command
  * sees the same reading. Sensors refresh in the order they were added.
  */

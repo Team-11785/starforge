@@ -2,10 +2,10 @@ package org.team11785.starforge.hardware.rev;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import edu.wpi.first.math.system.plant.DCMotor;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.mechanism.config.Gearbox;
 import org.team11785.starforge.mechanism.config.MechanismUnits;
+import org.wpilib.math.system.DCMotor;
 
 class SparkUnitsTest {
   private static final double EPSILON = 1e-12;

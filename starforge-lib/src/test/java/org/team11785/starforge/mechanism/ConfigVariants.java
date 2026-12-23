@@ -1,6 +1,5 @@
 package org.team11785.starforge.mechanism;
 
-import edu.wpi.first.math.util.Units;
 import org.team11785.starforge.mechanism.config.ControlOutput;
 import org.team11785.starforge.mechanism.config.CurrentLimits;
 import org.team11785.starforge.mechanism.config.Gearbox;
@@ -15,14 +14,15 @@ import org.team11785.starforge.mechanism.model.FeedforwardFromModel;
 import org.team11785.starforge.mechanism.model.ModelFeedforward;
 import org.team11785.starforge.mechanism.pivot.PivotConfig;
 import org.team11785.starforge.mechanism.pivot.PivotEncoder;
+import org.wpilib.math.util.UnitConversions;
 
 /** Variations of the Manta-like test configs. */
 public final class ConfigVariants {
   public static final double SECOND_STAGE_METERS = 0.57;
   public static final double THIRD_STAGE_METERS = 1.18;
-  public static final double FIRST_STAGE_MASS_KG = Units.lbsToKilograms(12.0);
-  public static final double SECOND_STAGE_MASS_KG = Units.lbsToKilograms(18.0);
-  public static final double THIRD_STAGE_MASS_KG = Units.lbsToKilograms(24.0);
+  public static final double FIRST_STAGE_MASS_KG = UnitConversions.lbsToKilograms(12.0);
+  public static final double SECOND_STAGE_MASS_KG = UnitConversions.lbsToKilograms(18.0);
+  public static final double THIRD_STAGE_MASS_KG = UnitConversions.lbsToKilograms(24.0);
 
   private static final double NO_FRICTION = 0.0;
   private static final double TORQUE_KP_AMPS_PER_METER = 2000.0;

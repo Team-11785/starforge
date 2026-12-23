@@ -1,6 +1,6 @@
 package org.team11785.starforge.feedback.led.pattern;
 
-import edu.wpi.first.wpilibj.LEDPattern;
+import org.wpilib.hardware.led.LEDPattern;
 
 /**
  * Any WPILib {@link LEDPattern} (rainbow, gradient, scroll) as a Starforge pattern. WPILib's

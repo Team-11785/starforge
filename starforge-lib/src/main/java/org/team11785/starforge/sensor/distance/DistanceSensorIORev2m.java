@@ -1,7 +1,7 @@
 package org.team11785.starforge.sensor.distance;
 
 /**
- * Stub: the REV 2m Distance Sensor on the roboRIO's I2C port needs REV's separate
+ * Stub: the REV 2m Distance Sensor on the Systemcore's I2C port needs REV's separate
  * "REV-2m-Distance-Sensor" vendordep (not REVLib), which Starforge does not have. It always reports
  * disconnected and invalid.
  *
@@ -29,8 +29,8 @@ package org.team11785.starforge.sensor.distance;
  * }
  * }</pre>
  *
- * Use the onboard I2C port only with care: the roboRIO's onboard I2C can lock up the loop. The MXP
- * port ({@code Port.kMXP}) is the usual choice.
+ * How Systemcore's I2C ports behave when a device stops answering is not known yet; the roboRIO's
+ * onboard port could lock up the loop.
  */
 public class DistanceSensorIORev2m implements DistanceSensorIO {
   @Override

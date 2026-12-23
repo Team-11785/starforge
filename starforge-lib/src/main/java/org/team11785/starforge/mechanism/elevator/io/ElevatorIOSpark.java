@@ -26,8 +26,9 @@ import org.team11785.starforge.mechanism.elevator.ElevatorStages;
  * SPARK MAX or SPARK Flex elevator. The encoder conversion factor makes the Spark count meters, so
  * setpoints, soft limits and kS/kV/kA/kG are in meters as configured. A trapezoid profile runs as
  * MAXMotion with each stage in its own gain slot, re-sent when the carriage changes stage; an
- * exponential profile (no Spark equivalent) runs on the roboRIO with the staged model feedforward
- * as the arbitrary feedforward. Jerk and the supply current limits have no Spark equivalent.
+ * exponential profile (no Spark equivalent) runs on the Systemcore with the staged model
+ * feedforward as the arbitrary feedforward. Jerk and the supply current limits have no Spark
+ * equivalent.
  */
 public class ElevatorIOSpark implements ElevatorIO {
   private final ElevatorStages stages;

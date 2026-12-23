@@ -1,10 +1,10 @@
 package org.team11785.starforge.swerve.tuning;
 
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj2.command.Command;
 import java.util.function.DoubleSupplier;
 import org.team11785.starforge.swerve.Drive;
 import org.team11785.starforge.tuning.DistanceFromStart;
+import org.wpilib.command2.Command;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /** Drives robot-forward at a steady speed until odometry says it has covered a distance. */
 public class DriveStraightDistance extends Command {
@@ -35,7 +35,7 @@ public class DriveStraightDistance extends Command {
 
   @Override
   public void execute() {
-    drive.runVelocity(new ChassisSpeeds(speedMetersPerSec.getAsDouble(), 0.0, 0.0));
+    drive.runVelocity(new ChassisVelocities(speedMetersPerSec.getAsDouble(), 0.0, 0.0));
   }
 
   @Override

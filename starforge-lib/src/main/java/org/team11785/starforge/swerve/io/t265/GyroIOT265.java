@@ -1,24 +1,24 @@
 package org.team11785.starforge.swerve.io.t265;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.networktables.DoubleArraySubscriber;
-import edu.wpi.first.networktables.IntegerSubscriber;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.NetworkTablesJNI;
 import org.team11785.starforge.heading.T265Trust;
 import org.team11785.starforge.swerve.io.GyroIO;
 import org.team11785.starforge.swerve.io.GyroIOInputs;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.networktables.DoubleArraySubscriber;
+import org.wpilib.networktables.IntegerSubscriber;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.NetworkTablesJNI;
 
 /**
- * The Intel T265 tracking camera used as a gyro. The t265-bridge program on the roboRIO publishes
- * the camera's pose to NetworkTables, and this reads its yaw (counter-clockwise positive, zeroed
- * where the camera was when the bridge started).
+ * The Intel T265 tracking camera used as a gyro. The t265-bridge program on the Systemcore
+ * publishes the camera's pose to NetworkTables, and this reads its yaw (counter-clockwise positive,
+ * zeroed where the camera was when the bridge started).
  */
 public class GyroIOT265 implements GyroIO {
   private static final String POSE_TOPIC = "/T265/pose";
   private static final String CONFIDENCE_TOPIC = "/T265/confidence";
   private static final int YAW_DEGREES_INDEX = 2;
-  private static final double MICROSECONDS_PER_SECOND = 1e6;
+  private static final double NANOSECONDS_PER_SECOND = 1e9;
   private static final long NO_CONFIDENCE = 0;
 
   private final DoubleArraySubscriber pose;
@@ -41,6 +41,6 @@ public class GyroIOT265 implements GyroIO {
   }
 
   private double secondsSinceLastPose() {
-    return (NetworkTablesJNI.now() - pose.getLastChange()) / MICROSECONDS_PER_SECOND;
+    return (NetworkTablesJNI.now() - pose.getLastChange()) / NANOSECONDS_PER_SECOND;
   }
 }

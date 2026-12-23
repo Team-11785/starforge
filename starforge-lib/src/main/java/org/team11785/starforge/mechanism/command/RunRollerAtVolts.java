@@ -1,7 +1,7 @@
 package org.team11785.starforge.mechanism.command;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import org.team11785.starforge.mechanism.roller.Roller;
+import org.wpilib.command2.Command;
 
 /** Runs a roller at a fixed voltage for as long as the command runs, then stops it. */
 public class RunRollerAtVolts extends Command {

@@ -1,8 +1,8 @@
 package org.team11785.starforge.operator.command;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import org.team11785.starforge.superstructure.AtGoal;
 import org.team11785.starforge.swerve.align.command.DriveToPose;
+import org.wpilib.command2.Command;
 
 /**
  * True while {@code running} is scheduled and its {@link DriveToPose} reached the goal: the app's

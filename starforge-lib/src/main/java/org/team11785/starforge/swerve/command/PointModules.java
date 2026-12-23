@@ -1,9 +1,9 @@
 package org.team11785.starforge.swerve.command;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj2.command.Command;
 import org.team11785.starforge.swerve.Drive;
+import org.wpilib.command2.Command;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.system.Timer;
 
 /** Steers every module to one angle with the drive motors at zero, for a fixed time. */
 public class PointModules extends Command {

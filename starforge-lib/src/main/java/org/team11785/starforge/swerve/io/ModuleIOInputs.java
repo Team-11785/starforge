@@ -1,7 +1,7 @@
 package org.team11785.starforge.swerve.io;
 
-import edu.wpi.first.math.geometry.Rotation2d;
 import org.littletonrobotics.junction.AutoLog;
+import org.wpilib.math.geometry.Rotation2d;
 
 /**
  * What one swerve module's hardware reports each loop. The odometry arrays hold every high-rate
@@ -12,6 +12,7 @@ public class ModuleIOInputs {
   public boolean driveConnected = false;
   public double drivePositionRad = 0.0;
   public double driveVelocityRadPerSec = 0.0;
+
   /**
    * Drive motor output volts. Sim ({@code ModuleIOSim}): the time-weighted average over the loop's
    * physics sub-ticks. Real ({@code ModuleIOTalonFX}/{@code TalonFXS}): Phoenix {@code
@@ -26,9 +27,10 @@ public class ModuleIOInputs {
 
   public boolean turnConnected = false;
   public boolean turnEncoderConnected = false;
-  public Rotation2d turnAbsolutePosition = Rotation2d.kZero;
-  public Rotation2d turnPosition = Rotation2d.kZero;
+  public Rotation2d turnAbsolutePosition = Rotation2d.ZERO;
+  public Rotation2d turnPosition = Rotation2d.ZERO;
   public double turnVelocityRadPerSec = 0.0;
+
   /**
    * Steer motor output volts, averaged in sim and sampled on the real robot exactly as {@link
    * #driveAppliedVolts}. The sim steer loop changes its output on every 1 kHz sub-tick, so only the

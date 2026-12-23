@@ -6,11 +6,11 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.CANrangeConfiguration;
 import com.ctre.phoenix6.hardware.CANrange;
 import com.ctre.phoenix6.hardware.ParentDevice;
-import edu.wpi.first.math.filter.Debouncer;
-import edu.wpi.first.math.filter.Debouncer.DebounceType;
 import org.team11785.starforge.hardware.phoenix.CANrangeConfigurationAttempt;
 import org.team11785.starforge.hardware.phoenix.PhoenixContext;
 import org.team11785.starforge.hardware.phoenix.PhoenixRetry;
+import org.wpilib.math.filter.Debouncer;
+import org.wpilib.math.filter.Debouncer.DebounceType;
 
 /**
  * A CANrange (Phoenix 6) used as a piece sensor through its proximity detection. Its signal joins
@@ -23,7 +23,7 @@ public class PieceSensorIOCANrange implements PieceSensorIO {
 
   private final StatusSignal<Boolean> detected;
   private final Debouncer connectedDebounce =
-      new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.kFalling);
+      new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.FALLING);
 
   public PieceSensorIOCANrange(CANrangeConfig config, PhoenixContext phoenix) {
     CANrange sensor = new CANrange(config.canId(), new CANBus(config.busName()));

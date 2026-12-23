@@ -1,7 +1,7 @@
 package org.team11785.starforge.simulation.gamepiece;
 
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Translation2d;
 
 /**
  * Where and how fast a launched piece starts, on the field, in the form maple-sim's {@code

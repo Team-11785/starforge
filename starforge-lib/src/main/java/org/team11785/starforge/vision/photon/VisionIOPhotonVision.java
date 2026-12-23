@@ -1,9 +1,5 @@
 package org.team11785.starforge.vision.photon;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform3d;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +15,10 @@ import org.team11785.starforge.vision.TargetObservation;
 import org.team11785.starforge.vision.io.TagIds;
 import org.team11785.starforge.vision.io.VisionIO;
 import org.team11785.starforge.vision.io.VisionIOInputs;
+import org.wpilib.fields.Field;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Transform3d;
 
 /**
  * A camera running PhotonVision. Uses the coprocessor's multi-tag solve when it has one, and solves
@@ -29,7 +29,7 @@ public class VisionIOPhotonVision implements VisionIO {
 
   private final PhotonCamera camera;
   private final Transform3d robotToCamera;
-  private final AprilTagFieldLayout fieldLayout;
+  private final Field fieldLayout;
   private final List<PoseObservation> observations = new ArrayList<>();
   private final Set<Integer> tagIds = new TreeSet<>();
 
@@ -37,8 +37,7 @@ public class VisionIOPhotonVision implements VisionIO {
    * @param camera the camera as named in the PhotonVision UI
    * @param robotToCamera where the camera sits on the robot
    */
-  public VisionIOPhotonVision(
-      PhotonCamera camera, Transform3d robotToCamera, AprilTagFieldLayout fieldLayout) {
+  public VisionIOPhotonVision(PhotonCamera camera, Transform3d robotToCamera, Field fieldLayout) {
     this.camera = camera;
     this.robotToCamera = robotToCamera;
     this.fieldLayout = fieldLayout;

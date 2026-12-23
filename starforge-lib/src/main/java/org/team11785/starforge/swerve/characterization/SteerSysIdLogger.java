@@ -1,9 +1,9 @@
 package org.team11785.starforge.swerve.characterization;
 
-import edu.wpi.first.wpilibj.sysid.SysIdRoutineLog;
 import java.util.function.Consumer;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.swerve.Drive;
+import org.wpilib.sysid.SysIdRoutineLog;
 
 /**
  * Logs every steer motor's position, velocity and voltage in mechanism rotations while a steer

@@ -1,6 +1,6 @@
 package org.team11785.starforge.vision.sim;
 
-import edu.wpi.first.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 
 /**
  * What the simple tag sim camera can see and how noisy it is.
@@ -29,8 +29,8 @@ public record SimCameraSpec(
   /** Roughly a Limelight 3 at its default resolution. */
   public static SimCameraSpec limelightLike() {
     return new SimCameraSpec(
-        Units.degreesToRadians(LIMELIGHT_HORIZONTAL_FOV_DEGREES),
-        Units.degreesToRadians(LIMELIGHT_VERTICAL_FOV_DEGREES),
+        UnitConversions.degreesToRadians(LIMELIGHT_HORIZONTAL_FOV_DEGREES),
+        UnitConversions.degreesToRadians(LIMELIGHT_VERTICAL_FOV_DEGREES),
         TYPICAL_MAX_DISTANCE_METERS,
         TYPICAL_NOISE_AT_ONE_METER_METERS,
         TYPICAL_HEADING_NOISE_AT_ONE_METER_RADIANS,

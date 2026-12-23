@@ -1,7 +1,7 @@
 package org.team11785.starforge.feedback.led.pattern;
 
-import edu.wpi.first.wpilibj.LEDReader;
-import edu.wpi.first.wpilibj.LEDWriter;
+import org.wpilib.hardware.led.LEDReader;
+import org.wpilib.hardware.led.LEDWriter;
 
 /** A reusable window onto part of a {@link LedPixels}, in the shape WPILib's patterns write to. */
 final class PixelRangeView implements LEDReader, LEDWriter {

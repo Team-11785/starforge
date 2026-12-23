@@ -1,7 +1,7 @@
 package org.team11785.starforge.superstructure.command;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import org.team11785.starforge.superstructure.Superstructure;
+import org.wpilib.command2.Command;
 
 /**
  * Travels to the home state, homes every mechanism on its hard stop again, and finishes once they

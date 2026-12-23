@@ -3,7 +3,7 @@ package org.team11785.starforge.mechanism.homing;
 import org.team11785.starforge.sensor.limit.LimitSwitch;
 
 /**
- * Homing on a roboRIO limit switch or hall effect: drive slowly toward it with the soft limits
+ * Homing on a Systemcore limit switch or hall effect: drive slowly toward it with the soft limits
  * ignored until it reads pressed (debounced by the switch), then zero there. Unlike {@link
  * HardStopHoming} the mechanism never pushes against a stop. The switch must be in the robot's
  * {@code SensorRefreshGroup}. A switch wired to the Talon should use {@code HardwareLimits} with

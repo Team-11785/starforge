@@ -1,9 +1,9 @@
 package org.team11785.starforge.superstructure.command;
 
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import org.team11785.starforge.superstructure.Superstructure;
 import org.team11785.starforge.superstructure.SuperstructureState;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.SequentialCommandGroup;
 
 /**
  * Goes to a scoring state, runs the scoring action there (for example an eject), then goes to the

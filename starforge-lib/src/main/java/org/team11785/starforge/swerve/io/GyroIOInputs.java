@@ -1,7 +1,7 @@
 package org.team11785.starforge.swerve.io;
 
-import edu.wpi.first.math.geometry.Rotation2d;
 import org.littletonrobotics.junction.AutoLog;
+import org.wpilib.math.geometry.Rotation2d;
 
 /**
  * What a gyro reports each loop. A gyro without high-rate samples leaves the odometry arrays empty.
@@ -9,7 +9,7 @@ import org.littletonrobotics.junction.AutoLog;
 @AutoLog
 public class GyroIOInputs {
   public boolean connected = false;
-  public Rotation2d yawPosition = Rotation2d.kZero;
+  public Rotation2d yawPosition = Rotation2d.ZERO;
   public double yawVelocityRadPerSec = 0.0;
   public double[] odometryYawTimestamps = new double[] {};
   public Rotation2d[] odometryYawPositions = new Rotation2d[] {};

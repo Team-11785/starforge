@@ -1,9 +1,9 @@
 package org.team11785.starforge.operator;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import org.team11785.starforge.field.AllianceSource;
 import org.team11785.starforge.field.FieldSymmetry;
 import org.team11785.starforge.swerve.align.AlignGoal;
+import org.wpilib.math.geometry.Pose2d;
 
 /**
  * The selected target's scoring pose as a {@code DriveToPose} goal, flipped for red with the

@@ -1,12 +1,12 @@
 package org.team11785.starforge.operator.status;
 
-import edu.wpi.first.networktables.BooleanArrayPublisher;
-import edu.wpi.first.networktables.BooleanPublisher;
-import edu.wpi.first.networktables.DoublePublisher;
-import edu.wpi.first.networktables.IntegerPublisher;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StringPublisher;
 import org.team11785.starforge.operator.io.OperatorTopics;
+import org.wpilib.networktables.BooleanArrayPublisher;
+import org.wpilib.networktables.BooleanPublisher;
+import org.wpilib.networktables.DoublePublisher;
+import org.wpilib.networktables.IntegerPublisher;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StringPublisher;
 
 /** Operator status on the {@link OperatorTopics} NetworkTables topics, read by the app. */
 public class OperatorStatusOutputNT4 implements OperatorStatusOutput {

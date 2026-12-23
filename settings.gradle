@@ -1,3 +1,4 @@
 rootProject.name = "starforge"
 
 include "starforge-lib"
+include "maple-sim"

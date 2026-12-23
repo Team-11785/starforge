@@ -1,9 +1,9 @@
 package org.team11785.starforge.runtime;
 
-import edu.wpi.first.wpilibj.RobotBase;
+import org.wpilib.framework.RobotBase;
 
 /**
- * How the code is running. Always {@link #REAL} on a roboRIO. On a laptop it is {@link #SIM}, or
+ * How the code is running. Always {@link #REAL} on a Systemcore. On a laptop it is {@link #SIM}, or
  * {@link #REPLAY} when the environment variable {@link #SIM_MODE_ENV_VAR} is {@code REPLAY}, which
  * is what {@code starforge replay-check} sets.
  */

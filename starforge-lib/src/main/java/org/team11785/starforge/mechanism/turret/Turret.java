@@ -1,6 +1,5 @@
 package org.team11785.starforge.mechanism.turret;
 
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.mechanism.config.MotionConstraints;
 import org.team11785.starforge.mechanism.config.MotionSwitchable;
@@ -14,6 +13,7 @@ import org.team11785.starforge.mechanism.steptest.StepTestable;
 import org.team11785.starforge.mechanism.tunable.MechanismTuning;
 import org.team11785.starforge.mechanism.turret.io.TurretIO;
 import org.team11785.starforge.mechanism.turret.io.TurretIOInputsAutoLogged;
+import org.wpilib.command2.SubsystemBase;
 
 /**
  * A turret inside its cable wrap. {@link #setGoalAngle} drives to a turret angle the short way or

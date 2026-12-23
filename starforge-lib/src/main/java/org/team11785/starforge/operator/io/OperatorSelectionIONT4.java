@@ -1,9 +1,9 @@
 package org.team11785.starforge.operator.io;
 
-import edu.wpi.first.networktables.IntegerSubscriber;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StringSubscriber;
 import org.team11785.starforge.diagnostics.MicrosecondClock;
+import org.wpilib.networktables.IntegerSubscriber;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StringSubscriber;
 
 /**
  * The operator app's selection over NetworkTables 4: the app publishes {@link

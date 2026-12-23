@@ -1,8 +1,8 @@
 package org.team11785.starforge.aiming;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
  * Aims a moving robot. A piece leaves with the launcher's own velocity, so in its time of flight t
@@ -48,7 +48,7 @@ public class ShootOnTheMove {
    * @param fieldSpeeds the robot's field-relative velocity
    * @return the shot for this loop; the same object every call
    */
-  public MovingShotSolution solve(Pose2d robot, ChassisSpeeds fieldSpeeds) {
+  public MovingShotSolution solve(Pose2d robot, ChassisVelocities fieldSpeeds) {
     placeLauncher(robot, fieldSpeeds);
     findVirtualTarget();
     aimAtVirtualTarget();
@@ -68,15 +68,15 @@ public class ShootOnTheMove {
     return target;
   }
 
-  private void placeLauncher(Pose2d robot, ChassisSpeeds fieldSpeeds) {
+  private void placeLauncher(Pose2d robot, ChassisVelocities fieldSpeeds) {
     double cos = robot.getRotation().getCos();
     double sin = robot.getRotation().getSin();
     double offsetX = cos * launcherOnRobotX - sin * launcherOnRobotY;
     double offsetY = sin * launcherOnRobotX + cos * launcherOnRobotY;
-    double omega = fieldSpeeds.omegaRadiansPerSecond;
+    double omega = fieldSpeeds.omega;
     solution.setLauncher(robot.getX() + offsetX, robot.getY() + offsetY);
-    launcherVelocityX = fieldSpeeds.vxMetersPerSecond - omega * offsetY;
-    launcherVelocityY = fieldSpeeds.vyMetersPerSecond + omega * offsetX;
+    launcherVelocityX = fieldSpeeds.vx - omega * offsetY;
+    launcherVelocityY = fieldSpeeds.vy + omega * offsetX;
   }
 
   private void findVirtualTarget() {

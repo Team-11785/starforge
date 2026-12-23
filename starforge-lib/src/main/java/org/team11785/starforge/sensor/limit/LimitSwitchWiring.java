@@ -1,9 +1,9 @@
 package org.team11785.starforge.sensor.limit;
 
 /**
- * The roboRIO pulls every DIO high; a closed switch pulls it to ground. A normally-open switch is
- * pressed when the line is low; a normally-closed one when it is high, which is also what a cut
- * wire reads.
+ * An open input reads high *(inferred for Systemcore, from the roboRIO's pull-ups)*; a closed
+ * switch pulls it to ground. A normally-open switch is pressed when the line is low; a
+ * normally-closed one when it is high, which is also what a cut wire reads.
  */
 public final class LimitSwitchWiring {
   private LimitSwitchWiring() {}

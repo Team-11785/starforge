@@ -8,15 +8,15 @@
  */
 package org.team11785.starforge.swerve;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.Alert;
-import edu.wpi.first.wpilibj.Alert.AlertType;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.swerve.io.ModuleIO;
 import org.team11785.starforge.swerve.io.ModuleIOInputsAutoLogged;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.math.util.UnitConversions;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 
 /** One swerve module: logs its inputs under {@code Drive/Module<index>} and runs its setpoints. */
 public class Module {
@@ -49,18 +49,22 @@ public class Module {
     turnEncoderDisconnectedAlert.set(!inputs.turnEncoderConnected);
   }
 
-  /** Runs the module with the specified setpoint state. Mutates the state to optimize it. */
-  public void runSetpoint(SwerveModuleState state) {
-    state.optimize(getAngle());
-    state.cosineScale(inputs.turnPosition);
-    io.setDriveVelocity(state.speedMetersPerSecond / wheelRadiusMeters);
+  /**
+   * Runs the module toward the setpoint by the shortest turn.
+   *
+   * @return the setpoint the motors were given: optimized, and slowed while the wheel still turns
+   */
+  public SwerveModuleVelocity runSetpoint(SwerveModuleVelocity setpoint) {
+    SwerveModuleVelocity state = setpoint.optimize(getAngle()).cosineScale(getAngle());
+    io.setDriveVelocity(state.velocity / wheelRadiusMeters);
     io.setTurnPosition(state.angle);
+    return state;
   }
 
   /** Runs the drive motor open loop while holding the module straight. */
   public void runCharacterization(double output) {
     io.setDriveOpenLoop(output);
-    io.setTurnPosition(Rotation2d.kZero);
+    io.setTurnPosition(Rotation2d.ZERO);
   }
 
   /** Holds the drive motor at zero output and drives the steer motor open loop. */
@@ -89,7 +93,7 @@ public class Module {
   }
 
   public double getSteerVelocityRotationsPerSec() {
-    return Units.radiansToRotations(inputs.turnVelocityRadPerSec);
+    return UnitConversions.radiansToRotations(inputs.turnVelocityRadPerSec);
   }
 
   public double getSteerAppliedVolts() {
@@ -108,8 +112,8 @@ public class Module {
     return new SwerveModulePosition(getPositionMeters(), getAngle());
   }
 
-  public SwerveModuleState getState() {
-    return new SwerveModuleState(getVelocityMetersPerSec(), getAngle());
+  public SwerveModuleVelocity getState() {
+    return new SwerveModuleVelocity(getVelocityMetersPerSec(), getAngle());
   }
 
   /** The module positions at this loop's high-rate samples. */
@@ -128,7 +132,7 @@ public class Module {
 
   /** The drive wheel's velocity in rotations per second (Phoenix native units). */
   public double getFFCharacterizationVelocity() {
-    return Units.radiansToRotations(inputs.driveVelocityRadPerSec);
+    return UnitConversions.radiansToRotations(inputs.driveVelocityRadPerSec);
   }
 
   /** All high-rate signals are sampled together, so every array has the timestamps' length. */
@@ -143,6 +147,6 @@ public class Module {
   }
 
   private static Alert disconnectedAlert(String device, int index) {
-    return new Alert("Disconnected " + device + " on module " + index + ".", AlertType.kError);
+    return new Alert("Disconnected " + device + " on module " + index + ".", Level.HIGH);
   }
 }

@@ -22,7 +22,7 @@ import org.team11785.starforge.sensor.encoder.SimEncoderSettings;
 import org.team11785.starforge.sensor.encoder.WrapFromLowest;
 
 /**
- * A pivot whose rotor sensor is wrong by 20° at boot, controlled from the roboRIO on its shaft
+ * A pivot whose rotor sensor is wrong by 20° at boot, controlled from the Systemcore on its shaft
  * encoder: it still reaches the goal, because the loop never reads the rotor position.
  */
 class RioControlTest {
@@ -33,7 +33,8 @@ class RioControlTest {
   private static final double TOLERANCE_RADIANS = Math.toRadians(2.0);
   private static final double COUNTS_PER_REVOLUTION = 8192.0;
   private static final long SEED = 1L;
-  /** Motion Magic's kP of 40 V/rad oscillates at 50 Hz; the roboRIO loop needs softer gains. */
+
+  /** Motion Magic's kP of 40 V/rad oscillates at 50 Hz; the Systemcore loop needs softer gains. */
   private static final double LOOP_RATE_KP = 8.0;
 
   private static final double LOOP_RATE_KD = 0.2;

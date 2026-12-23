@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.geometry.Pose2d;
 
 class TargetGridTest {
   private static final String EXPECTED_JSON =
@@ -42,7 +42,7 @@ class TargetGridTest {
 
     assertThrows(
         IllegalArgumentException.class,
-        () -> builder.target("t", 1, 0, "g", List.of("p"), Pose2d.kZero, "s"));
+        () -> builder.target("t", 1, 0, "g", List.of("p"), Pose2d.ZERO, "s"));
   }
 
   @Test
@@ -51,7 +51,7 @@ class TargetGridTest {
 
     assertThrows(
         IllegalArgumentException.class,
-        () -> builder.target("t", 0, 0, "g", List.of("p"), Pose2d.kZero, "s"));
+        () -> builder.target("t", 0, 0, "g", List.of("p"), Pose2d.ZERO, "s"));
   }
 
   @Test
@@ -59,8 +59,8 @@ class TargetGridTest {
     TargetGridBuilder builder =
         new TargetGridBuilder("g", 2, 1)
             .piece(new PieceType("p", 0))
-            .target("t", 0, 0, "g", List.of("p"), Pose2d.kZero, "s")
-            .target("t", 1, 0, "g", List.of("p"), Pose2d.kZero, "s");
+            .target("t", 0, 0, "g", List.of("p"), Pose2d.ZERO, "s")
+            .target("t", 1, 0, "g", List.of("p"), Pose2d.ZERO, "s");
 
     assertThrows(IllegalArgumentException.class, builder::build);
   }

@@ -2,8 +2,8 @@ package org.team11785.starforge.input;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import edu.wpi.first.math.geometry.Translation2d;
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.geometry.Translation2d;
 
 class JoystickShapingTest {
   private static final double DEADBAND = 0.1;
@@ -25,7 +25,7 @@ class JoystickShapingTest {
   @Test
   void diagonalKeepsItsDirection() {
     Translation2d shaped = JoystickShaping.shapeTranslation(0.6, 0.6, DEADBAND);
-    assertEquals(45.0, shaped.getAngle().getDegrees(), EPSILON);
+    assertEquals(45.0, shaped.getAngle().orElseThrow().getDegrees(), EPSILON);
   }
 
   @Test

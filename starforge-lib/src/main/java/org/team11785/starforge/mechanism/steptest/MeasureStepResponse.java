@@ -1,11 +1,11 @@
 package org.team11785.starforge.mechanism.steptest;
 
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj2.command.Command;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.tuning.LinearError;
 import org.team11785.starforge.tuning.StepResponse;
 import org.team11785.starforge.tuning.StepResponseTracker;
+import org.wpilib.command2.Command;
+import org.wpilib.system.Timer;
 
 /**
  * Steps the mechanism and grades the response at the loop rate. Logs setpoint and actual every loop

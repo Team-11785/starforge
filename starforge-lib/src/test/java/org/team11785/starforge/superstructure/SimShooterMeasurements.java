@@ -1,7 +1,7 @@
 package org.team11785.starforge.superstructure;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import org.team11785.starforge.aiming.ShotMeasurements;
+import org.wpilib.math.geometry.Pose2d;
 
 /** The example shooter's joints as the ready gate reads them. */
 final class SimShooterMeasurements implements ShotMeasurements {

@@ -1,6 +1,6 @@
 package org.team11785.starforge.mechanism.pivot;
 
-import edu.wpi.first.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Rotation3d;
 
 /** The axis an AdvantageScope component turns about, in its mount's frame. */
 public enum ComponentAxis {

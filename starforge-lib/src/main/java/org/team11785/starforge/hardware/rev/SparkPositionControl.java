@@ -4,7 +4,7 @@ import org.team11785.starforge.mechanism.config.MotionConstraints;
 
 /**
  * How a Spark mechanism runs a profiled move: MAXMotion on the Spark, or a profile advanced on the
- * roboRIO. The IO calls {@link #followLoop} from {@code updateInputs} every loop.
+ * Systemcore. The IO calls {@link #followLoop} from {@code updateInputs} every loop.
  */
 public interface SparkPositionControl {
   /** Starts or retargets a move from where the mechanism is now. */

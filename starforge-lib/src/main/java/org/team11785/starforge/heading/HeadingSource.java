@@ -1,7 +1,7 @@
 package org.team11785.starforge.heading;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Twist2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Twist2d;
 
 /**
  * Where the robot's heading comes from: wheel encoders, a gyro, or a gyro with an encoder fallback.

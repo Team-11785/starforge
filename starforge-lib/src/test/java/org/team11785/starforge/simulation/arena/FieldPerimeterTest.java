@@ -2,11 +2,12 @@ package org.team11785.starforge.simulation.arena;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import edu.wpi.first.apriltag.AprilTag;
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.math.geometry.Translation2d;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.wpilib.fields.Field;
+import org.wpilib.fields.FieldImage;
+import org.wpilib.fields.FieldTag;
+import org.wpilib.math.geometry.Translation2d;
 
 class FieldPerimeterTest {
   private static final double LENGTH_METERS = 16.541;
@@ -18,8 +19,11 @@ class FieldPerimeterTest {
     FieldPerimeter perimeter = FieldPerimeter.rectangle(LENGTH_METERS, WIDTH_METERS);
 
     assertEquals(OUTER_WALLS, perimeter.walls().size());
-    assertEquals(new Translation2d(), perimeter.walls().get(0).start());
-    assertEquals(new Translation2d(LENGTH_METERS, WIDTH_METERS), perimeter.walls().get(1).end());
+    assertEquals(
+        new Translation2d(-LENGTH_METERS / 2.0, -WIDTH_METERS / 2.0),
+        perimeter.walls().get(0).start());
+    assertEquals(
+        new Translation2d(LENGTH_METERS / 2.0, WIDTH_METERS / 2.0), perimeter.walls().get(1).end());
     for (int i = 0; i < OUTER_WALLS; i++) {
       WallSegment wall = perimeter.walls().get(i);
       WallSegment next = perimeter.walls().get((i + 1) % OUTER_WALLS);
@@ -40,8 +44,16 @@ class FieldPerimeterTest {
 
   @Test
   void outerWallsTakeTheFieldSizeFromTheAprilTagLayout() {
-    AprilTagFieldLayout layout =
-        new AprilTagFieldLayout(List.<AprilTag>of(), LENGTH_METERS, WIDTH_METERS);
+    Field layout =
+        new Field(
+            "Test",
+            "2027",
+            "Test",
+            new FieldImage("", 0, 0, 0, 0),
+            LENGTH_METERS,
+            WIDTH_METERS,
+            "frc",
+            List.<FieldTag>of());
 
     FieldPerimeter perimeter = FieldPerimeter.outerWalls(layout);
 

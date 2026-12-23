@@ -1,11 +1,11 @@
 package org.team11785.starforge.swerve.characterization;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.team11785.starforge.swerve.Drive;
 import org.team11785.starforge.swerve.command.PointModules;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.SequentialCommandGroup;
+import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.math.geometry.Rotation2d;
 
 /**
  * SysId tests for the steer motors: voltage on every steer motor, drive motors at zero, robot
@@ -36,6 +36,6 @@ public class SteerSysId {
   }
 
   private Command settleModules() {
-    return new PointModules(drive, Rotation2d.kZero, SETTLE_SECONDS);
+    return new PointModules(drive, Rotation2d.ZERO, SETTLE_SECONDS);
   }
 }

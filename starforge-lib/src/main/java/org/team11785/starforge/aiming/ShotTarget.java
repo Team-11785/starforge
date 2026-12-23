@@ -1,6 +1,6 @@
 package org.team11785.starforge.aiming;
 
-import edu.wpi.first.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Translation2d;
 
 /**
  * What to shoot at, for the current alliance (flip it before passing it in).

@@ -9,9 +9,9 @@ import org.team11785.starforge.mechanism.elevator.io.ElevatorIOInputs;
 import org.team11785.starforge.mechanism.seed.ExternalPositionSource;
 
 /**
- * An elevator whose position loop runs on the roboRIO from a roboRIO-wired sensor (a string pot, a
- * geared-down absolute encoder), driving any elevator IO in voltage mode at the loop rate. Uses the
- * staged feedforward. See {@link PivotIORioControl}.
+ * An elevator whose position loop runs on the Systemcore from a Systemcore-wired sensor (a string
+ * pot, a geared-down absolute encoder), driving any elevator IO in voltage mode at the loop rate.
+ * Uses the staged feedforward. See {@link PivotIORioControl}.
  */
 public class ElevatorIORioControl implements ElevatorIO {
   private final ElevatorIO motor;

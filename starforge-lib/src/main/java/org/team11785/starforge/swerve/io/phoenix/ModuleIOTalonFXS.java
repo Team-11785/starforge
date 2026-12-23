@@ -25,15 +25,6 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorArrangementValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
-import edu.wpi.first.math.filter.Debouncer;
-import edu.wpi.first.math.filter.Debouncer.DebounceType;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Temperature;
-import edu.wpi.first.units.measure.Voltage;
 import java.util.Queue;
 import org.team11785.starforge.hardware.phoenix.PhoenixContext;
 import org.team11785.starforge.hardware.phoenix.PhoenixRetry;
@@ -41,6 +32,15 @@ import org.team11785.starforge.hardware.phoenix.QueueDrain;
 import org.team11785.starforge.swerve.io.ModuleIO;
 import org.team11785.starforge.swerve.io.ModuleIOInputs;
 import org.team11785.starforge.swerve.steer.SteerExpoConstants;
+import org.wpilib.math.filter.Debouncer;
+import org.wpilib.math.filter.Debouncer.DebounceType;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.util.UnitConversions;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Temperature;
+import org.wpilib.units.measure.Voltage;
 
 /**
  * A module with Talon FXS drive and steer controllers and a CANdi (PWM 1) absolute encoder,
@@ -143,7 +143,7 @@ public class ModuleIOTalonFXS implements ModuleIO {
 
   @Override
   public void setDriveVelocity(double velocityRadPerSec) {
-    double velocityRotPerSec = Units.radiansToRotations(velocityRadPerSec);
+    double velocityRotPerSec = UnitConversions.radiansToRotations(velocityRadPerSec);
     driveTalon.setControl(velocityVoltageRequest.withVelocity(velocityRotPerSec));
   }
 
@@ -202,8 +202,8 @@ public class ModuleIOTalonFXS implements ModuleIO {
       case TalonFXS_NEO_JST -> MotorArrangementValue.NEO_JST;
       case TalonFXS_VORTEX_JST -> MotorArrangementValue.VORTEX_JST;
       case TalonFXS_NEO550_JST -> MotorArrangementValue.NEO550_JST;
-      case TalonFXS_Brushed_AB, TalonFXS_Brushed_AC, TalonFXS_Brushed_BC -> MotorArrangementValue
-          .Brushed_DC;
+      case TalonFXS_Brushed_AB, TalonFXS_Brushed_AC, TalonFXS_Brushed_BC ->
+          MotorArrangementValue.Brushed_DC;
       default -> MotorArrangementValue.Disabled;
     };
   }
@@ -266,8 +266,9 @@ public class ModuleIOTalonFXS implements ModuleIO {
     boolean driveOk =
         BaseStatusSignal.isAllGood(drivePosition, driveVelocity, driveAppliedVolts, driveCurrent);
     inputs.driveConnected = driveConnectedDebounce.calculate(driveOk);
-    inputs.drivePositionRad = Units.rotationsToRadians(drivePosition.getValueAsDouble());
-    inputs.driveVelocityRadPerSec = Units.rotationsToRadians(driveVelocity.getValueAsDouble());
+    inputs.drivePositionRad = UnitConversions.rotationsToRadians(drivePosition.getValueAsDouble());
+    inputs.driveVelocityRadPerSec =
+        UnitConversions.rotationsToRadians(driveVelocity.getValueAsDouble());
     inputs.driveAppliedVolts = driveAppliedVolts.getValueAsDouble();
     inputs.driveCurrentAmps = driveCurrent.getValueAsDouble();
     inputs.driveTempCelsius = driveTemp.getValueAsDouble();
@@ -281,7 +282,8 @@ public class ModuleIOTalonFXS implements ModuleIO {
     inputs.turnEncoderConnected = turnEncoderConnectedDebounce.calculate(turnEncoderOk);
     inputs.turnAbsolutePosition = Rotation2d.fromRotations(turnAbsolutePosition.getValueAsDouble());
     inputs.turnPosition = Rotation2d.fromRotations(turnPosition.getValueAsDouble());
-    inputs.turnVelocityRadPerSec = Units.rotationsToRadians(turnVelocity.getValueAsDouble());
+    inputs.turnVelocityRadPerSec =
+        UnitConversions.rotationsToRadians(turnVelocity.getValueAsDouble());
     inputs.turnAppliedVolts = turnAppliedVolts.getValueAsDouble();
     inputs.turnCurrentAmps = turnCurrent.getValueAsDouble();
     inputs.turnTempCelsius = turnTemp.getValueAsDouble();
@@ -294,6 +296,6 @@ public class ModuleIOTalonFXS implements ModuleIO {
   }
 
   private static Debouncer disconnectDebouncer() {
-    return new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.kFalling);
+    return new Debouncer(DISCONNECT_DEBOUNCE_SECONDS, DebounceType.FALLING);
   }
 }

@@ -1,10 +1,9 @@
 package org.team11785.starforge.swerve.command;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.wpilibj2.command.Command;
-import org.team11785.starforge.field.AllianceFlip;
+import org.team11785.starforge.field.DriverPerspective;
 import org.team11785.starforge.swerve.Drive;
+import org.wpilib.command2.Command;
+import org.wpilib.math.geometry.Pose2d;
 
 /**
  * Re-zero button: point the robot away from the driver, press it, and that direction becomes field
@@ -12,6 +11,7 @@ import org.team11785.starforge.swerve.Drive;
  */
 public class ResetHeading extends Command {
   private final Drive drive;
+  private final DriverPerspective perspective = DriverPerspective.ofDriverStation();
 
   public ResetHeading(Drive drive) {
     this.drive = drive;
@@ -20,9 +20,7 @@ public class ResetHeading extends Command {
 
   @Override
   public void initialize() {
-    Rotation2d awayFromDriver =
-        AllianceFlip.isRedAlliance() ? Rotation2d.k180deg : Rotation2d.kZero;
-    drive.setPose(new Pose2d(drive.getPose().getTranslation(), awayFromDriver));
+    drive.setPose(new Pose2d(drive.getPose().getTranslation(), perspective.forwardHeading()));
   }
 
   @Override

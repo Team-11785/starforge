@@ -1,11 +1,11 @@
 package org.team11785.starforge.hardware.phoenix;
 
 import com.ctre.phoenix6.StatusCode;
-import edu.wpi.first.wpilibj.Alert;
-import edu.wpi.first.wpilibj.Alert.AlertType;
-import edu.wpi.first.wpilibj.DriverStation;
 import java.util.HashMap;
 import java.util.Map;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 
 /**
  * Raises a WPILib error {@link Alert} naming the device and the failed call, and prints the same
@@ -35,12 +35,12 @@ public class AlertRetryFailureAlarm implements RetryFailureAlarm {
       alertsByCall.put(failedCall, alert);
     }
     alert.set(true);
-    DriverStation.reportError(alert.getText(), NO_STACK_TRACE);
+    DriverStationErrors.reportError(alert.getText(), NO_STACK_TRACE);
   }
 
   private Alert createAlert(String failedCall, StatusCode lastStatus) {
     String text =
         String.format(TEXT_FORMAT, deviceName, failedCall, PhoenixRetry.MAX_ATTEMPTS, lastStatus);
-    return new Alert(text, AlertType.kError);
+    return new Alert(text, Level.HIGH);
   }
 }

@@ -1,8 +1,8 @@
 package org.team11785.starforge.input;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.util.MathUtil;
 
 /** Turns raw stick values into driver commands: deadband first, then squared for fine control. */
 public final class JoystickShaping {
@@ -16,7 +16,7 @@ public final class JoystickShaping {
   public static Translation2d shapeTranslation(double forward, double left, double deadband) {
     double length = MathUtil.applyDeadband(Math.hypot(forward, left), deadband);
     if (length == 0.0) {
-      return Translation2d.kZero;
+      return Translation2d.ZERO;
     }
     return new Translation2d(length * length, new Rotation2d(forward, left));
   }

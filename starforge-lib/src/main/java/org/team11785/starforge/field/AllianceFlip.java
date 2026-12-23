@@ -1,14 +1,23 @@
 package org.team11785.starforge.field;
 
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import java.util.Optional;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchState;
 
-/** Answers "are we on the red alliance?" so field-relative driving can face the right way. */
+/** Which alliance the Driver Station reports; neither until it reports one. */
 public final class AllianceFlip {
   private AllianceFlip() {}
 
   public static boolean isRedAlliance() {
-    return DriverStation.getAlliance().isPresent()
-        && DriverStation.getAlliance().get() == Alliance.Red;
+    return reports(Alliance.RED);
+  }
+
+  public static boolean isBlueAlliance() {
+    return reports(Alliance.BLUE);
+  }
+
+  private static boolean reports(Alliance alliance) {
+    Optional<Alliance> reported = MatchState.getAlliance();
+    return reported.isPresent() && reported.get() == alliance;
   }
 }

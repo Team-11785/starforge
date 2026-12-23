@@ -3,17 +3,19 @@ package org.team11785.starforge.swerve.tuner;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.Pigeon2Configuration;
+import com.ctre.phoenix6.configs.Pigeon3Configuration;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
+import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants.PigeonArrangement;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.system.plant.DCMotor;
 import java.util.List;
 import org.team11785.starforge.hardware.phoenix.PhoenixContext;
 import org.team11785.starforge.swerve.DriveConfig;
+import org.team11785.starforge.swerve.io.GyroIO;
 import org.team11785.starforge.swerve.io.ModuleIO;
 import org.team11785.starforge.swerve.io.phoenix.GyroIOPigeon2;
+import org.team11785.starforge.swerve.io.phoenix.GyroIOPigeon3;
 import org.team11785.starforge.swerve.io.phoenix.GyroMountPose;
 import org.team11785.starforge.swerve.io.phoenix.ModuleIOTalonFX;
 import org.team11785.starforge.swerve.sim.DriveMotorModel;
@@ -22,6 +24,8 @@ import org.team11785.starforge.swerve.sim.SwerveModuleSimSpec;
 import org.team11785.starforge.swerve.steer.SteerControlSpec;
 import org.team11785.starforge.swerve.steer.SteerExpoConstants;
 import org.team11785.starforge.swerve.steer.SteerGains;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.system.DCMotor;
 
 /**
  * A Phoenix Tuner X generated swerve ({@code TunerConstants}) seen through the library's configs.
@@ -33,7 +37,7 @@ import org.team11785.starforge.swerve.steer.SteerGains;
  */
 public class TunerSwerve {
   private final CANBus canBus;
-  private final SwerveDrivetrainConstants drivetrain;
+  private final SwerveDrivetrainConstants<?> drivetrain;
   private final double speedAt12VoltsMetersPerSec;
   private final List<
           SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>>
@@ -47,7 +51,7 @@ public class TunerSwerve {
    */
   public TunerSwerve(
       CANBus canBus,
-      SwerveDrivetrainConstants drivetrain,
+      SwerveDrivetrainConstants<?> drivetrain,
       double speedAt12VoltsMetersPerSec,
       List<SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>>
           modules) {
@@ -94,21 +98,38 @@ public class TunerSwerve {
     return moduleIOs;
   }
 
-  /** The Pigeon 2 Tuner X set up, with the mount pose measured on the robot. */
-  public GyroIOPigeon2 pigeon2(GyroMountPose mountPose, PhoenixContext phoenix) {
-    return new GyroIOPigeon2(drivetrain.Pigeon2Id, canBus, pigeonConfiguration(mountPose), phoenix);
-  }
-
-  public int pigeon2Id() {
-    return drivetrain.Pigeon2Id;
-  }
-
   /**
-   * The Pigeon 2 settings Tuner X generated (a fresh default when it made none), with the mount.
+   * The Pigeon Tuner X set up, a Pigeon 2 or a Pigeon 3, with the mount pose measured on the robot.
    */
-  public Pigeon2Configuration pigeonConfiguration(GyroMountPose mountPose) {
-    Pigeon2Configuration generated = drivetrain.Pigeon2Configs;
-    Pigeon2Configuration configuration = generated != null ? generated : new Pigeon2Configuration();
+  public GyroIO pigeon(GyroMountPose mountPose, PhoenixContext phoenix) {
+    return hasPigeon3()
+        ? new GyroIOPigeon3(pigeonId(), canBus, pigeon3Configuration(mountPose), phoenix)
+        : new GyroIOPigeon2(pigeonId(), canBus, pigeon2Configuration(mountPose), phoenix);
+  }
+
+  public int pigeonId() {
+    return drivetrain.PigeonId;
+  }
+
+  public boolean hasPigeon3() {
+    return drivetrain.PigeonType == PigeonArrangement.Pigeon3;
+  }
+
+  /** The settings Tuner X generated (a fresh default when it made none), with the mount. */
+  public Pigeon2Configuration pigeon2Configuration(GyroMountPose mountPose) {
+    Pigeon2Configuration configuration =
+        drivetrain.PigeonConfigs instanceof Pigeon2Configuration generated
+            ? generated
+            : new Pigeon2Configuration();
+    return configuration.withMountPose(mountPose.toMountPoseConfigs());
+  }
+
+  /** The settings Tuner X generated (a fresh default when it made none), with the mount. */
+  public Pigeon3Configuration pigeon3Configuration(GyroMountPose mountPose) {
+    Pigeon3Configuration configuration =
+        drivetrain.PigeonConfigs instanceof Pigeon3Configuration generated
+            ? generated
+            : new Pigeon3Configuration();
     return configuration.withMountPose(mountPose.toMountPoseConfigs());
   }
 

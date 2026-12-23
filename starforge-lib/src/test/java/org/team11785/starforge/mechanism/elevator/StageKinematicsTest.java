@@ -2,19 +2,19 @@ package org.team11785.starforge.mechanism.elevator;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
-import edu.wpi.first.math.util.Units;
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.util.UnitConversions;
 
 class StageKinematicsTest {
   private static final double EPSILON = 1e-12;
   private static final int TWO_STAGES = 2;
   private static final double CARRIAGE_TRAVEL = 1.2;
-  private static final double FIRST_STAGE_HEIGHT = Units.inchesToMeters(34.96875);
-  private static final double STAGE_HEIGHT = Units.inchesToMeters(34.0);
-  private static final double STAGE_THICKNESS = Units.inchesToMeters(1.0);
-  private static final double DISPENSER_TO_TOP = Units.inchesToMeters(5.512529);
-  private static final double DISPENSER_TO_BOTTOM = Units.inchesToMeters(7.25);
-  private static final double STAGE_TO_STAGE = Units.inchesToMeters(8.0);
+  private static final double FIRST_STAGE_HEIGHT = UnitConversions.inchesToMeters(34.96875);
+  private static final double STAGE_HEIGHT = UnitConversions.inchesToMeters(34.0);
+  private static final double STAGE_THICKNESS = UnitConversions.inchesToMeters(1.0);
+  private static final double DISPENSER_TO_TOP = UnitConversions.inchesToMeters(5.512529);
+  private static final double DISPENSER_TO_BOTTOM = UnitConversions.inchesToMeters(7.25);
+  private static final double STAGE_TO_STAGE = UnitConversions.inchesToMeters(8.0);
   private static final double TWICE = 2.0;
   private static final double LOW_TRAVEL = 0.1;
   private static final double HIGH_TRAVEL = 1.8;

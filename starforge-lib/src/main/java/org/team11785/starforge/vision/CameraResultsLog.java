@@ -1,10 +1,10 @@
 package org.team11785.starforge.vision;
 
-import edu.wpi.first.math.geometry.Pose3d;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
 import org.team11785.starforge.vision.pipeline.CameraResults;
 import org.team11785.starforge.vision.reject.RejectReason;
+import org.wpilib.math.geometry.Pose3d;
 
 /**
  * Writes one camera's results under {@code Vision/<camera>/}: {@code Accepted}, {@code Rejected},

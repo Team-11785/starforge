@@ -5,14 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.math.geometry.Pose2d;
 import java.io.IOException;
 import java.io.InputStream;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.operator.OperatorTarget;
 import org.team11785.starforge.operator.TargetGrid;
 import org.team11785.starforge.operator.TargetGridJson;
+import org.wpilib.fields.Field;
+import org.wpilib.math.geometry.Pose2d;
 
 class ChargedUpGridTest {
   private static final double EPSILON = 1e-6;
@@ -21,7 +21,7 @@ class ChargedUpGridTest {
   private static final int MIDDLE_COLUMN = 4;
   private static final String GOLDEN_JSON = "charged-up-grid.json";
 
-  private final AprilTagFieldLayout layout = ChargedUpGrid.fieldLayout();
+  private final Field layout = ChargedUpGrid.fieldLayout();
   private final TargetGrid grid = ChargedUpGrid.build(layout);
 
   @Test
@@ -48,16 +48,16 @@ class ChargedUpGridTest {
     Pose2d node = target(MIDDLE_COLUMN, ChargedUpGrid.HIGH_ROW).bluePose();
 
     assertEquals(tag.getY(), node.getY(), EPSILON);
-    assertEquals(180.0, node.getRotation().getDegrees(), EPSILON);
-    assertTrue(node.getX() > tag.getX());
+    assertEquals(0.0, node.getRotation().getDegrees(), EPSILON);
+    assertTrue(node.getX() < tag.getX());
   }
 
   @Test
   void columnsStepTwentyTwoInchesFromTheDriversLeft() {
     for (int column = 1; column < ChargedUpGrid.COLUMNS; column++) {
       double step =
-          target(column - 1, ChargedUpGrid.HIGH_ROW).bluePose().getY()
-              - target(column, ChargedUpGrid.HIGH_ROW).bluePose().getY();
+          target(column, ChargedUpGrid.HIGH_ROW).bluePose().getY()
+              - target(column - 1, ChargedUpGrid.HIGH_ROW).bluePose().getY();
       assertEquals(ChargedUpGrid.COLUMN_SPACING_METERS, step, EPSILON);
     }
   }

@@ -1,8 +1,8 @@
 package org.team11785.starforge.aiming.adapter;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import org.team11785.starforge.aiming.MovingShotSolution;
 import org.team11785.starforge.swerve.align.HeadingTarget;
+import org.wpilib.math.geometry.Pose2d;
 
 /**
  * Aims the drive for a robot without a turret: the heading that points the shooter along the shot,

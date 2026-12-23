@@ -12,10 +12,10 @@ import com.pathplanner.lib.path.GoalEndState;
 import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.pathplanner.lib.pathfinding.Pathfinder;
-import edu.wpi.first.math.Pair;
-import edu.wpi.first.math.geometry.Translation2d;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.util.Pair;
 
 /**
  * PathPlanner's AD* pathfinder with its results logged as inputs, so pathfinding replays from the

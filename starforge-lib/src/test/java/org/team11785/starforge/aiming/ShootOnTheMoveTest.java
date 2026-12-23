@@ -3,11 +3,11 @@ package org.team11785.starforge.aiming;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 class ShootOnTheMoveTest {
   private static final double EPSILON = 1e-9;
@@ -22,19 +22,20 @@ class ShootOnTheMoveTest {
 
   @Test
   void aStillRobotAimsAtTheTarget() {
-    MovingShotSolution shot = solver(AT_CENTER).solve(robot, new ChassisSpeeds());
+    MovingShotSolution shot = solver(AT_CENTER).solve(robot, new ChassisVelocities());
     Translation2d toTarget = HubShooter.TARGET_CENTER.minus(robot.getTranslation());
 
     assertEquals(HubShooter.TARGET_CENTER.getX(), shot.virtualTargetX(), EPSILON);
     assertEquals(toTarget.getNorm(), shot.distanceMeters(), EPSILON);
-    assertEquals(toTarget.getAngle().getRadians(), shot.fieldHeadingRadians(), EPSILON);
+    assertEquals(
+        toTarget.getAngle().orElseThrow().getRadians(), shot.fieldHeadingRadians(), EPSILON);
     assertEquals(map.flywheelRadiansPerSecond(toTarget.getNorm()), shot.flywheelRadiansPerSecond());
     assertEquals(0.0, shot.headingRateRadPerSec(), EPSILON);
   }
 
   @Test
   void aMovingRobotAimsWhereItsVelocityCarriesThePieceIn() {
-    ChassisSpeeds speeds = new ChassisSpeeds(2.0, -1.0, 0.0);
+    ChassisVelocities speeds = new ChassisVelocities(2.0, -1.0, 0.0);
     MovingShotSolution shot = solver(AT_CENTER).solve(robot, speeds);
     double flightSeconds = map.timeOfFlightSeconds(shot.distanceMeters());
 
@@ -51,7 +52,7 @@ class ShootOnTheMoveTest {
 
   @Test
   void aSpinningRobotAddsTheLaunchersSwing() {
-    ChassisSpeeds spin = new ChassisSpeeds(0.0, 0.0, 3.0);
+    ChassisVelocities spin = new ChassisVelocities(0.0, 0.0, 3.0);
     MovingShotSolution shot = solver(BEHIND_CENTER).solve(robot, spin);
     Translation2d launcherOffset = BEHIND_CENTER.rotateBy(robot.getRotation());
     double flightSeconds = map.timeOfFlightSeconds(shot.distanceMeters());
@@ -66,14 +67,14 @@ class ShootOnTheMoveTest {
 
   @Test
   void theHeadingRateMatchesHowTheAimTurnsAsTheRobotDrives() {
-    ChassisSpeeds speeds = new ChassisSpeeds(1.5, 2.0, 0.0);
+    ChassisVelocities speeds = new ChassisVelocities(1.5, 2.0, 0.0);
     ShootOnTheMove now = solver(AT_CENTER);
     ShootOnTheMove later = solver(AT_CENTER);
     double headingNow = now.solve(robot, speeds).fieldHeadingRadians();
     Pose2d moved =
         new Pose2d(
-            robot.getX() + speeds.vxMetersPerSecond * SMALL_STEP_SECONDS,
-            robot.getY() + speeds.vyMetersPerSecond * SMALL_STEP_SECONDS,
+            robot.getX() + speeds.vx * SMALL_STEP_SECONDS,
+            robot.getY() + speeds.vy * SMALL_STEP_SECONDS,
             robot.getRotation());
     double headingLater = later.solve(moved, speeds).fieldHeadingRadians();
     double measuredRate = (headingLater - headingNow) / SMALL_STEP_SECONDS;

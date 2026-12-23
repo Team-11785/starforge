@@ -6,9 +6,9 @@ import org.team11785.starforge.mechanism.sim.SetpointProfile;
 
 /**
  * A profile the Spark cannot run itself (an exponential one: MAXMotion is trapezoidal only),
- * advanced on the roboRIO once per loop. Each loop the Spark gets the profile's position as a plain
- * position setpoint, which its PID tracks at 1 kHz, plus the library's model feedforward at the
- * profile's velocity and acceleration as the arbitrary feedforward. The setpoint moves in 20 ms
+ * advanced on the Systemcore once per loop. Each loop the Spark gets the profile's position as a
+ * plain position setpoint, which its PID tracks at 1 kHz, plus the library's model feedforward at
+ * the profile's velocity and acceleration as the arbitrary feedforward. The setpoint moves in 20 ms
  * steps, so tracking is softer than on-Spark MAXMotion.
  */
 public class RioProfiledSparkPositionControl implements SparkPositionControl {

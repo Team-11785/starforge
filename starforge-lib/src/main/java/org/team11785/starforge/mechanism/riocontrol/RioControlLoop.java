@@ -3,7 +3,7 @@ package org.team11785.starforge.mechanism.riocontrol;
 import org.team11785.starforge.mechanism.seed.ExternalPositionSource;
 
 /**
- * The state shared by the pivot and elevator roboRIO-control IOs: whether a profiled move is
+ * The state shared by the pivot and elevator Systemcore-control IOs: whether a profiled move is
  * running, the last measured position and speed, and the volts for this loop. With the external
  * sensor unavailable the move stops instead of driving blind.
  */

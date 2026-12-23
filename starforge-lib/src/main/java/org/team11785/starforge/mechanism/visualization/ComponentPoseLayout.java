@@ -1,6 +1,6 @@
 package org.team11785.starforge.mechanism.visualization;
 
-import edu.wpi.first.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Pose3d;
 
 /**
  * A robot's moving components in the order its AdvantageScope model lists them. The pose array is

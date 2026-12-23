@@ -1,12 +1,12 @@
 package org.team11785.starforge.swerve.tuning;
 
-import edu.wpi.first.math.filter.SlewRateLimiter;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj2.command.Command;
 import java.util.function.DoubleSupplier;
 import org.team11785.starforge.swerve.Drive;
 import org.team11785.starforge.tuning.TurnCounter;
+import org.wpilib.command2.Command;
+import org.wpilib.math.filter.SlewRateLimiter;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.util.UnitConversions;
 
 /** Spins in place, ramping up to a rate, until the heading has turned a target amount. */
 public class SpinUntilTurned extends Command {
@@ -43,7 +43,8 @@ public class SpinUntilTurned extends Command {
   public void execute() {
     turnCounter.update(drive.getRotation().getDegrees());
     double degreesPerSec = rampLimiter.calculate(rateDegreesPerSec.getAsDouble());
-    drive.runVelocity(new ChassisSpeeds(0.0, 0.0, Units.degreesToRadians(degreesPerSec)));
+    drive.runVelocity(
+        new ChassisVelocities(0.0, 0.0, UnitConversions.degreesToRadians(degreesPerSec)));
   }
 
   @Override

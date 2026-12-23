@@ -1,6 +1,6 @@
 package org.team11785.starforge.swerve.sim;
 
-import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.RadiansPerSecond;
 
 import org.ironmaple.simulation.drivesims.GyroSimulation;
 import org.team11785.starforge.swerve.io.GyroIO;

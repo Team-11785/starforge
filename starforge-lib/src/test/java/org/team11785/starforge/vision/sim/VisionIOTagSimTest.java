@@ -3,18 +3,18 @@ package org.team11785.starforge.vision.sim;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.wpi.first.apriltag.AprilTag;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform3d;
 import java.util.List;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
 import org.team11785.starforge.vision.FakeVisionClock;
 import org.team11785.starforge.vision.PoseObservation;
 import org.team11785.starforge.vision.io.VisionIOInputs;
+import org.wpilib.fields.FieldTag;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Transform3d;
 
 class VisionIOTagSimTest {
   private static final long SEED = 11785L;
@@ -25,17 +25,17 @@ class VisionIOTagSimTest {
   private static final double EPSILON = 1e-9;
 
   /** Tag 1 at x = 4 faces −x (toward a robot at x = 1); tag 2 at x = 0 faces +x. */
-  private static final List<AprilTag> TAGS =
+  private static final List<FieldTag> TAGS =
       List.of(
-          new AprilTag(1, new Pose3d(4.0, 2.0, TAG_HEIGHT_METERS, new Rotation3d(0, 0, Math.PI))),
-          new AprilTag(2, new Pose3d(0.0, 2.0, TAG_HEIGHT_METERS, Rotation3d.kZero)));
+          new FieldTag(1, new Pose3d(4.0, 2.0, TAG_HEIGHT_METERS, new Rotation3d(0, 0, Math.PI))),
+          new FieldTag(2, new Pose3d(0.0, 2.0, TAG_HEIGHT_METERS, Rotation3d.ZERO)));
 
   private final FakeVisionClock clock = new FakeVisionClock(NOW_SECONDS);
   private final VisionIOInputs inputs = new VisionIOInputs();
 
   @Test
   void seesOnlyTheTagInFrontAndFacingIt() {
-    camera(new Pose2d(1.0, 2.0, Rotation2d.kZero)).updateInputs(inputs);
+    camera(new Pose2d(1.0, 2.0, Rotation2d.ZERO)).updateInputs(inputs);
 
     assertEquals(1, inputs.tagIds.length);
     assertEquals(1, inputs.tagIds[0]);
@@ -49,7 +49,7 @@ class VisionIOTagSimTest {
 
   @Test
   void noisyPosesAverageToTheTruePose() {
-    VisionIOTagSim camera = camera(new Pose2d(1.0, 2.0, Rotation2d.kZero));
+    VisionIOTagSim camera = camera(new Pose2d(1.0, 2.0, Rotation2d.ZERO));
     double sumX = 0.0;
     double sumY = 0.0;
     for (int i = 0; i < FRAMES; i++) {
@@ -63,7 +63,7 @@ class VisionIOTagSimTest {
 
   @Test
   void facingAwaySeesTheOtherTag() {
-    camera(new Pose2d(1.0, 2.0, Rotation2d.kPi)).updateInputs(inputs);
+    camera(new Pose2d(1.0, 2.0, Rotation2d.PI)).updateInputs(inputs);
 
     assertEquals(1, inputs.tagIds.length);
     assertEquals(2, inputs.tagIds[0]);
@@ -71,7 +71,7 @@ class VisionIOTagSimTest {
 
   @Test
   void seesNothingFacingSideways() {
-    camera(new Pose2d(1.0, 2.0, Rotation2d.kCCW_Pi_2)).updateInputs(inputs);
+    camera(new Pose2d(1.0, 2.0, Rotation2d.CCW_PI_2)).updateInputs(inputs);
 
     assertEquals(0, inputs.poseObservations.length);
     assertTrue(inputs.connected);
@@ -80,7 +80,7 @@ class VisionIOTagSimTest {
   private VisionIOTagSim camera(Pose2d truePose) {
     return new VisionIOTagSim(
         new FixedRobotPose(truePose),
-        Transform3d.kZero,
+        Transform3d.ZERO,
         TAGS,
         SimCameraSpec.limelightLike(),
         clock,

@@ -1,7 +1,7 @@
 package org.team11785.starforge.mechanism.command;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import org.team11785.starforge.mechanism.roller.Roller;
+import org.wpilib.command2.Command;
 
 /** Runs the roller until it holds a game piece, then stops it. */
 public class RunRollerUntilPiece extends Command {

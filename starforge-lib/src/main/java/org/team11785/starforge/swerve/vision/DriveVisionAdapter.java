@@ -1,14 +1,14 @@
 package org.team11785.starforge.swerve.vision;
 
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
 import org.team11785.starforge.swerve.Drive;
 import org.team11785.starforge.vision.RobotYawSource;
 import org.team11785.starforge.vision.VisionMeasurementSink;
 import org.team11785.starforge.vision.YawRateSource;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
 
 /**
  * Connects vision to the drive without either knowing the other: vision poses go into the drive's
@@ -34,6 +34,6 @@ public class DriveVisionAdapter implements VisionMeasurementSink, RobotYawSource
 
   @Override
   public double yawRateRadPerSec() {
-    return drive.getChassisSpeeds().omegaRadiansPerSecond;
+    return drive.getChassisSpeeds().omega;
   }
 }

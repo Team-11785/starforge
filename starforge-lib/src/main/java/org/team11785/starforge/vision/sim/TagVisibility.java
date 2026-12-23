@@ -1,7 +1,7 @@
 package org.team11785.starforge.vision.sim;
 
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Translation3d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Translation3d;
 
 /**
  * Whether a camera can see a tag: close enough, inside the field of view, and facing the camera. A

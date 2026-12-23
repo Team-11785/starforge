@@ -1,6 +1,5 @@
 package org.team11785.starforge.vision;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import java.util.ArrayList;
 import java.util.List;
 import org.team11785.starforge.vision.pipeline.CameraProcessor;
@@ -9,6 +8,7 @@ import org.team11785.starforge.vision.reject.RejectionLimits;
 import org.team11785.starforge.vision.reject.StandardRejectionRules;
 import org.team11785.starforge.vision.trust.DistanceSquaredStdDevModel;
 import org.team11785.starforge.vision.trust.FullPoseUse;
+import org.wpilib.fields.Field;
 
 /**
  * Builds {@link Vision}. The graph is the same for real, sim and replay; only the {@code VisionIO}
@@ -23,7 +23,7 @@ public final class VisionFactory {
    */
   public static Vision create(
       List<CameraSetup> cameras,
-      AprilTagFieldLayout fieldLayout,
+      Field fieldLayout,
       VisionMeasurementSink estimator,
       VisionClock clock) {
     List<VisionCamera> built = new ArrayList<>(cameras.size());
@@ -35,7 +35,7 @@ public final class VisionFactory {
 
   /** Every standard rejection rule with default limits, distance² trust, full pose used. */
   public static VisionPipeline standardPipeline(
-      AprilTagFieldLayout fieldLayout, YawRateSource yawRate, VisionClock clock) {
+      Field fieldLayout, YawRateSource yawRate, VisionClock clock) {
     return new VisionPipeline(
         StandardRejectionRules.all(
             RejectionLimits.defaults(),

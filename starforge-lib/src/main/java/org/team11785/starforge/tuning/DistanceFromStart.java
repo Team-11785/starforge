@@ -1,10 +1,10 @@
 package org.team11785.starforge.tuning;
 
-import edu.wpi.first.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Translation2d;
 
 /** Remembers where a run started and answers how far the robot is from there. */
 public class DistanceFromStart {
-  private Translation2d start = Translation2d.kZero;
+  private Translation2d start = Translation2d.ZERO;
 
   public void start(Translation2d startPosition) {
     start = startPosition;

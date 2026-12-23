@@ -1,7 +1,7 @@
 package org.team11785.starforge.heading;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Twist2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Twist2d;
 
 /**
  * Uses the primary source while it is connected and the backup otherwise. Both are updated every
@@ -15,8 +15,8 @@ public class FallbackHeading implements HeadingSource {
   private final HeadingSource backup;
   private boolean usingPrimary = false;
   private boolean sourceChosen = false;
-  private Rotation2d offset = Rotation2d.kZero;
-  private Rotation2d lastHeading = Rotation2d.kZero;
+  private Rotation2d offset = Rotation2d.ZERO;
+  private Rotation2d lastHeading = Rotation2d.ZERO;
 
   public FallbackHeading(HeadingSource primary, HeadingSource backup) {
     this.primary = primary;
