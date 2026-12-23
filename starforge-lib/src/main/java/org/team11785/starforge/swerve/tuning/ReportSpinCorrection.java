@@ -31,7 +31,7 @@ public class ReportSpinCorrection extends Command {
   @Override
   public void execute() {
     drive.stop();
-    turnCounter.update(drive.getRotation().getDegrees());
+    turnCounter.update(drive.getRawHeading().getDegrees());
     double reportedDegrees = Math.abs(turnCounter.totalDegrees());
     double offsetDegrees = eyeOffsetDegrees.getAsDouble();
     Logger.recordOutput(LOG_PREFIX + "TotalHeadingDegrees", reportedDegrees);

@@ -35,13 +35,13 @@ public class SpinUntilTurned extends Command {
 
   @Override
   public void initialize() {
-    turnCounter.reset(drive.getRotation().getDegrees());
+    turnCounter.reset(drive.getRawHeading().getDegrees());
     rampLimiter.reset(0.0);
   }
 
   @Override
   public void execute() {
-    turnCounter.update(drive.getRotation().getDegrees());
+    turnCounter.update(drive.getRawHeading().getDegrees());
     double degreesPerSec = rampLimiter.calculate(rateDegreesPerSec.getAsDouble());
     drive.runVelocity(
         new ChassisVelocities(0.0, 0.0, UnitConversions.degreesToRadians(degreesPerSec)));

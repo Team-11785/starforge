@@ -196,6 +196,14 @@ public class Drive extends SubsystemBase {
     return getPose().getRotation();
   }
 
+  /**
+   * The heading before vision corrects it. Measure turns with this one: a camera nudge in the
+   * middle of a spin is not the robot turning.
+   */
+  public Rotation2d getRawHeading() {
+    return odometry.getRawHeading();
+  }
+
   public void setPose(Pose2d pose) {
     odometry.resetPose(pose, getModulePositions());
   }

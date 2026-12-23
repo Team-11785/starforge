@@ -115,6 +115,7 @@ it holds.
 | Limit how hard the drive accelerates | `swerve/setpoint/GripLimitedSetpoints.java`, `WheelLimits.java` |
 | Change the pose estimator | `swerve/odometry/SwerveOdometry.java` |
 | Change how fast odometry loses trust | `swerve/odometry/WheelDrift.java`, `heading/HeadingDrift.java` |
+| Measure a turn without vision's corrections | `Drive.getRawHeading()` |
 | Ask how sure the robot is of its pose | `Drive.getPoseStdDevs()` |
 | Change the maple-sim drivetrain | `swerve/sim/MapleDrivetrainFactory.java`, `ChassisPhysics.java`, `SimulatedField.java` |
 | Change the sim module or its steer loop | `swerve/sim/ModuleIOSim.java`, `SubTickSteerController.java`, `WrappedExponentialSetpoint.java` |

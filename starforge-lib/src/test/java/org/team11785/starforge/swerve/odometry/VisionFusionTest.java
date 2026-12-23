@@ -68,6 +68,15 @@ class VisionFusionTest {
   }
 
   @Test
+  void visionNeverTouchesTheRawHeading() {
+    Pose2d turned = new Pose2d(0.0, 0.0, Rotation2d.fromDegrees(15.0));
+    robot.stareAt(turned, 0.0, SETTLE_SECONDS, GOOD_FRAME);
+
+    assertEquals(15.0, robot.pose().getRotation().getDegrees(), 0.5);
+    assertEquals(0.0, robot.rawHeading().getDegrees(), 1e-9);
+  }
+
+  @Test
   void aLateFrameFromASlowCameraDoesNotUndoANewerOne() {
     robot.sample(SAMPLE_SECONDS);
     robot.sample(2 * SAMPLE_SECONDS);
@@ -136,6 +145,10 @@ class VisionFusionTest {
 
     Pose2d pose() {
       return odometry.getPose();
+    }
+
+    Rotation2d rawHeading() {
+      return odometry.getRawHeading();
     }
 
     double positionStdDev() {

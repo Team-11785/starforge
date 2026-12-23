@@ -65,6 +65,11 @@ public class SwerveOdometry implements VisionMeasurementSink {
     return pose;
   }
 
+  /** The heading source alone, untouched by vision and pose resets. */
+  public Rotation2d getRawHeading() {
+    return rawHeading;
+  }
+
   /** How far off {@link #getPose} might be (one standard deviation). */
   public MeasurementStdDevs getPoseStdDevs() {
     return uncertainty.standardDeviations();
