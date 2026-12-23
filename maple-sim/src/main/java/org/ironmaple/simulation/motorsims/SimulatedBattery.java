@@ -24,16 +24,22 @@ import org.wpilib.units.measure.Voltage;
  * appliances.
  */
 public class SimulatedBattery {
-  // Nominal voltage for a fully charged battery (13.5 volts).
-  private static final double BATTERY_NOMINAL_VOLTAGE = 13.5;
+  // A fully charged battery at rest, and what it loses per amp.
+  private static final double FRESH_RESTING_VOLTS = 13.5;
+  private static final double FRESH_RESISTANCE_OHMS = 0.02;
 
-  // Filter to smooth the current readings.
-  private static final LinearFilter currentFilter = LinearFilter.movingAverage(50);
+  private static double restingVolts = FRESH_RESTING_VOLTS;
+  private static double resistanceOhms = FRESH_RESISTANCE_OHMS;
+
+  // One robot loop of sub-ticks. Starforge change, was 50: a battery sags at once, and 0.2 s of
+  // averaging hid a launch from the robot until it was over.
+  private static final int SUB_TICKS_AVERAGED = 5;
+  private static final LinearFilter currentFilter = LinearFilter.movingAverage(SUB_TICKS_AVERAGED);
 
   private static final List<Supplier<Current>> electricalAppliances = new ArrayList<>();
 
   // The current battery voltage in volts.
-  private static double batteryVoltageVolts = BATTERY_NOMINAL_VOLTAGE;
+  private static double batteryVoltageVolts = FRESH_RESTING_VOLTS;
 
   // WPILib 2027 removed SmartDashboard; publish to the same NetworkTables topics it used.
   private static final NetworkTable batterySimTable =
@@ -42,6 +48,20 @@ public class SimulatedBattery {
       batterySimTable.getDoubleTopic("TotalCurrent (Amps)").publish();
   private static final DoublePublisher batteryVoltagePublisher =
       batterySimTable.getDoubleTopic("BatteryVoltage (Volts)").publish();
+
+  /**
+   * <h2>Swaps the battery.</h2>
+   *
+   * <p>Starforge addition: a worn battery rests lower and sags more per amp.
+   *
+   * @param newRestingVolts the voltage with nothing running
+   * @param newResistanceOhms the volts lost per amp drawn
+   */
+  public static void swap(double newRestingVolts, double newResistanceOhms) {
+    restingVolts = newRestingVolts;
+    resistanceOhms = newResistanceOhms;
+    batteryVoltageVolts = newRestingVolts;
+  }
 
   /**
    * <h2>Adds a custom electrical appliance.</h2>
@@ -78,7 +98,7 @@ public class SimulatedBattery {
     totalCurrentAmps = currentFilter.calculate(totalCurrentAmps);
 
     batteryVoltageVolts =
-        BatterySim.calculateLoadedBatteryVoltage(BATTERY_NOMINAL_VOLTAGE, 0.02, totalCurrentAmps);
+        BatterySim.calculateLoadedBatteryVoltage(restingVolts, resistanceOhms, totalCurrentAmps);
 
     if (Double.isNaN(batteryVoltageVolts)) {
       batteryVoltageVolts = 12.0;

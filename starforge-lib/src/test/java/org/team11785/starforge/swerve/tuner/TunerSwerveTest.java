@@ -56,6 +56,17 @@ class TunerSwerveTest {
   }
 
   @Test
+  void theSimGetsTheSupplyLimitTheRealDriveMotorsRun() {
+    double phoenixLimit = new TalonFXConfiguration().CurrentLimits.SupplyCurrentLimit;
+
+    assertEquals(phoenixLimit, moduleSimSpec().driveSupplyLimitAmps(), EPSILON);
+  }
+
+  private SwerveModuleSimSpec moduleSimSpec() {
+    return swerve.moduleSimSpec(DCMotor.getKrakenX60(1), DCMotor.getKrakenX60(1));
+  }
+
+  @Test
   void steerGainsBecomePerRadian() {
     SteerControlSpec steer = swerve.steerControlSpec();
     assertEquals(10.0, steer.gains().kpVoltsPerRadian(), EPSILON);

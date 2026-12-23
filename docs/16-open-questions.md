@@ -52,6 +52,8 @@ missing, and what would answer it. When one is answered, move the answer to the 
 - **Nothing has run on a Systemcore.** Known: the library compiles and its unit tests pass against the
   beta on a laptop. Missing: loop time, CAN load and memory on the real controller. Would answer it:
   a robot day with a Systemcore.
+- **Brownout voltage.** The sim stops at the 6.75 V that WPILib's Systemcore sim uses. What a real Systemcore does
+  at which voltage is not known. Would answer it: lower a bench supply slowly.
 - **Input pull-ups.** The limit switch wiring assumes an open input reads high, as on the roboRIO
   *(inferred)*. Would answer it: read an unconnected input on a Systemcore.
 - **I2C behavior.** Whether an I2C device that stops answering can stall the loop is not known.
@@ -100,6 +102,11 @@ accepted, not that they behave.
   how fast the speed falls.
 - **How much grip to use.** `SHARE_OF_GRIP` 0.8 is a guess. Would answer it: full-stick reversals on carpet
   at 0.7, 0.8 and 0.9; compare wheel speed with the camera's and keep the highest without slip.
+- **The batteries.** `SimBattery`'s volts and ohms are typical values, and the drive's 40 A supply limit was
+  chosen with them. Would answer it: log voltage and total current in a match, or use a battery tester;
+  resistance is the voltage drop divided by the current.
+- **Mechanisms do not load the simulated battery.** Only the swerve motors do, so the sim's lowest voltage is
+  too high when an elevator and the drive move together.
 - **Jerk and the Expo cruise cap are not simulated** (`MotionConstraints.java:9`,
   `ExponentialSetpoints.java:10`).
 - **Pose allocation while moving.** The sim profiles no longer allocate. `ElevatorPoses` and

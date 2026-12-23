@@ -113,6 +113,7 @@ it holds.
 | Change the real module or gyro hardware | `swerve/io/phoenix/ModuleIOTalonFX.java`, `ModuleIOTalonFXS.java`, `swerve/io/rev/ModuleIOSpark.java`, `GyroIOPigeon2.java`, `GyroIOPigeon3.java`, `PigeonYawReader.java`; `swerve/io/t265/GyroIOT265.java`; `swerve/io/navx/GyroIONavX.java` |
 | Change the heading chain built from the gyro list | `swerve/SwerveDriveFactory.java`, `swerve/heading/GyroHeading.java`, `heading/HeadingChain.java` |
 | Drive a curve in auto | `swerve/path/PathShape.java`, `command/FollowPath.java` ([page 32](32-follow-a-path.md)) |
+| Keep the drive from browning out | the supply limit in `TunerConstants`; in sim `swerve/sim/SupplyCurrentLimit.java`, `simulation/arena/SimBattery.java` |
 | Limit how hard the drive accelerates | `swerve/setpoint/GripLimitedSetpoints.java`, `WheelLimits.java` |
 | Build AdvantageKit for the 2027 beta | `tools/build_advantagekit.sh` |
 | Change the pose estimator | `swerve/odometry/SwerveOdometry.java` |
@@ -262,6 +263,7 @@ it holds.
 | See which superstructure edges a match took and how long | `tools/starforge_tools/cli/graph_command.py`, `analysis/superstructure/edge_timeline.py` |
 | Pick an auto on the Driver Station | `opmode.OpModeCommands`, `opmode.DriverStationOpModes` |
 | Check log health (overruns, brownouts) | `starforge health` |
+| See what gets worse from match to match | `starforge trend`: `tools/starforge_tools/analysis/trend/metric_kind.py` (what counts as worse), `cli/match_health_reader.py` |
 | Check that replay matches | `starforge replay-check` ([page 5](05-use-the-tools.md#sim-and-replay-checks)): `tools/starforge_tools/analysis/replay/replay_comparison.py` |
 | Drive a sim with a scripted Driver Station | `tools/starforge_tools/io/driverstation/` (`scripted_driver_station.py`, `packet_schedule.py`, `nt4_string_publisher.py`) |
 | Forward the operator app to the robot (`operator-relay`) | `tools/starforge_tools/io/relay/` (`tcp_relay.py`, `adb_reverse.py`, `robot_address.py`) |

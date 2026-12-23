@@ -100,6 +100,7 @@ public class SparkSwerve {
         drivetrain.steerFrictionVolts(),
         drivetrain.wheelRadiusMeters(),
         drivetrain.driveCurrentAmps(),
+        SwerveModuleSimSpec.NO_SUPPLY_LIMIT,
         drivetrain.steerCurrentAmps());
   }
 

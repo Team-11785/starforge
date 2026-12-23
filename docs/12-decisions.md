@@ -417,3 +417,15 @@ replaces them.
   sometimes puts two loops of motion into one step.
 - **Consequences:** a stretch with a standstill in it is thrown away, since friction at rest is not kS. Logs with
   only one of the two signals still use the derivative.
+
+## D31. Brownouts are prevented in the motor controller
+
+- **Date:** 2026-12-23
+- **Decision:** the template's drive motors have a 40 A supply current limit, and the sim obeys the same number
+  (`SupplyCurrentLimit`). The sim's battery can be swapped for a worn one, and reacts within one loop.
+- **Why:** two other ideas were built, measured on a worn battery and removed. Easing off when the measured
+  voltage falls comes too late: the dip is over within 0.1 s. Limiting the power of the planned acceleration
+  misses it too, because the wheels lag the plan at a launch and the motors pull harder than planned. Neither
+  raised the lowest voltage in the sim.
+- **Consequences:** a fresh battery loses about 3 % of the distance driven in hard reversals. Regenerating the
+  file with Tuner X drops the limit, so check it afterwards.

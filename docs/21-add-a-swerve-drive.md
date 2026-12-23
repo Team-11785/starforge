@@ -166,6 +166,31 @@ sim, on 7 s of full-stick reversals, the measured speed followed the setpoint to
 0.61 m/s. Wheel slip hardly changed there, because the sim's drive loop is too soft to spin the wheels;
 whether it helps on carpet needs a robot ([page 16](16-open-questions.md#simulation)).
 
+### Keep the battery up: the supply current limit
+
+A **stator** limit caps how hard a motor pushes. A **supply** limit caps what it takes from the battery, and
+that is what makes the voltage sag. Set it on the drive motors in `TunerConstants`:
+
+```java
+new CurrentLimitsConfigs()
+    .withSupplyCurrentLimit(Amps.of(40))
+    .withSupplyCurrentLimitEnable(true)
+```
+
+`TunerSwerve` hands the same number to the sim. In the template's sim, 7 s of full-stick reversals:
+
+| Limit per motor | Lowest voltage, worn battery | Lowest voltage, fresh battery | Distance, fresh battery |
+| --- | --- | --- | --- |
+| none | 6.75 V (the brownout floor) | 7.98 V | 19.2 m |
+| 70 A (Phoenix's default) | 6.75 V | not run | not run |
+| 50 A | 6.75 V | not run | not run |
+| 40 A (the template) | 7.32 V | 9.58 V | 18.7 m |
+| 30 A | 8.17 V | not run | not run |
+
+Leave room for the mechanisms, which do not load the simulated battery. Switch batteries with
+`SimConstants.BATTERY` (`SimBattery.FRESH` or `WORN`). Why the limit is in the motor and not in the
+setpoints: D31 on [page 12](12-decisions.md).
+
 ## Step 5: simulate it with maple-sim
 
 The sim puts the robot body on a maple-sim field with wheel grip, slip and wall collisions. The

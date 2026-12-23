@@ -47,7 +47,8 @@ public class ModuleIOSim implements ModuleIO {
             new AveragingMotorController(
                 module
                     .useGenericMotorControllerForDrive()
-                    .withCurrentLimit(Amps.of(spec.driveCurrentLimitAmps()))));
+                    .withCurrentLimit(Amps.of(spec.driveCurrentLimitAmps())),
+                new SupplyCurrentLimit(spec.driveMotor(), spec.driveSupplyLimitAmps())));
     turnController =
         module.useSteerMotorController(
             new SubTickSteerController(

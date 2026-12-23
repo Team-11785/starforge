@@ -2,6 +2,7 @@ package org.team11785.starforge.swerve.tuner;
 
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.Pigeon2Configuration;
 import com.ctre.phoenix6.configs.Pigeon3Configuration;
 import com.ctre.phoenix6.configs.Slot0Configs;
@@ -158,7 +159,14 @@ public class TunerSwerve {
         first.SteerFrictionVoltage,
         first.WheelRadius,
         first.SlipCurrent,
+        supplyLimitAmps(first.DriveMotorInitialConfigs.CurrentLimits),
         first.SteerMotorInitialConfigs.CurrentLimits.StatorCurrentLimit);
+  }
+
+  private static double supplyLimitAmps(CurrentLimitsConfigs limits) {
+    return limits.SupplyCurrentLimitEnable
+        ? limits.SupplyCurrentLimit
+        : SwerveModuleSimSpec.NO_SUPPLY_LIMIT;
   }
 
   /**

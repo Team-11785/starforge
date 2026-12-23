@@ -506,8 +506,18 @@ Helpers: `driveBaseRadiusMeters()` (farthest module), `maxAngularSpeedRadPerSec(
 | `driveFrictionVolts` | V; also the sim drive loop's kS (Tuner X default 0.2) |
 | `steerFrictionVolts` | V |
 | `wheelRadiusMeters` | m |
-| `driveCurrentLimitAmps` | A, usually the slip current |
+| `driveCurrentLimitAmps` | A of stator current, usually the slip current |
+| `driveSupplyLimitAmps` | A one drive motor may draw from the battery; `NO_SUPPLY_LIMIT` for a Spark |
 | `steerCurrentLimitAmps` | A, the steer stator limit |
+
+### `SimBattery` (`simulation/arena/`)
+
+| Field | Unit / meaning |
+| --- | --- |
+| `restingVolts` | V with nothing running |
+| `resistanceOhms` | V lost per amp, wiring included |
+
+`FRESH` is 13.0 V and 0.018 Ω, `WORN` 12.3 V and 0.03 Ω *(inferred: typical values, not our batteries)*.
 
 ### `SimDriveGains` (`swerve/sim/`)
 

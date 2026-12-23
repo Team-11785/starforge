@@ -136,6 +136,7 @@ org.team11785.starforge
 │   ├── FieldPerimeter           WallSegments: outerWalls(AprilTag layout) + withWalls(game walls)
 │   ├── PerimeterFieldMap        one maple-sim border line per wall
 │   ├── NewSeasonArena           SimulatedArena on that map, no game pieces
+│   ├── SimBattery               fresh or worn battery for the simulated drive
 │   └── ArenaFactory             strategy: PerimeterArenaFactory (robots add a season factory)
 ├── operator             operator input as data and a logged selection (page 26, D21)
 │   ├── TargetGrid, TargetGridBuilder, OperatorTarget, PieceType   the season's targets as data
@@ -192,7 +193,8 @@ org.team11785.starforge
 │   ├── sim                      maple-sim: MapleDrivetrainFactory, SimulatedField, ModuleIOSim,
 │   │                            GyroIOSim, SubTickSteerController, WrappedExponentialSetpoint,
 │   │                            SteerMotorModel, DriveMotorModel, ChassisPhysics, SimDriveGains,
-│   │                            SimOdometryTimestamps, LoopVoltageAverage, AveragingMotorController
+│   │                            SimOdometryTimestamps, LoopVoltageAverage, AveragingMotorController,
+│   │                            SupplyCurrentLimit
 │   ├── setpoint                 SetpointPlanner strategy inside Drive.runVelocity: ImmediateSetpoints,
 │   │                            GripLimitedSetpoints (WheelLimits) -> DriveSetpoint (velocity + acceleration);
 │   │                            SetpointTracker carries it from loop to loop
@@ -314,6 +316,7 @@ starforge_tools
 │   ├── shotmap                  bin logged shots; strategy: RowFit (LandingFit, HitWindowFit); flight_time
 │   ├── simcheck                 longest auto window, step tests; strategy: Criterion (PoseCriterion, ValueCriterion)
 │   │                            with ValueSampler (WindowEnd, Extreme, Event)
+│   ├── trend                    MatchHealth per log (MetricKind -> value); drift_detection: newest against the usual
 │   └── tracking                 step_detection → step_analysis → step_summary → regression_detection
 │       └── differences          strategy: DifferenceRule (LinearDifference, WrappedAngleDifference)
 ├── source                pure text patching of Java
@@ -322,7 +325,7 @@ starforge_tools
 │   └── java_literals, unified_diff, tuned_value_naming
 └── cli                   argparse and printing
     ├── command                  strategy: one Command per subcommand (fit, track, saveback, keys, twin, graph,
-    │                            ds, sim-run, replay-check, sim-check, operator-relay)
+    │                            ds, sim-run, replay-check, sim-check, operator-relay, health, trend)
     ├── simcheck                 starforge-sim.toml loading, SimSession (record and replay), stage runner
     └── table_renderer           strategy: PlainTableRenderer, MarkdownTableRenderer
 ```
