@@ -181,7 +181,8 @@ public class TunerSwerve {
 
   /**
    * The sim drive loop's gains with kV from the motor model at this drivetrain's gear ratio and kA
-   * from the real robot's drive Slot0.
+   * from the real robot's drive Slot0, which must be a voltage gain: with torque-current drive
+   * output Slot0's kA is in amps and does not fit the sim.
    *
    * @param kp volts per rad/s of wheel speed error
    * @param kd volt-seconds per rad/s of wheel speed error

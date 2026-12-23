@@ -35,7 +35,7 @@ A wheel has one amount of grip for everything. Going round a curve of curvature 
 `v² · κ` of it, and what is left is there for speeding up or braking:
 
 ```text
-top speed in the corner = √(grip / κ)
+top speed in the corner = √(0.9 · grip / κ)
 speeding up or braking  = √(grip² − (v² · κ)²)      and never more than the motors can push
 ```
 
@@ -45,9 +45,10 @@ So the robot brakes before a tight corner and speeds up out of it, with no speed
 ## How it stays on the path
 
 `PathFollower` runs the path's own velocity plus a push back toward the target
-(`AlignGains.translationKp`, `rotationKp`). If the robot falls more than 0.4 m behind, say because a
-defender is in the way, the path waits, so the robot goes on along the curve instead of cutting the
-corner. The command ends within `AlignTolerance` of the end, or half a second after the path does.
+(`AlignGains.translationKp`, `rotationKp`). If something puts the robot more than 0.4 m away, say a
+defender, the path stands still until the robot is back, so it goes on along the curve instead of
+cutting the corner. A robot held for good never finishes the path: put a `withTimeout` on it if the auto has
+something else to do. The command ends within `AlignTolerance` of the end, or half a second after the path does.
 
 ## Logged keys
 
@@ -61,8 +62,10 @@ corner. The command ends within `AlignTolerance` of the end, or half a second af
 
 ## What it was tested on
 
-Unit tests check the acceleration along a cornering path against the grip, the red path against the
-blue one, and following with a laggy model of the robot. In the template's physics sim the example, a
+To turn on the spot, use `DriveToPose`; a path without a length has no time to turn in.
+
+Unit tests build 4,000 random paths, shove the robot off one 300 times, check the acceleration along a cornering path against the grip, the red path against the
+blue one, and follow with a laggy model of the robot. In the template's physics sim the example, a
 6.6 m bend, took 2.9 s against 2.8 s planned and ended 3 cm from its goal. It has not run on a robot.
 
 There is no drawing tool: the points are written in code. When PathPlanner releases for 2027, the

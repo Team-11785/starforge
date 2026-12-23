@@ -16,6 +16,9 @@ public class DriveFeedforwardCheck {
   private static final String MISSING_KS_TEXT =
       "Drive kS is 0 but the sim drive friction is %.2f V: measure kS or the robot will lag the"
           + " sim at low speed";
+  private static final String MISSING_KA_TEXT =
+      "Drive kA is 0: the robot will lag whenever it speeds up or brakes. The motor model expects"
+          + " %.3f V/(rot/s^2)";
   private static final String ROTOR_UNITS_TEXT =
       "Drive kV %.3f looks like volts per motor rot/s (x gear ratio %.2f = %.3f, model %.3f):"
           + " the drive motor controller measures wheel rotations, so multiply kV, kA and kP by the ratio";
@@ -54,6 +57,11 @@ public class DriveFeedforwardCheck {
     return configuredKsVolts == 0.0 && simFrictionVolts > 0.0;
   }
 
+  /** Without kA the acceleration the drive sends with every setpoint does nothing. */
+  public boolean isAccelerationMissingFromGains() {
+    return configuredKaVoltsPerRotPerSecSq == 0.0;
+  }
+
   /**
    * True when the configured kV matches the model only after multiplying by the gear ratio: the
    * gains were written per motor rotation (Tuner X's swerve API units) but the drive Talon here
@@ -69,12 +77,15 @@ public class DriveFeedforwardCheck {
     return Math.abs(value / reference - 1.0) <= ROTOR_UNITS_TOLERANCE;
   }
 
-  /** Logs the expected and configured gains, prints them, and warns when kS is missing. */
+  /** Logs the expected and configured gains, prints them, and warns when kS or kA is missing. */
   public void report() {
     logGains();
     printGains();
     if (isFrictionMissingFromGains()) {
       warnMissingKs();
+    }
+    if (isAccelerationMissingFromGains()) {
+      warnMissingKa();
     }
     if (isKvInMotorRotations()) {
       warnMotorRotationUnits();
@@ -118,6 +129,11 @@ public class DriveFeedforwardCheck {
             configuredKvVoltsPerRotPerSec * ratio,
             model.expectedKvVoltsPerRotPerSec());
     new Alert(text, Level.MEDIUM).set(true);
+  }
+
+  private void warnMissingKa() {
+    new Alert(String.format(MISSING_KA_TEXT, model.expectedKaVoltsPerRotPerSecSq()), Level.MEDIUM)
+        .set(true);
   }
 
   private void warnMissingKs() {

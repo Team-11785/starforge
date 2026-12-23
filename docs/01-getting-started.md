@@ -30,7 +30,8 @@ JAVA_HOME=~/wpilib/2027/jdk ./gradlew spotlessApply build test
 
 The versions the library is built against are in `gradle.properties`: WPILib
 2027.1-1.0-beta, Phoenix 6 27.0.0-beta-1 and an AdvantageKit built from its `main` branch
-([page 31](31-wpilib-2027.md) says how to build it, and which vendors are switched off).
+([page 31](31-wpilib-2027.md) says which vendors are switched off). Build that AdvantageKit once, before
+the first Gradle build, with `tools/build_advantagekit.sh`.
 
 ## Run the tool tests
 

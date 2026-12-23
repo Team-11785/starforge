@@ -7,11 +7,13 @@ import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
  * Drives along a {@link DrivePath}: the path's own velocity plus a push back toward it. When
- * something holds the robot more than {@link #WAIT_BEYOND_METERS} behind, the path waits, so the
- * robot goes on along the curve instead of cutting across it. Plain math: no robot needed.
+ * something puts the robot more than {@link #WAIT_BEYOND_METERS} away, the path stands still until
+ * the robot is back, so it goes on along the curve instead of cutting across it. Plain math: no
+ * robot needed.
  */
 public class PathFollower {
   static final double WAIT_BEYOND_METERS = 0.4;
+  private static final ChassisVelocities STANDING_STILL = new ChassisVelocities();
   private static final double SETTLE_LIMIT_SECONDS = 0.5;
 
   private final AlignGains gains;
@@ -42,7 +44,7 @@ public class PathFollower {
     advance(loopSeconds);
     target = path.at(seconds);
     updateErrors(robot);
-    ChassisVelocities planned = target.fieldVelocity();
+    ChassisVelocities planned = isWaiting() ? STANDING_STILL : target.fieldVelocity();
     return new ChassisVelocities(
         planned.vx + gains.translationKp() * (target.pose().getX() - robot.getX()),
         planned.vy + gains.translationKp() * (target.pose().getY() - robot.getY()),
@@ -70,9 +72,13 @@ public class PathFollower {
   private void advance(double loopSeconds) {
     if (isPastEnd()) {
       secondsPastEnd += loopSeconds;
-    } else if (errorMeters <= WAIT_BEYOND_METERS) {
+    } else if (!isWaiting()) {
       seconds = Math.min(seconds + loopSeconds, path.durationSeconds());
     }
+  }
+
+  private boolean isWaiting() {
+    return errorMeters > WAIT_BEYOND_METERS;
   }
 
   private boolean isPastEnd() {

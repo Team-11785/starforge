@@ -192,7 +192,8 @@ org.team11785.starforge
 │   │                            SteerMotorModel, DriveMotorModel, ChassisPhysics, SimDriveGains,
 │   │                            SimOdometryTimestamps, LoopVoltageAverage, AveragingMotorController
 │   ├── setpoint                 SetpointPlanner strategy inside Drive.runVelocity: ImmediateSetpoints,
-│   │                            GripLimitedSetpoints (WheelLimits) -> DriveSetpoint (velocity + acceleration)
+│   │                            GripLimitedSetpoints (WheelLimits) -> DriveSetpoint (velocity + acceleration);
+│   │                            SetpointTracker carries it from loop to loop
 │   ├── path                     PathShape (points) + WheelLimits -> DrivePath (timed), GripConstraint,
 │   │                            PathFollower, PathSource (FixedPath, AlliancePath); command/FollowPath
 │   ├── tuner                    TunerSwerve: Tuner X TunerConstants -> every config above;

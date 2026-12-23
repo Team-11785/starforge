@@ -156,6 +156,11 @@ Drive drive = SwerveDriveFactory.create(
 - **Feedforward.** The planner knows the acceleration it chose, and each module sends its part to the
   drive motor for **kA**. With kA = 0 that does nothing. `DriveFeedforwardCheck` logs the kA to expect.
 
+- **Stopping.** `drive.stop()` brakes over many loops, so the drive keeps at it after the command that
+  asked has ended. `stopWithX()` crosses the wheels once the robot stands still.
+- **Pinned.** The setpoint stays within 1.5 m/s of what the wheels do (`SetpointTracker`), so a robot held by
+  a defender backs up at once when the stick is reversed.
+
 It covers every command, autos included, because it sits inside `Drive.runVelocity`. In the template's
 sim, on 7 s of full-stick reversals, the measured speed followed the setpoint to 0.26 m/s RMS instead of
 0.61 m/s. Wheel slip hardly changed there, because the sim's drive loop is too soft to spin the wheels;

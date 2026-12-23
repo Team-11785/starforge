@@ -21,9 +21,17 @@ public record PathShape(
     List<Translation2d> through,
     Pose2d end,
     Rotation2d arriving) {
+  private static final double SAME_POINT_METERS = 0.01;
+
+  /** Leaves out points on top of the one before them, which no curve can go through. */
+  public PathShape {
+    through = withoutRepeats(start.getTranslation(), through, end.getTranslation());
+  }
 
   /** Leaves straight for the first point and arrives straight from the last. */
-  public static PathShape between(Pose2d start, List<Translation2d> through, Pose2d end) {
+  public static PathShape between(Pose2d start, List<Translation2d> points, Pose2d end) {
+    List<Translation2d> through =
+        withoutRepeats(start.getTranslation(), points, end.getTranslation());
     Translation2d first = through.isEmpty() ? end.getTranslation() : through.get(0);
     Translation2d last =
         through.isEmpty() ? start.getTranslation() : through.get(through.size() - 1);
@@ -49,6 +57,10 @@ public record PathShape(
         symmetry.flip(endOfTravel()).getRotation());
   }
 
+  boolean goesNowhere() {
+    return through.isEmpty() && isSamePoint(start.getTranslation(), end.getTranslation());
+  }
+
   /** The start, facing the way the robot travels. */
   Pose2d startOfTravel() {
     return new Pose2d(start.getTranslation(), leaving);
@@ -57,6 +69,26 @@ public record PathShape(
   /** The end, facing the way the robot travels. */
   Pose2d endOfTravel() {
     return new Pose2d(end.getTranslation(), arriving);
+  }
+
+  private static List<Translation2d> withoutRepeats(
+      Translation2d start, List<Translation2d> points, Translation2d end) {
+    List<Translation2d> kept = new ArrayList<>(points.size());
+    Translation2d last = start;
+    for (Translation2d point : points) {
+      if (!isSamePoint(last, point)) {
+        kept.add(point);
+        last = point;
+      }
+    }
+    if (!kept.isEmpty() && isSamePoint(last, end)) {
+      kept.remove(kept.size() - 1);
+    }
+    return List.copyOf(kept);
+  }
+
+  private static boolean isSamePoint(Translation2d first, Translation2d second) {
+    return first.getDistance(second) < SAME_POINT_METERS;
   }
 
   private static Rotation2d direction(Translation2d from, Translation2d to) {

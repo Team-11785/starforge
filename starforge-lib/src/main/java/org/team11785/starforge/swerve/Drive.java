@@ -15,13 +15,13 @@ import org.team11785.starforge.heading.HeadingSource;
 import org.team11785.starforge.swerve.odometry.SwerveOdometry;
 import org.team11785.starforge.swerve.setpoint.DriveSetpoint;
 import org.team11785.starforge.swerve.setpoint.SetpointPlanner;
+import org.team11785.starforge.swerve.setpoint.SetpointTracker;
 import org.team11785.starforge.vision.trust.MeasurementStdDevs;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.kinematics.SwerveModuleAcceleration;
@@ -42,6 +42,7 @@ public class Drive extends SubsystemBase {
   private static final String SETPOINTS_KEY = "SwerveStates/Setpoints";
   private static final String OPTIMIZED_SETPOINTS_KEY = "SwerveStates/SetpointsOptimized";
   private static final String CHASSIS_SETPOINT_KEY = "SwerveChassisSpeeds/Setpoints";
+  private static final ChassisVelocities STANDING_STILL = new ChassisVelocities();
   private static final SwerveModuleVelocity[] NO_STATES = new SwerveModuleVelocity[] {};
 
   private final Module[] modules;
@@ -52,9 +53,8 @@ public class Drive extends SubsystemBase {
   private final SwerveDriveKinematics kinematics;
   private final DriveConfig config;
   private final Lock odometryLock;
-  private final SetpointPlanner setpointPlanner;
-  private ChassisVelocities lastSetpoint = new ChassisVelocities();
-  private boolean followingVelocity = false;
+  private final SetpointTracker setpoints;
+  private StopRequest stopRequest = StopRequest.NONE;
 
   /**
    * @param modules in {@link ModuleCorner} order
@@ -76,7 +76,7 @@ public class Drive extends SubsystemBase {
     this.kinematics = kinematics;
     this.config = config;
     this.odometryLock = odometryLock;
-    this.setpointPlanner = setpointPlanner;
+    setpoints = new SetpointTracker(setpointPlanner, config);
     HAL.reportUsage(USAGE_RESOURCE, USAGE_DATA);
   }
 
@@ -87,6 +87,7 @@ public class Drive extends SubsystemBase {
       stopModules();
     }
     updateOdometry();
+    continueStopping();
   }
 
   /**
@@ -94,28 +95,12 @@ public class Drive extends SubsystemBase {
    * as the {@link SetpointPlanner} allows.
    */
   public void runVelocity(ChassisVelocities speeds) {
-    DriveSetpoint setpoint =
-        setpointPlanner.plan(startingVelocity(), withinTopSpeed(speeds), LOOP_PERIOD_SECS);
-    lastSetpoint = setpoint.velocities();
-    followingVelocity = true;
-    runSetpoint(setpoint);
+    stopRequest = StopRequest.NONE;
+    runToward(speeds);
   }
 
-  /** The last setpoint, or the real motion when something else moved the robot since. */
-  private ChassisVelocities startingVelocity() {
-    return followingVelocity ? lastSetpoint : getChassisSpeeds();
-  }
-
-  /** Slows driving and turning together until the fastest wheel can keep up. */
-  private ChassisVelocities withinTopSpeed(ChassisVelocities speeds) {
-    double fastest = 0.0;
-    for (Translation2d module : config.moduleTranslations()) {
-      double x = speeds.vx - speeds.omega * module.getY();
-      double y = speeds.vy + speeds.omega * module.getX();
-      fastest = Math.max(fastest, Math.hypot(x, y));
-    }
-    double topSpeed = config.maxLinearSpeedMetersPerSec();
-    return fastest <= topSpeed ? speeds : speeds.times(topSpeed / fastest);
+  private void runToward(ChassisVelocities speeds) {
+    runSetpoint(setpoints.next(getChassisSpeeds(), speeds, LOOP_PERIOD_SECS));
   }
 
   private void runSetpoint(DriveSetpoint setpoint) {
@@ -137,7 +122,7 @@ public class Drive extends SubsystemBase {
 
   /** Runs every drive motor open loop with the modules held straight. */
   public void runCharacterization(double output) {
-    followingVelocity = false;
+    releaseSetpoint();
     for (Module module : modules) {
       module.runCharacterization(output);
     }
@@ -145,7 +130,7 @@ public class Drive extends SubsystemBase {
 
   /** Holds every drive motor at zero output and drives every steer motor at the given volts. */
   public void runSteerCharacterization(double volts) {
-    followingVelocity = false;
+    releaseSetpoint();
     for (Module module : modules) {
       module.runSteerCharacterization(volts);
     }
@@ -156,7 +141,7 @@ public class Drive extends SubsystemBase {
    * logged so steer step responses can be graded against it.
    */
   public void pointModules(Rotation2d angle) {
-    followingVelocity = false;
+    releaseSetpoint();
     for (int i = 0; i < modules.length; i++) {
       modules[i].pointAt(angle);
       pointedStates[i].angle = angle;
@@ -164,21 +149,47 @@ public class Drive extends SubsystemBase {
     Logger.recordOutput(OPTIMIZED_SETPOINTS_KEY, pointedStates);
   }
 
+  /** Brakes to a standstill and stays there until told otherwise; calling it once is enough. */
   public void stop() {
-    runVelocity(new ChassisVelocities());
+    stopRequest = StopRequest.STOP;
   }
 
   /**
-   * Stops and turns the modules into an X so the robot is hard to push. They return to normal the
-   * next time a nonzero velocity is requested.
+   * Brakes to a standstill, then turns the modules into an X so the robot is hard to push. They
+   * return to normal the next time a nonzero velocity is requested.
    */
   public void stopWithX() {
+    stopRequest = StopRequest.CROSS_WHEN_STOPPED;
+  }
+
+  /** The modules have been told to make the X {@link #stopWithX} asked for. */
+  public boolean isCrossed() {
+    return stopRequest == StopRequest.CROSSED;
+  }
+
+  /** A stop takes many loops of braking, long after the command that asked for it has ended. */
+  private void continueStopping() {
+    if (stopRequest == StopRequest.NONE) {
+      return;
+    }
+    if (stopRequest == StopRequest.CROSS_WHEN_STOPPED && setpoints.isStopped()) {
+      crossModules();
+      stopRequest = StopRequest.CROSSED;
+    }
+    runToward(STANDING_STILL);
+  }
+
+  private void releaseSetpoint() {
+    setpoints.release();
+    stopRequest = StopRequest.NONE;
+  }
+
+  private void crossModules() {
     Rotation2d[] headings = new Rotation2d[modules.length];
     for (int i = 0; i < modules.length; i++) {
       headings[i] = config.moduleTranslations()[i].getAngle().orElse(Rotation2d.ZERO);
     }
     kinematics.resetHeadings(headings);
-    stop();
   }
 
   @AutoLogOutput(key = "Odometry/Robot")
@@ -306,7 +317,7 @@ public class Drive extends SubsystemBase {
   }
 
   private void stopModules() {
-    followingVelocity = false;
+    releaseSetpoint();
     for (Module module : modules) {
       module.stop();
     }

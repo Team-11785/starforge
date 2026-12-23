@@ -7,9 +7,10 @@ import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
  * Moves the velocity toward the request only as fast as the tread can grip and the motors can push.
- * The wheels roll instead of slipping, so odometry stays true, and the setpoint never runs ahead of
- * the robot, so braking starts when it is asked for. Driving, strafing and turning share the grip
- * and are scaled together, so the robot heads straight for the requested motion.
+ * The wheels roll instead of slipping, so odometry stays true, and the setpoint does not run ahead
+ * of a robot that is free to move, so braking starts when it is asked for. Driving, strafing and
+ * turning share the grip and are scaled together, so the robot heads straight for the requested
+ * motion.
  */
 public class GripLimitedSetpoints implements SetpointPlanner {
   private final Translation2d[] moduleTranslations;
