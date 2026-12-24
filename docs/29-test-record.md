@@ -45,8 +45,9 @@ the levels below, never more than it says. Update this page whenever something r
 | CAD to sim: `starforge cad` (Onshape) | yes (recorded responses of a synthetic robot; signing checked against `openssl`) | no | n/a | **no** (no Onshape API keys yet; no real document read) |
 
 **The Sim and Replay columns were earned on WPILib 2026 (v0.9).** On the WPILib 2027 beta, on 2026-12-23,
-632 unit tests and the template's full sim check, replay check and health check pass. Manta and Orion are not
-ported yet, and the REV, PathPlanner, PhotonVision and navX code is not compiled ([page 31](31-wpilib-2027.md)).
+632 unit tests and the template's full sim check, replay check and health check pass. On 2026-12-24 Manta's
+full sim check (7 step tests, L4 auto, floor intake, replay) and health check pass too, with Limelights and a
+CANrange in place of PhotonVision and the LaserCAN. Orion is not ported yet, and the REV, PathPlanner, PhotonVision and navX code is not compiled ([page 31](31-wpilib-2027.md)).
 
 ## What the sim cannot prove
 

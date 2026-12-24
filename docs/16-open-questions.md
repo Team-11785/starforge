@@ -269,7 +269,5 @@ accepted, not that they behave.
   Station state over the HAL WebSocket. The 2027 `halsim_ds_socket` extension hands packets to a
   closed library, so nothing here tests what the real Driver Station sends. Would answer it: drive a sim
   from the 2027 Driver Station app once.
-- **Manta still has its own sim scripts.** Orion and the template use the library CLI; Manta was
-  being edited elsewhere and keeps the old 20 ms copies until it is switched.
 - **NIS** is a planned tool ([page 12](12-decisions.md), D6) with no design yet. Shot maps are
   done (`starforge shotmap`, D23).
