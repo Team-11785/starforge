@@ -429,3 +429,14 @@ replaces them.
   raised the lowest voltage in the sim.
 - **Consequences:** a fresh battery loses about 3 % of the distance driven in hard reversals. Regenerating the
   file with Tuner X drops the limit, so check it afterwards.
+
+## D32. Each autonomous in sim starts from the starting line
+
+- **Date:** 2026-12-25
+- **Decision:** when autonomous starts, the robots call `SimulatedField.resetForAuto`: the simulated robot goes
+  back to its start pose and the game pieces to their places. Manta also gets its preloaded coral again.
+- **Why:** an auto resets odometry to its start pose. The first auto of a sim session matched the body; a second
+  one began meters away from it, and vision then pulled the estimate back while the auto drove. On screen the
+  robot jumped and looked slow, though the loops took under 2 ms.
+- **Consequences:** driving somewhere in teleop and then starting an auto moves the simulated robot to the start.
+  Real robots and replay do nothing here.

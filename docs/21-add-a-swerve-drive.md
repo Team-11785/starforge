@@ -239,7 +239,7 @@ SimulatedField field = new SimulatedField(arena.create(fieldLayout), drivetrain)
 
 | Class | What it does |
 | --- | --- |
-| `WallSegment` | one straight wall between two blue-origin field points |
+| `WallSegment` | one straight wall between two points measured from the field center |
 | `FieldPerimeter` | the walls: `outerWalls(layout)` or `rectangle(length, width)`, then `withWall`/`withWalls` |
 | `PerimeterFieldMap` | a maple-sim `FieldMap` with one border line per wall |
 | `NewSeasonArena` | a `SimulatedArena` on that map whose `placeGamePiecesOnField` places nothing |

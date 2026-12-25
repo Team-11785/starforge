@@ -120,6 +120,7 @@ it holds.
 | Change how fast odometry loses trust | `swerve/odometry/WheelDrift.java`, `heading/HeadingDrift.java` |
 | Measure a turn without vision's corrections | `Drive.getRawHeading()` |
 | Ask how sure the robot is of its pose | `Drive.getPoseStdDevs()` |
+| Put the sim robot back at the start for each auto | `swerve/sim/SimulatedField.java` (`resetForAuto`), called from the robot's `SimHardware.prepareForAuto` |
 | Change the maple-sim drivetrain | `swerve/sim/MapleDrivetrainFactory.java`, `ChassisPhysics.java`, `SimulatedField.java` |
 | Change the sim module or its steer loop | `swerve/sim/ModuleIOSim.java`, `SubTickSteerController.java`, `WrappedExponentialSetpoint.java` |
 | Change how sim applied volts are averaged | `swerve/sim/LoopVoltageAverage.java`, `AveragingMotorController.java` |
