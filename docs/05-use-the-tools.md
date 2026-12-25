@@ -279,12 +279,12 @@ The robot repo finds the command through `STARFORGE_HOME` (default: a `starforge
 the robot repo), then on PATH:
 
 ```bash
-cd ../starforge/tools && python3 -m venv .venv && .venv/bin/pip install -e .
+cd ../starforge/tools && uv sync
 STARFORGE_HOME=~/code/starforge tools/sim/check_sim.sh   # only if the checkout lives elsewhere
 ```
 
-`pip install -e` means a `git pull` in Starforge updates every robot's tools. CI installs it with
-`pip install ./starforge-lib-src/tools` after checking out the library. Python 3.11 or newer.
+`uv sync` links to the source, so a `git pull` in Starforge updates every robot's tools. CI installs it with
+`uv tool install ./starforge-lib-src/tools` after checking out the library. Python 3.11 or newer.
 Only one sim runs at a time on a machine: they share the HAL WebSocket port 3300 and NetworkTables
 port 5810.
 
@@ -434,7 +434,7 @@ volts, with the same DC-motor plant, gravity loads and stator/battery clamps as 
   the fitted gains.
 
 Only enabled samples count (`DriverStation/Enabled`). Outputs: a table, `--json`, `--markdown`,
-and with matplotlib (`pip install -e '.[plot]'`) `--plot DIR` PNGs of measured vs predicted.
+and with matplotlib (`uv sync --extra plot`) `--plot DIR` PNGs of measured vs predicted.
 
 ```bash
 starforge twin match.wpilog --swerve --params steer=steer.toml --params drive=drive_fit.json --plot plots

@@ -23,11 +23,11 @@ JAVA_HOME=~/wpilib/2027/jdk ./gradlew spotlessApply build test   # format, compi
 JAVA_HOME=~/wpilib/2027/jdk ./gradlew publishToMavenLocal        # robot projects pick it up via mavenLocal()
 
 cd tools
-python3 -m venv .venv && .venv/bin/pip install -e '.[test]'      # once; .venv is gitignored
-.venv/bin/python -m pytest -q tests                              # includes the code map staleness test
+uv sync                                                          # once; makes .venv from uv.lock
+uv run pytest -q tests                              # includes the code map staleness test
 
 python3 -I tools/codemap.py                                      # regenerate docs/09-code-map.md
-python3 -m venv .docs-venv && .docs-venv/bin/pip install -r docs/requirements.txt   # once
+uv venv .docs-venv && uv pip install --python .docs-venv -r docs/requirements.txt   # once
 .docs-venv/bin/mkdocs build --strict                             # Book site; must have no warnings
 docs/build-site.sh                                               # site/ with Javadoc in site/api/
 python3 -I tools/book_markdown.py                                # build/Book_of_Starforge.md
@@ -135,7 +135,7 @@ Every Java package has a `package-info.java` describing it; the code map reads i
 ## Verify a change
 
 1. `JAVA_HOME=~/wpilib/2027/jdk ./gradlew spotlessApply build test` passes.
-2. If `tools/` changed: `cd tools && .venv/bin/python -m pytest -q tests` passes.
+2. If `tools/` changed: `cd tools && uv run pytest -q tests` passes.
 3. New behavior has a test next to the matching package under `src/test/java` or `tools/tests`.
 4. New package: add `package-info.java`. New or moved file: run `python3 -I tools/codemap.py`
    (the pytest suite fails while page 9 is stale). New class or command: update `ARCHITECTURE.md`,

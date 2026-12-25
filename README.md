@@ -53,9 +53,8 @@ JAVA_HOME=~/wpilib/2027/jdk ./gradlew spotlessApply build test
 JAVA_HOME=~/wpilib/2027/jdk ./gradlew publishToMavenLocal
 
 cd tools
-python3 -m venv .venv
-.venv/bin/pip install -e '.[test]'
-.venv/bin/python -m pytest -q tests
+uv sync
+uv run pytest -q tests
 ```
 
 The tests need no robot and no WPILib native libraries.
@@ -111,8 +110,8 @@ startPose)`, put it on `new SimulatedField(new Arena2026Rebuilt(), drivetrain)`,
 ## Build the Book
 
 ```bash
-python3 -m venv .docs-venv
-.docs-venv/bin/pip install -r docs/requirements.txt
+uv venv .docs-venv
+uv pip install --python .docs-venv -r docs/requirements.txt
 .docs-venv/bin/mkdocs serve                  # preview at http://127.0.0.1:8000
 docs/build-site.sh                           # site/ with the Javadoc in site/api/
 python3 -I tools/book_markdown.py            # build/Book_of_Starforge.md

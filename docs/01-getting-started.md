@@ -5,7 +5,8 @@
 - **WPILib 2027.** Install it with the WPILib installer. It puts a JDK 25 at `~/wpilib/2027/jdk` and
   a local Maven repository at `~/wpilib/2027/maven`. The build uses both.
 - **Git.**
-- **Python 3.10 or newer** for the tools. Only `numpy` is needed (plus `pytest` for the tests).
+- **[uv](https://docs.astral.sh/uv/getting-started/installation/)** for the Python tools. It gets Python 3.11 or newer and the exact package
+  versions in `tools/uv.lock` by itself.
 
 You do not need a robot. Every test runs on a laptop.
 
@@ -37,13 +38,12 @@ the first Gradle build, with `tools/build_advantagekit.sh`.
 
 ```bash
 cd tools
-python3 -m venv .venv
-.venv/bin/pip install -e '.[test]'
-.venv/bin/python -m pytest -q tests
+uv sync
+uv run pytest -q tests
 ```
 
 The `.venv` folder is ignored by git. After installing, the command is `tools/.venv/bin/starforge`
-(or run `source .venv/bin/activate` and type `starforge`). See [Use the tools](05-use-the-tools.md).
+(or type `uv run starforge`). See [Use the tools](05-use-the-tools.md).
 
 ## Use it from a robot project
 
@@ -89,8 +89,8 @@ not exist yet, so this does not work today.
 The Book is Markdown in `docs/`, built with MkDocs and the Material theme.
 
 ```bash
-python3 -m venv .docs-venv
-.docs-venv/bin/pip install -r docs/requirements.txt
+uv venv .docs-venv
+uv pip install --python .docs-venv -r docs/requirements.txt
 .docs-venv/bin/mkdocs serve                       # live preview at http://127.0.0.1:8000
 ./docs/build-site.sh                              # full site + Javadoc in site/ (open site/index.html)
 python3 -I tools/book_markdown.py                 # build/Book_of_Starforge.md, one file
