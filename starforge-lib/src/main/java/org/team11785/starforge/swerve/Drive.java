@@ -66,6 +66,8 @@ public class Drive extends SubsystemBase {
     this.config = config;
     this.odometryLock = odometryLock;
     HAL.report(tResourceType.kResourceType_RobotDrive, tInstances.kRobotDriveSwerve_AdvantageKit);
+    //fix so you dont need to call it to start it logging.
+    getPose();
   }
 
   @Override
