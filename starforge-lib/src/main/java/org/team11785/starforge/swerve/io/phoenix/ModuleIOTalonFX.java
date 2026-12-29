@@ -193,7 +193,7 @@ public class ModuleIOTalonFX implements ModuleIO {
   }
 
   private void configureTurnMotor(String busName) {
-    TalonFXConfiguration turnConfig = new TalonFXConfiguration();
+    TalonFXConfiguration turnConfig = constants.SteerMotorInitialConfigs;
     turnConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     turnConfig.Slot0 = constants.SteerMotorGains;
     turnConfig.Feedback.FeedbackRemoteSensorID = constants.EncoderId;
